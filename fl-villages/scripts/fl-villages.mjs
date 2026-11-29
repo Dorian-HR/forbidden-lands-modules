@@ -152,7 +152,7 @@ function aubergeHTML(a, { outils = false, cartes = true } = {}) {
     ${spe ? `<section class="flv-section"><h2>Spécialités de la maison</h2><ul class="flv-pistes">${spe}</ul></section>` : ""}
     ${rum ? `<section class="flv-section"><h2>Rumeurs et secrets</h2><ul class="flv-pistes">${rum}</ul></section>` : ""}
     ${gensHTML({ lieuId: `auberge-${a.id}`, nom: a.nom }, { liens: outils, des: outils })}
-    <div class="flv-note"><p><b>Où la placer (suggestion).</b> ${esc(a.region_note ?? "")}</p><p><b>Adapté aux Contrées.</b> ${esc(a.adaptation ?? "")}</p>
+    <div class="flv-note"><p><b>Où la placer (suggestion).</b> ${DATA?.regions?.find((r) => r.id === a.region) ? `${esc(DATA.regions.find((r) => r.id === a.region).nom)}. ` : ""}${esc(a.region_note ?? "")}</p><p><b>Adapté aux Contrées.</b> ${esc(a.adaptation ?? "")}</p>
     <p class="flv-txt">D'après « ${esc(a.original)} » (Auberges remarquables : de la table au comptoir).</p></div>
   </div>`;
 }
