@@ -303,3 +303,12 @@
 .flp-des { text-align: center; }
 .flp-de { display: inline-block; width: 22px; height: 22px; line-height: 22px; margin: 1px; border: 1px solid var(--flp-g4); border-radius: 3px; font-family: var(--flp-ui); font-size: 12px; text-align: center; }
 .flp-de.flp-six { background: var(--flp-ink); color: #fff; border-color: var(--flp-ink); }
+
+/* pièges complexes */
+.flp-fiche .flp-h3 { font-family: var(--flp-title); font-size: 21px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 18px 0 6px; border: 0; }
+.flp-fiche .flp-h3::after {
+  content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
+}
+.flp-round { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; padding: 7px 10px; border: 1px dashed var(--flp-g4); border-radius: 4px; background: var(--flp-zebra); }
+.flp-round > span { font-family: var(--flp-head); text-transform: uppercase; letter-spacing: 1px; color: var(--flp-accent); margin-right: 6px; }

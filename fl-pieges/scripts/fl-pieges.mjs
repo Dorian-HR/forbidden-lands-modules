@@ -69,25 +69,48 @@ const DANGER_NOMS = ["", "gênant", "modéré", "dangereux", "périlleux", "mort
 const RANG_NOMS = ["", "I", "II", "III", "IV", "V"];
 const LIEUX_P = { couloir: "couloir", porte: "porte", salle: "salle", coffre: "coffre", objet: "objet", autel: "autel", escalier: "escalier" };
 /** Les attaques écrites dans le texte d'un piège : « attaque à 7 dés, dégâts 2 ». */
-const attaquesDe = (p) => [...`${p.effet}`.matchAll(/attaque à (\d+) dés, dégâts (\d+)([^.;]*)/g)].map((x) => ({ des: Number(x[1]), degats: Number(x[2]), genre: x[3].replace(/\(.*\)/, "").trim(), nue: /ne protège pas/.test(x[3]) }));
-function piegeHTML(p, { outils = false } = {}) {
-  const tags = [`rang ${RANG_NOMS[p.rang]}`, DANGER_NOMS[p.danger], p.type, p.but].map((t) => `<span class="flp-tag">${esc(t)}</span>`).join(" ");
+const attaquesTexte = (t) => [...`${t ?? ""}`.matchAll(/attaque à (\d+) dés, dégâts (\d+)([^.;,]*)/g)].map((x) => ({ des: Number(x[1]), degats: Number(x[2]), genre: x[3].replace(/\(.*\)/, "").trim(), nue: /ne protège pas/.test(x[3]) }));
+const textesPiege = (p) => p.complexe ? [...p.elements.map((e) => e.texte), ...p.evolution.map((x) => x.texte), ...p.constant.map((x) => x.texte)] : [p.effet];
+const attaquesDe = (p) => textesPiege(p).flatMap(attaquesTexte);
+const CARTES = (l) => l.length > 1 ? `les cartes ${l.slice(0, -1).join(", ")} et ${l.at(-1)}` : `la carte ${l[0]}`;
+function piegeHTML(p, { outils = false, round = 0 } = {}) {
+  const tags = [`rang ${RANG_NOMS[p.rang]}`, DANGER_NOMS[p.danger], p.complexe ? "complexe" : null, p.type, p.but].filter(Boolean).map((t) => `<span class="flp-tag">${esc(t)}</span>`).join(" ");
   const ligne = (t, v, k) => `<div class="flp-ligne"${k ? ` data-k="${k}"` : ""}><div class="flp-lib">${esc(t)}</div><div class="flp-val">${v}</div></div>`;
-  const att = attaquesDe(p);
-  const boutons = outils && att.length ? `<p>${att.map((a, i) => `<button type="button" class="flp-small" data-attaque="${i}"><i class="fa-solid fa-dice"></i> Lancer l'attaque (${a.des} dés)</button>`).join(" ")}</p>` : "";
-  return `<div class="flp-fiche">
-    <header class="flp-tete"><h1>${esc(p.titre)}</h1><p class="flp-soustitre">Piège ${esc(DANGER_NOMS[p.danger])}</p></header>
+  let n = 0;
+  const avecBoutons = (t) => { const att = attaquesTexte(t); const b = outils && att.length ? `<p>${att.map((a) => `<button type="button" class="flp-small" data-attaque="${n++}"><i class="fa-solid fa-dice"></i> Lancer l'attaque (${a.des} dés)</button>`).join(" ")}</p>` : (n += att.length, ""); return `${esc(t)}${b}`; };
+  const tete = `<header class="flp-tete"><h1>${esc(p.titre)}</h1><p class="flp-soustitre">Piège ${p.complexe ? "complexe, " : ""}${esc(DANGER_NOMS[p.danger])}</p></header>
     <p class="flp-center">${tags}</p>
-    <div class="flp-scene"><p>${esc(p.description)}</p>${outils ? `<p class="flp-center"><button type="button" class="flp-small" data-act="lire-piege"><i class="fa-solid fa-book-open"></i> Lire aux joueurs</button></p>` : ""}</div>
+    <div class="flp-scene"><p>${esc(p.description)}</p>${outils ? `<p class="flp-center"><button type="button" class="flp-small" data-act="lire-piege"><i class="fa-solid fa-book-open"></i> Lire aux joueurs</button></p>` : ""}</div>`;
+  const pied = `<p class="flp-hint flp-center">D'après « ${esc(p.original)} » (Treacherous Traps), adapté au Corvan.</p>`;
+  if (!p.complexe) return `<div class="flp-fiche">${tete}
     <section class="flp-section">
       ${ligne("Déclencheur", esc(p.declencheur))}
-      ${ligne("Effet", `${esc(p.effet)}${boutons}`)}
+      ${ligne("Effet", avecBoutons(p.effet))}
       ${ligne("Repérer", esc(p.reperer))}
       ${ligne("Désamorcer", esc(p.desamorcer))}
       ${p.note ? ligne("Note", esc(p.note)) : ""}
-    </section>
-    <p class="flp-hint flp-center">D'après « ${esc(p.original)} » (Treacherous Traps), adapté au Corvan.</p>
-  </div>`;
+    </section>${pied}</div>`;
+  const bloc = (titre, l, f) => l.length ? `<h3 class="flp-h3">${titre}</h3><section class="flp-section">${l.map(f).join("")}</section>` : "";
+  const suivi = outils ? `<div class="flp-round"><span>${round ? `Round ${round}` : "Pas encore déclenché"}</span>
+      <button type="button" class="flp-small" data-act="round-suivant"><i class="fa-solid fa-forward-step"></i> ${round ? "Round suivant" : "Déclencher (round 1)"}</button>
+      ${round ? `<button type="button" class="flp-small" data-act="round-zero"><i class="fa-solid fa-rotate-left"></i> Réarmer</button>` : ""}</div>` : "";
+  return `<div class="flp-fiche">${tete}
+    <section class="flp-section">
+      ${ligne("Déclencheur", esc(p.declencheur))}
+      ${ligne("Quand il agit", `Chaque round, sur ${CARTES(p.cartes)}, avant ou après les personnages selon leurs cartes d'initiative.`)}
+    </section>${suivi}
+    ${bloc("Éléments actifs", p.elements, (e) => ligne(`${e.nom} · carte ${e.carte}`, `${e.une_fois ? "<i>Au premier round seulement.</i> " : ""}${avecBoutons(e.texte)}`, ""))}
+    ${bloc("Évolution", p.evolution, (x) => ligne(x.nom, avecBoutons(x.texte)))}
+    ${bloc("Effets permanents", p.constant, (x) => ligne(x.nom, avecBoutons(x.texte)))}
+    ${bloc("Parades", p.parades, (x) => ligne(x.nom, esc(x.texte)))}
+    ${p.note ? `<section class="flp-section">${ligne("Note", esc(p.note))}</section>` : ""}${pied}</div>`;
+}
+/** Ce que fait un piège complexe au round n, dans l'ordre de ses cartes. */
+function roundHTML(p, n) {
+  const actifs = p.elements.filter((e) => n === 1 || !e.une_fois).sort((a, b) => a.carte - b.carte);
+  return `<p><b>Round ${n}</b></p>${actifs.map((e) => `<p><b>Carte ${e.carte} · ${esc(e.nom)}</b> : ${esc(e.texte)}</p>`).join("")}
+    ${n > 1 && p.evolution.length ? `<p><i>Évolution : ${p.evolution.map((x) => esc(x.texte)).join(" ")}</i></p>` : ""}
+    ${p.constant.length ? `<p><i>À la fin de son tour : ${p.constant.map((x) => esc(x.texte)).join(" ")}</i></p>` : ""}`;
 }
 /** Le piège attaque : dés de base, chaque 6 est un succès ; un succès = les dégâts, chaque succès de plus +1. */
 async function lancerAttaque(p, a) {
@@ -167,6 +190,7 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
   devinette = null;     // index de la devinette ouverte
   devinettesVues = {};  // index -> { indice, reponse } déjà montrés aux joueurs
   secret = null;        // { cat, i } dernier secret tiré
+  rounds = {};          // piège complexe -> round en cours
 
   async _renderHTML() {
     if (!CHARGE) await charger();
@@ -206,7 +230,7 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
   /* ---------------- pièges */
   #listePieges() {
     const q = norm(this.qp), f = this.filtre;
-    return PIEGES.pieges.filter((p) => (!f.rang || p.rang === Number(f.rang)) && (!f.danger || p.danger === Number(f.danger)) && (!f.type || p.type === f.type)
+    return PIEGES.pieges.filter((p) => (!f.rang || p.rang === Number(f.rang)) && (!f.danger || p.danger === Number(f.danger)) && (!f.type || (f.type === "complexe" ? p.complexe : f.type === "simple" ? !p.complexe : p.type === f.type))
       && (!f.lieu || p.lieux.includes(f.lieu)) && (!q || norm(`${p.titre} ${p.description} ${p.original}`).includes(q)));
   }
   #pieges() {
@@ -215,15 +239,15 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
     const filtres = `<div class="flp-selects">
       ${sel("rang", [["", "Tous les rangs"], ...[1, 2, 3, 4, 5].filter((r) => PIEGES.pieges.some((p) => p.rang === r)).map((r) => [r, `Rang ${RANG_NOMS[r]}`])])}
       ${sel("danger", [["", "Tous les dangers"], ...[1, 2, 3, 4, 5].map((d) => [d, DANGER_NOMS[d].replace(/^./, (c) => c.toUpperCase())])])}
-      ${sel("type", [["", "Tous les types"], ["mécanique", "Mécanique"], ["magique", "Magique"], ["hybride", "Hybride"]])}
+      ${sel("type", [["", "Tous les types"], ["mécanique", "Mécanique"], ["magique", "Magique"], ["hybride", "Hybride"], ["simple", "Simples"], ["complexe", "Complexes"]])}
       ${sel("lieu", [["", "Partout"], ...Object.entries(LIEUX_P).map(([k, v]) => [k, v.replace(/^./, (c) => c.toUpperCase())])])}</div>`;
     const liste = this.#listePieges();
     const items = liste.map((p) => `<li class="${this.piege === p.id ? "sel" : ""}" data-piege="${esc(p.id)}" data-k="p:${esc(p.id)}">
-      <span>${esc(p.titre)}</span><span class="flp-tag">${RANG_NOMS[p.rang]} · ${esc(DANGER_NOMS[p.danger])}</span></li>`).join("") || `<li class="flp-rien">Aucun piège ne correspond.</li>`;
+      <span>${esc(p.titre)}${p.complexe ? ` <i class="fa-solid fa-gears" title="Piège complexe"></i>` : ""}</span><span class="flp-tag">${RANG_NOMS[p.rang]} · ${esc(DANGER_NOMS[p.danger])}</span></li>`).join("") || `<li class="flp-rien">Aucun piège ne correspond.</li>`;
     const p = PIEGES.pieges.find((x) => x.id === this.piege);
-    const detail = p ? `<div class="flp-buttons flp-haut"><button type="button" data-act="journal-piege"><i class="fa-solid fa-book"></i> En faire un journal</button></div>${piegeHTML(p, { outils: true })}`
+    const detail = p ? `<div class="flp-buttons flp-haut"><button type="button" data-act="journal-piege"><i class="fa-solid fa-book"></i> En faire un journal</button></div>${piegeHTML(p, { outils: true, round: this.rounds[p.id] ?? 0 })}`
       : `<div class="flp-accueil"><h2>${PIEGES.pieges.length} pièges</h2><p class="flp-sub">Adaptés à Forbidden Lands et au Corvan</p>
-        <p>Filtrez par rang, danger, type ou lieu, ou tirez un piège au hasard parmi ceux qui correspondent. Chaque piège dit ce qui le déclenche, ce qu'il fait, comment le repérer et le désamorcer, avec les jets du jeu. Le bouton « Lancer l'attaque » fait le jet du piège dans le chat.</p>
+        <p>Filtrez par rang, danger, type ou lieu, ou tirez un piège au hasard parmi ceux qui correspondent. Chaque piège dit ce qui le déclenche, ce qu'il fait, comment le repérer et le désamorcer, avec les jets du jeu. Le bouton « Lancer l'attaque » fait le jet du piège dans le chat. Les pièges complexes (marqués d'un engrenage) agissent round après round : le module compte les rounds pour vous.</p>
         <p class="flp-center"><button type="button" class="flp-official" data-act="piege-hasard"><i class="fa-solid fa-dice"></i> Un piège au hasard</button></p></div>`;
     return `<div class="flp-split"><div class="flp-gauche">${filtres}<p class="flp-hint flp-center">${liste.length} piège${liste.length > 1 ? "s" : ""}</p><ul class="flp-liste">${items}</ul>
       <p class="flp-center"><button type="button" class="flp-small" data-act="piege-hasard"><i class="fa-solid fa-dice"></i> Au hasard</button></p></div>
@@ -301,7 +325,7 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
         <li><b>Devinettes</b> : trente devinettes écrites en français. Posez-la, donnez l'indice si besoin, puis révélez la réponse.</li>
         <li><b>Secrets</b> : des idées de secrets pour la campagne, la quête et les lieux, à tirer au hasard (le résultat ne s'affiche que pour vous).</li>
         <li><b>Raccourci</b> : Alt+P (⌥+P sur Mac) ouvre cette fenêtre. Elle est aussi dans les outils des notes, à gauche.</li>
-        <li><b>Pièges</b> : filtrez par rang, danger, type et lieu. « Lire aux joueurs » envoie ce qu'ils voient ; « Lancer l'attaque » fait le jet du piège dans le chat (dés de base, chaque 6 est un succès). Les pièges des rangs suivants arrivent au fil des mises à jour, puis les pièges complexes et le générateur.</li>
+        <li><b>Pièges</b> : filtrez par rang, danger, type et lieu. « Lire aux joueurs » envoie ce qu'ils voient ; « Lancer l'attaque » fait le jet du piège dans le chat (dés de base, chaque 6 est un succès). Les pièges complexes agissent sur plusieurs rounds : « Déclencher » puis « Round suivant » vous envoient, en privé, ce que fait le piège à ce round, carte par carte.</li>
       </ul></div></div>`;
   }
 
@@ -324,6 +348,8 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
       case "recharger": CHARGE = false; return this.render();
       case "piege-hasard": { const l = this.#listePieges(); this.piege = auHasard(l)?.id ?? null; return this.render(); }
       case "journal-piege": return pg && journalPiege(pg);
+      case "round-suivant": { if (!pg?.complexe) return; const n = (this.rounds[pg.id] ?? 0) + 1; this.rounds[pg.id] = n; this.render(); return auChat(pg.titre, roundHTML(pg, n), { mj: true }); }
+      case "round-zero": { if (pg) delete this.rounds[pg.id]; return this.render(); }
       case "lire-piege": return pg && auChat(pg.titre, `<p><i>${esc(pg.description)}</i></p>`);
       case "hasard": { const l = DATA.enigmes.filter((x) => !this.lieu || x.lieux.includes(this.lieu)); this.enigme = auHasard(l)?.id ?? null; return this.render(); }
       case "journal": return e && journalEnigme(e);
