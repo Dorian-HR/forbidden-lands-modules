@@ -308,6 +308,13 @@ function etabOuvert(lieu, x) {
   return !ms.length || ms.some((m) => !absent(m));
 }
 
+/** Cotes d'une auberge (envoyées par Villages et comptoirs) : confort, tarifs, sécurité, autorité, et l'accueil pour le MJ. */
+function cotesHTML(lieu, gm) {
+  const c = (lieu?.cotes ?? []).map((x) => `<li><b>${esc(x.titre)}</b> <span class="flm-cote" title="${x.n} sur 5">${"●".repeat(x.n)}<span class="flm-cote-vide">${"○".repeat(Math.max(0, 5 - x.n))}</span></span> ${esc(x.texte ?? "")}</li>`).join("");
+  const a = gm && lieu?.accueil ? `<li><b>Accueil</b> <span class="flm-hint">(MJ)</span> ${esc(lieu.accueil)}</li>` : "";
+  return c || a ? `<ul class="flm-cotes">${c}${a}</ul>` : "";
+}
+
 /* ------------------------------------------------------------------ prix */
 /** Prix d'un objet dans un lieu, avec chaque étape expliquée. */
 function prix(t, lieu, vol = 0) {
@@ -907,7 +914,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
     return `<div class="flm-split"><div class="flm-scroll">
       <div class="flm-head"><h2>${esc(lieu.nom)}</h2>${ouvrir}
         <p class="flm-sub">${esc(lieu.taille || "")}${esc(bourseM)}</p>${marchands ? `<p class="flm-center">${marchands}</p>` : ""}
-        ${lieu.notes ? `<p class="flm-hint flm-center">${esc(lieu.notes)}</p>` : ""}
+        ${lieu.notes ? `<p class="flm-hint flm-center">${esc(lieu.notes)}</p>` : ""}${cotesHTML(lieu, game.user.isGM)}
         ${indispo ? `<p class="flm-hint flm-center">${indispo} objets ne sont pas en vente ici cette semaine : voir <a data-tab="tarifs" data-lieu-voir="${lieu.id}">tous les prix</a> pour savoir pourquoi, ou les commander à un artisan.</p>` : ""}</div>
       ${occ.length ? `<h4>D'occasion</h4><table class="flm-table">${occ.map((o) => `<tr data-k="occ:${o.id}"><td>${esc(o.nom)}${o.qte > 1 ? ` <span class="flm-hint">× ${o.qte}</span>` : ""}</td><td class="flm-price"><b>${prixTxt(o.prix)}</b></td><td><span class="flm-hint">racheté aux aventuriers</span></td><td><button type="button" class="flm-add" data-add-occ="${o.id}" title="Ajouter au panier"><i class="fa-solid fa-plus"></i></button></td></tr>`).join("")}</table>` : ""}
       ${this.#cats(enVente)}${this.#table(dispo, lieu, { achat: true })}</div>
@@ -976,6 +983,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
       <p><button type="button" data-act="relancer"><i class="fa-solid fa-dice"></i> Relancer le stock</button>
         ${sem.auto ? "" : `<button type="button" data-act="semaine"><i class="fa-solid fa-forward"></i> Semaine suivante (tous les lieux)</button>`}
         <button type="button" data-act="ouvrir"><i class="fa-solid fa-store"></i> ${e.ouvert === l.id ? "Fermer l'échoppe" : "Ouvrir aux joueurs"}</button></p>
+      ${l.cotes?.length || l.accueil ? `<h4>L'auberge <span class="flm-src">Villages et comptoirs</span></h4>${cotesHTML(l, true)}<p class="flm-hint">Les tarifs de l'auberge sont déjà appliqués aux prix (facteur ci-dessus). L'accueil n'est vu que par le MJ : changez l'attitude du marchand si un PJ fait partie des gens mal reçus.</p>` : ""}
       <h4>Notes</h4><textarea data-path="l.notes" rows="2" placeholder="Le marchand, ses habitudes… (visible par les joueurs dans la boutique)">${esc(l.notes ?? "")}</textarea>
       <p class="flm-right"><a data-act="suppr" class="flm-danger"><i class="fa-solid fa-trash"></i> ${l.colporteur ? "Le colporteur repart (supprimer)" : "Supprimer ce lieu"}</a></p></div>` : `<p class="flm-hint">Créez un premier lieu.</p>`;
     return `<div class="flm-split flm-split-l"><div class="flm-scroll flm-list">${liste}

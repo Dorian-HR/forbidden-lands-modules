@@ -128,9 +128,15 @@ const ATT_MARCHAND = { Hostile: "hostile", "Méfiante": "mefiant", "Réservée":
 /** Tous les textes d'une fiche (noms et descriptions), pour y repérer les établissements. */
 const textes = (r) => [r.nom, r.texte, ...(r.cols ?? []).map((c) => c.valeur), ...(r.sous ?? []).flatMap(textes)].filter(Boolean);
 /* ------------------------------------------------------------------ auberges remarquables */
-const TARIFS_AUBERGE = { 1: [-50, "auberge misérable"], 2: [-30, "auberge pauvre"], 4: [75, "auberge riche"], 5: [200, "auberge exceptionnelle"] };
+const TARIFS_AUBERGE = { 1: [-50, "Auberge misérable"], 2: [-30, "Auberge pauvre"], 4: [75, "Auberge riche"], 5: [200, "Auberge exceptionnelle"] };
 const COTES = [["confort", "Confort"], ["tarifs", "Richesse et tarifs"], ["securite", "Sécurité"], ["autorite", "Autorité"]];
 const points = (n) => `<span class="flv-cote" title="${n} sur 5">${"●".repeat(n)}<span class="flv-cote-vide">${"○".repeat(5 - n)}</span></span>`;
+/** Ce que veut dire un niveau de cote (texte des tables du module privé). */
+const coteTexte = (k, n) => INDEX?.get(`cote_${k}`)?.entrees?.find((e) => e.nom === String(n))?.texte ?? "";
+/** Cotes d'une auberge, au format du Marchand : [{ titre, n, texte }]. */
+const cotesPour = (cote) => COTES.filter(([k]) => Number(cote?.[k])).map(([k, titre]) => ({ titre, n: Number(cote[k]), texte: coteTexte(k, cote[k]) }));
+/** Cotes lues sur une fiche générée (lignes cote_…). */
+const coteDeFiche = (f) => f.cote ?? Object.fromEntries(COTES.map(([k]) => [k, Number(f.lignes.find((l) => l.id === `cote_${k}`)?.resultats?.[0]?.nom) || 0]));
 /** Une auberge toute faite mise au format d'une fiche (pour Le Marchand et les fiches du chef). */
 function ficheAuberge(a) {
   return { lieuId: `auberge-${a.id}`, nom: a.nom, nature: "auberge", type: "auberge", typeNom: "Auberge", cote: a.cote, lignes: [] };
@@ -138,7 +144,7 @@ function ficheAuberge(a) {
 const chefAuberge = (a) => PNJS?.find((p) => p.id === a.chef) ?? null;
 function aubergeHTML(a, { outils = false, cartes = true } = {}) {
   const ligne = (t, v) => v ? `<div class="flv-ligne"><div class="flv-lib">${esc(t)}</div><div class="flv-val">${v}</div></div>` : "";
-  const cotes = COTES.map(([k, t]) => ligne(t, points(a.cote?.[k] ?? 0))).join("");
+  const cotes = COTES.map(([k, t]) => ligne(t, `${points(a.cote?.[k] ?? 0)} <span class="flv-txt">${esc(coteTexte(k, a.cote?.[k]))}</span>`)).join("");
   const figs = cartes ? (a.cartes ?? []).map((c, i) => `<figure class="flv-carte"><img src="${esc(cheminPrive(`cartes/${c.fichier}`))}" alt="${esc(c.titre)}" data-carte-auberge="${esc(a.id)}:${i}"><figcaption>${esc(c.titre)}</figcaption></figure>`).join("") : "";
   const cle = a.lieux?.length ? `<ol class="flv-cle">${a.lieux.map((x) => `<li value="${esc(x.titre)}">${esc(x.texte)}</li>`).join("")}</ol>` : "";
   const spe = (a.specialites ?? []).map((x) => `<li><b>${esc(x.nom)}</b> <span class="flv-tag">${prixTxtC(x.prix)} ${esc(x.unite ?? "")}</span><br><span class="flv-txt">${esc(x.texte)}</span>${x.effet ? `<br><i>Effet :</i> ${esc(x.effet)}` : ""}</li>`).join("");
@@ -196,8 +202,8 @@ async function aubergeVersMarchand(a) {
   const marchands = chef ? [{ nom: chef.nom, etab: "auberge", attitude: "neutre", pnjVillages: chef.id }] : [];
   const t = TARIFS_AUBERGE[a.cote?.tarifs];
   const facteurs = t ? [{ id: "perso", pct: t[0], texte: t[1] }] : [];
-  const notes = `Auberge remarquable (Villages et comptoirs). Confort ${a.cote?.confort}/5, tarifs ${a.cote?.tarifs}/5, sécurité ${a.cote?.securite}/5, autorité ${a.cote?.autorite}/5.`;
-  const id = await M.ajouterLieu({ nom: a.nom, taille: "Autre", etabs, marchands, facteurs, notes, source });
+  const notes = `Auberge remarquable. Chambres : ${a.chambres} Services : ${a.services}`;
+  const id = await M.ajouterLieu({ nom: a.nom, taille: "Autre", etabs, marchands, facteurs, notes, source, cotes: cotesPour(a.cote), accueil: a.accueil });
   ui.notifications.info(`« ${a.nom} » ajoutée au Marchand. Vérifiez-la dans l'onglet Lieux.`);
   M.ouvrirLieu?.(id);
 }
@@ -329,10 +335,12 @@ async function versMarchand(f, source) {
   const env = f.lignes.find((l) => l.titre === "Environnement")?.resultats?.[0]?.nom ?? "";
   if (/lac|rivière|côte/i.test(env) && f.lignes.some((l) => /pêche/i.test(l.resultats?.[0]?.nom ?? ""))) etabs.port = true;
   const facteurs = (f.facteurs ?? facteursDe(f, M.facteurs)).map(({ id, pct, cat }) => ({ id, pct, ...(cat ? { cat } : {}) }));
-  const tarifs = Number(f.cote?.tarifs ?? f.lignes.find((l) => l.id === "cote_tarifs")?.resultats?.[0]?.nom);
-  if (TARIFS_AUBERGE[tarifs]) facteurs.push({ id: "perso", pct: TARIFS_AUBERGE[tarifs][0], texte: TARIFS_AUBERGE[tarifs][1] });
+  const cote = f.nature === "auberge" ? coteDeFiche(f) : null;
+  if (TARIFS_AUBERGE[cote?.tarifs]) facteurs.push({ id: "perso", pct: TARIFS_AUBERGE[cote.tarifs][0], texte: TARIFS_AUBERGE[cote.tarifs][1] });
+  const acc = f.lignes.find((l) => l.id === "accueil")?.resultats?.[0];
+  const accueil = acc ? `${acc.nom}${acc.sous?.[0]?.nom ? ` envers ${acc.sous[0].nom}` : ""}. ${acc.texte ?? ""}`.trim() : "";
   const notes = [`Créé depuis Villages et comptoirs : ${f.typeNom}${f.regionNom ? `, ${f.regionNom}` : ""}.`, ...(f.facteurs ?? []).map((x) => `${x.pct > 0 ? "+" : ""}${x.pct} % : ${x.raison}.`)].join(" ");
-  const id = await M.ajouterLieu({ nom: f.nom, taille, etabs, marchands, facteurs, notes, source });
+  const id = await M.ajouterLieu({ nom: f.nom, taille, etabs, marchands, facteurs, notes, source, ...(cote ? { cotes: cotesPour(cote), accueil } : {}) });
   ui.notifications.info(`« ${f.nom} » ajouté au Marchand (${taille.toLowerCase()}, ${Object.keys(etabs).length} établissements). Vérifiez-le dans l'onglet Lieux.`);
   M.ouvrirLieu?.(id);
 }
