@@ -56,7 +56,7 @@ function assembler(t, cols, autre) {
     const adj = FEMININ.test(cols[0]) ? feminin(cols[1]) : cols[1];
     return `${majuscule(cols[0])} ${/^(de |d')/i.test(adj) ? minuscule(adj) : adj}`;
   }
-  if (t.garderCasse) return cols.join("");
+  if (t.garderCasse) return cols.join(t.sep ?? "");
   return cols[0] + cols.slice(1).map((c) => c.toLowerCase()).join("");
 }
 
@@ -215,6 +215,7 @@ export function peuplesDe(fiche) {
 /** Un nom de lieu dans la langue du peuple principal (les Aulnois gardent les noms à la française). */
 export function nomPour(data, fiche) {
   const index = indexer(data);
+  if (fiche.nature === "auberge" && index.has("nom_auberge")) return tirer({ data, index, mods: {}, sauter: new Set(), profondeur: 0 }, "nom_auberge").nom;
   const cle = peuplesDe(fiche)[0]?.cle;
   const id = cle && index.has(`nom@${cle}`) ? `nom@${cle}` : "nom";
   if (!index.has(id)) return "Lieu sans nom";
@@ -309,7 +310,7 @@ export function completer(data, fiche, outils = {}) {
   fiche.lignes = fiche.lignes.filter((l) => l.id !== "profil_chef" && l.id !== "prix");
   const M = outils.marchand?.prixDans ? outils.marchand : null;
   // profil du chef
-  const lc = fiche.lignes.find((l) => ["Chef", "Qui commande"].includes(l.titre));
+  const lc = fiche.lignes.find((l) => ["Chef", "Qui commande", "L'aubergiste"].includes(l.titre));
   const p = data.profils?.[data.profilsChef?.[nomDe(lc?.resultats?.[0])]];
   if (p) {
     const sous = [["Compétences", p.competences], ["Talents", p.talents], ["Équipement", p.equipement]].filter(([, v]) => v)

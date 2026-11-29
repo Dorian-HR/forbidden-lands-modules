@@ -18,7 +18,7 @@ const signe = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "");
    soit d'un fichier de tables importé à la main. Le module privé passe en premier. */
 const PRIVE = "fl-villages-prive";
 const cheminPrive = (f) => `modules/${PRIVE}/${f}`;
-let DATA = null, INDEX = null, PRIVES = null, LIEUX = null, PNJS = null;
+let DATA = null, INDEX = null, PRIVES = null, LIEUX = null, PNJS = null, AUBERGES = null, REGLES = null;
 const donnees = () => {
   if (DATA) return DATA;
   const d = PRIVES?.tables ?? game.settings.get(MOD, "tables");
@@ -29,7 +29,9 @@ const donnees = () => {
 async function chargerPrive() {
   if (!game.modules.get(PRIVE)?.active) return;
   const lire = async (f) => { try { const r = await fetch(cheminPrive(f), { cache: "no-cache" }); return r.ok ? r.json() : null; } catch { return null; } };
-  const [tables, lieux, pnj] = await Promise.all([lire("donnees/tables.json"), lire("donnees/lieux.json"), lire("donnees/pnj.json")]);
+  const [tables, lieux, pnj, aub] = await Promise.all([lire("donnees/tables.json"), lire("donnees/lieux.json"), lire("donnees/pnj.json"), lire("donnees/auberges.json")]);
+  AUBERGES = aub?.format === "fl-villages-auberges" ? aub.auberges : null;
+  REGLES = aub?.format === "fl-villages-auberges" ? aub.regles : null;
   PNJS = pnj?.format === "fl-villages-pnj" ? pnj.pnj : null;
   PRIVES = { tables: tables?.format === "fl-villages" ? tables : null };
   LIEUX = lieux?.format === "fl-villages-lieux" ? lieux.lieux : null;
@@ -82,7 +84,8 @@ function resultat(r, jets) {
 
 /** La fiche, pour la fenêtre (outils = boutons de relance et jets visibles) ou pour un journal. */
 function ficheHTML(f, { outils = false, gensLiens = false } = {}) {
-  const sections = DATA?.sections ?? [...new Set(f.lignes.map((l) => l.section))];
+  let sections = DATA?.sections ?? [...new Set(f.lignes.map((l) => l.section))];
+  if (f.nature === "auberge") { const a = ["L'auberge", "Les gens de l'auberge", "À l'auberge"]; sections = [...a, ...sections.filter((x) => !a.includes(x))]; }
   const corps = sections.map((sec) => {
     const lignes = f.lignes.filter((l) => l.section === sec);
     if (!lignes.length) return "";
@@ -96,7 +99,7 @@ function ficheHTML(f, { outils = false, gensLiens = false } = {}) {
         <div class="flv-val">${vide ? `<span class="flv-txt">Aucun.</span>` : l.resultats.map((r) => resultat(r, outils)).join("")}</div></div>`;
     }).join("")}</section>`;
   }).join("");
-  const hab = f.habitants ? (/^\d+ à \d+$/.test(f.habitants) ? `${f.habitants} habitants` : f.habitants) : "";
+  const hab = f.habitants && /\d/.test(f.habitants) ? (/^\d+ à \d+$/.test(f.habitants) ? `${f.habitants} habitants` : f.habitants) : "";
   const soustitre = [f.typeNom, hab, f.regionNom].filter(Boolean).join(" · ");
   return `<div class="flv-fiche">
     <header class="flv-tete"><h1>${esc(f.nom)}</h1><p class="flv-soustitre">${esc(soustitre)}</p></header>
@@ -124,6 +127,81 @@ const ETAB_PAR_MOT = [[/auberge|refuge/i, "auberge"], [/taverne/i, "taverne"], [
 const ATT_MARCHAND = { Hostile: "hostile", "Méfiante": "mefiant", "Réservée": "neutre", Amicale: "amical", Ouverte: "amical" };
 /** Tous les textes d'une fiche (noms et descriptions), pour y repérer les établissements. */
 const textes = (r) => [r.nom, r.texte, ...(r.cols ?? []).map((c) => c.valeur), ...(r.sous ?? []).flatMap(textes)].filter(Boolean);
+/* ------------------------------------------------------------------ auberges remarquables */
+const TARIFS_AUBERGE = { 1: [-50, "auberge misérable"], 2: [-30, "auberge pauvre"], 4: [75, "auberge riche"], 5: [200, "auberge exceptionnelle"] };
+const COTES = [["confort", "Confort"], ["tarifs", "Richesse et tarifs"], ["securite", "Sécurité"], ["autorite", "Autorité"]];
+const points = (n) => `<span class="flv-cote" title="${n} sur 5">${"●".repeat(n)}<span class="flv-cote-vide">${"○".repeat(5 - n)}</span></span>`;
+/** Une auberge toute faite mise au format d'une fiche (pour Le Marchand et les fiches du chef). */
+function ficheAuberge(a) {
+  return { lieuId: `auberge-${a.id}`, nom: a.nom, nature: "auberge", type: "auberge", typeNom: "Auberge", cote: a.cote, lignes: [] };
+}
+const chefAuberge = (a) => PNJS?.find((p) => p.id === a.chef) ?? null;
+function aubergeHTML(a, { outils = false, cartes = true } = {}) {
+  const ligne = (t, v) => v ? `<div class="flv-ligne"><div class="flv-lib">${esc(t)}</div><div class="flv-val">${v}</div></div>` : "";
+  const cotes = COTES.map(([k, t]) => ligne(t, points(a.cote?.[k] ?? 0))).join("");
+  const figs = cartes ? (a.cartes ?? []).map((c, i) => `<figure class="flv-carte"><img src="${esc(cheminPrive(`cartes/${c.fichier}`))}" alt="${esc(c.titre)}" data-carte-auberge="${esc(a.id)}:${i}"><figcaption>${esc(c.titre)}</figcaption></figure>`).join("") : "";
+  const cle = a.lieux?.length ? `<ol class="flv-cle">${a.lieux.map((x) => `<li value="${esc(x.titre)}">${esc(x.texte)}</li>`).join("")}</ol>` : "";
+  const spe = (a.specialites ?? []).map((x) => `<li><b>${esc(x.nom)}</b> <span class="flv-tag">${prixTxtC(x.prix)} ${esc(x.unite ?? "")}</span><br><span class="flv-txt">${esc(x.texte)}</span>${x.effet ? `<br><i>Effet :</i> ${esc(x.effet)}` : ""}</li>`).join("");
+  const rum = (a.rumeurs ?? []).map((x) => `<li><b>${esc(x.titre)}.</b> ${esc(x.texte)}</li>`).join("");
+  return `<div class="flv-fiche">
+    <header class="flv-tete"><h1>${esc(a.nom)}</h1><p class="flv-soustitre">Auberge remarquable</p></header>
+    <p class="flv-citation">${esc(a.citation)}</p>
+    <section class="flv-section" data-k="s:aub"><h2>L'auberge</h2>${cotes}${ligne("Chambres", esc(a.chambres))}${ligne("Services", esc(a.services))}${ligne("Spécialistes", esc(a.specialistes))}${ligne("Accueil", esc(a.accueil))}</section>
+    ${figs}${cle}
+    <section class="flv-section flv-histoire"><h2>Histoire et description</h2>${(a.histoire ?? []).map((p) => `<p>${esc(p)}</p>`).join("")}</section>
+    ${spe ? `<section class="flv-section"><h2>Spécialités de la maison</h2><ul class="flv-pistes">${spe}</ul></section>` : ""}
+    ${rum ? `<section class="flv-section"><h2>Rumeurs et secrets</h2><ul class="flv-pistes">${rum}</ul></section>` : ""}
+    ${gensHTML({ lieuId: `auberge-${a.id}`, nom: a.nom }, { liens: outils, des: outils })}
+    <div class="flv-note"><p><b>Où la placer (suggestion).</b> ${esc(a.region_note ?? "")}</p><p><b>Adapté aux Contrées.</b> ${esc(a.adaptation ?? "")}</p>
+    <p class="flv-txt">D'après « ${esc(a.original)} » (Auberges remarquables : de la table au comptoir).</p></div>
+  </div>`;
+}
+/** Prix en cuivre au format du Marchand (« 2 a 5 c »). */
+function prixTxtC(c) {
+  const M = marchand(); if (M?.prixTxt) { try { return esc(M.prixTxt(c)); } catch { /* */ } }
+  const o = Math.floor(c / 100), a = Math.floor((c % 100) / 10), r = c % 10;
+  return [o && `${o} o`, a && `${a} a`, r && `${r} c`].filter(Boolean).join(" ") || "0 c";
+}
+function regleHTML(r) {
+  const tabs = (r.tables ?? []).map((id) => INDEX?.get(id)).filter(Boolean);
+  return `<div class="flv-fiche"><header class="flv-tete"><h1>${esc(r.titre)}</h1><p class="flv-soustitre">Règle maison, facultative</p></header>
+    ${(r.p ?? []).map((p) => `<p>${esc(p)}</p>`).join("")}
+    ${tabs.length ? `<p class="flv-hint">Tables liées : ${tabs.map((t) => `<a data-voir-table="${esc(t.id)}">${esc(t.titre)}</a>`).join(", ")}.</p>` : ""}</div>`;
+}
+async function journalAuberge(a) {
+  const folder = (game.folders.find((x) => x.type === "JournalEntry" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "JournalEntry" }))?.id;
+  const pages = [{ name: a.nom, type: "text", title: { show: false, level: 1 }, text: { format: 1, content: aubergeHTML(a, { cartes: false }) } }];
+  for (const c of a.cartes ?? []) pages.push({ name: c.titre, type: "image", src: cheminPrive(`cartes/${c.fichier}`), title: { show: true, level: 1 }, image: { caption: c.titre } });
+  const j = await JournalEntry.create({ name: a.nom, folder, pages, flags: { [MOD]: { auberge: a.id } } });
+  ui.notifications.info(`Journal « ${a.nom} » créé dans le dossier « ${DOSSIER} ». Les pages de plans peuvent être montrées aux joueurs.`);
+  j?.sheet?.render(true);
+}
+async function sceneImage(nom, src, flags) {
+  const taille = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([2000, 1500]); im.src = src; });
+  const sc = await Scene.create({ name: nom, background: { src }, width: taille[0], height: taille[1], padding: 0, grid: { type: 0 }, navigation: false, flags: { [MOD]: flags } });
+  ui.notifications.info(`Scène « ${nom} » créée avec son plan (sans grille). Elle n'apparaît pas dans la barre de navigation tant que vous ne l'y ajoutez pas.`);
+  return sc;
+}
+async function aubergeVersMarchand(a) {
+  const M = marchand(); if (!M) return ui.notifications.warn("Activez le module Le Marchand (fl-marchand) pour y envoyer cette auberge.");
+  const source = `fl-villages:auberge-${a.id}`;
+  const deja = M.lieuDepuis?.(source);
+  if (deja) { ui.notifications.info(`« ${a.nom} » existe déjà dans Le Marchand.`); return M.ouvrirLieu?.(deja); }
+  const etabs = { auberge: true, taverne: true };
+  if (/écurie|etable|étable/i.test(a.services)) etabs.ecurie = true;
+  if (/forgeron|armurier/i.test(a.services)) etabs.forgeron = true;
+  if (/soin|guérisse|remède/i.test(a.services)) etabs.temple = true;
+  // seul l'aubergiste tient boutique : les autres PNJ de l'auberge sont des employés ou des clients
+  const chef = chefAuberge(a);
+  const marchands = chef ? [{ nom: chef.nom, etab: "auberge", attitude: "neutre", pnjVillages: chef.id }] : [];
+  const t = TARIFS_AUBERGE[a.cote?.tarifs];
+  const facteurs = t ? [{ id: "perso", pct: t[0], texte: t[1] }] : [];
+  const notes = `Auberge remarquable (Villages et comptoirs). Confort ${a.cote?.confort}/5, tarifs ${a.cote?.tarifs}/5, sécurité ${a.cote?.securite}/5, autorité ${a.cote?.autorite}/5.`;
+  const id = await M.ajouterLieu({ nom: a.nom, taille: "Autre", etabs, marchands, facteurs, notes, source });
+  ui.notifications.info(`« ${a.nom} » ajoutée au Marchand. Vérifiez-la dans l'onglet Lieux.`);
+  M.ouvrirLieu?.(id);
+}
+
 /* ------------------------------------------------------------------ les gens du lieu (PNJ du module privé) */
 /** Établissement du Marchand tenu par un PNJ, d'après son métier (null s'il ne vend rien). */
 function etabDuPNJ(p) {
@@ -166,6 +244,13 @@ function proposerGens(f) {
     const pref = c.filter(duLieu);
     const p = auHasard(pref.length && Math.random() < 0.8 ? pref : c); pris.add(p.id); gens.push({ id: p.id, role, ...extra });
   };
+  if (f.nature === "auberge") {
+    prendre(["Aubergistes", "Taverniers"], "Aubergiste", { chef: true, etab: "auberge" });
+    prendre(["Serviteurs"], "Au service");
+    if (Math.random() < 0.5) prendre(["Serviteurs", "Gens du peuple"], "Au service");
+    for (let i = 0; i < 3; i++) prendre(["Gens du peuple", "Mendiants", "Artistes", "Notables", "Prêteurs", "Apothicaires et herboristes", "Marchands de curiosités"], "Client");
+    return gens;
+  }
   const profil = f.lignes.find((l) => l.id === "profil_chef")?.resultats?.[0]?.profil;
   if (["villageois", "marchand", "ancien", "artisan"].includes(profil)) prendre(["Chefs de village"], "Chef", { chef: true });
   else if (profil === "soldat") prendre(["Chefs de la milice"], "Chef", { chef: true });
@@ -194,7 +279,7 @@ function rumeursGens(personnes) {
 const RUMEURS_LIEUX = new Map(); // rumeurs des lieux tout faits, tirées une fois par session
 /** Les gens d'une fiche : ceux proposés pour un lieu créé, ou les PNJ d'un lieu tout fait. */
 function gensDe(f) {
-  if (f.lieuId) return (PNJS ?? []).filter((p) => p.lieu === f.lieuId).map((p) => ({ p, role: p.chef ? "Chef" : p.metier, etab: etabDuPNJ(p) }));
+  if (f.lieuId) return (PNJS ?? []).filter((p) => p.lieu === f.lieuId).map((p) => ({ p, role: p.chef ? (f.lieuId.startsWith("auberge-") ? "Aubergiste" : "Chef") : p.metier, etab: etabDuPNJ(p) }));
   return (f.gens ?? []).map((g) => ({ ...g, p: PNJS?.find((x) => x.id === g.id) })).filter((g) => g.p);
 }
 function gensHTML(f, { outils = false, liens = false, des = false } = {}) {
@@ -222,8 +307,8 @@ async function versMarchand(f, source) {
   await installerGens(f);
   const deja = M.lieuDepuis?.(source);
   if (deja) { ui.notifications.info(`« ${f.nom} » existe déjà dans Le Marchand.`); return M.ouvrirLieu?.(deja); }
-  const taille = { "avant-poste": "Avant-poste", hameau: "Hameau", village: "Village" }[f.type] ?? (/très petit|petit/i.test(f.taille ?? "") || f.taille === "tres-petit" || f.taille === "petit" ? "Hameau" : "Village");
-  const etabs = { marche: true }; const marchands = [];
+  const taille = f.nature === "auberge" ? "Autre" : { "avant-poste": "Avant-poste", hameau: "Hameau", village: "Village" }[f.type] ?? (/très petit|petit/i.test(f.taille ?? "") || f.taille === "tres-petit" || f.taille === "petit" ? "Hameau" : "Village");
+  const etabs = f.nature === "auberge" ? { auberge: true, taverne: true } : { marche: true }; const marchands = [];
   const att = ATT_MARCHAND[(f.lignes.find((l) => l.titre === "Attitude envers les étrangers")?.resultats?.[0]?.nom ?? "").split(" ")[0]] ?? "neutre";
   for (const l of f.lignes.filter((x) => x.section === "Les lieux" && x.id !== "prix")) {
     for (const r of l.resultats) {
@@ -244,6 +329,8 @@ async function versMarchand(f, source) {
   const env = f.lignes.find((l) => l.titre === "Environnement")?.resultats?.[0]?.nom ?? "";
   if (/lac|rivière|côte/i.test(env) && f.lignes.some((l) => /pêche/i.test(l.resultats?.[0]?.nom ?? ""))) etabs.port = true;
   const facteurs = (f.facteurs ?? facteursDe(f, M.facteurs)).map(({ id, pct, cat }) => ({ id, pct, ...(cat ? { cat } : {}) }));
+  const tarifs = Number(f.cote?.tarifs ?? f.lignes.find((l) => l.id === "cote_tarifs")?.resultats?.[0]?.nom);
+  if (TARIFS_AUBERGE[tarifs]) facteurs.push({ id: "perso", pct: TARIFS_AUBERGE[tarifs][0], texte: TARIFS_AUBERGE[tarifs][1] });
   const notes = [`Créé depuis Villages et comptoirs : ${f.typeNom}${f.regionNom ? `, ${f.regionNom}` : ""}.`, ...(f.facteurs ?? []).map((x) => `${x.pct > 0 ? "+" : ""}${x.pct} % : ${x.raison}.`)].join(" ");
   const id = await M.ajouterLieu({ nom: f.nom, taille, etabs, marchands, facteurs, notes, source });
   ui.notifications.info(`« ${f.nom} » ajouté au Marchand (${taille.toLowerCase()}, ${Object.keys(etabs).length} établissements). Vérifiez-le dans l'onglet Lieux.`);
@@ -339,7 +426,7 @@ function morphChildren(from, to) {
 /* ------------------------------------------------------------------ fenêtre */
 const TAILLES = { "tres-petit": "comptoir très petit", petit: "petit", moyen: "moyen", grand: "grand", "tres-grand": "très grand" };
 const DES = { fixe: "fixe", poids: "pondérée", listes: "listes" };
-const TABS = [["creer", "Créer un lieu"], ["lieux", "Lieux tout faits"], ["pnj", "Les PNJ"], ["tables", "Les tables"], ["aide", "Comment ça marche"]];
+const TABS = [["creer", "Créer un lieu"], ["lieux", "Lieux tout faits"], ["auberges", "Auberges"], ["pnj", "PNJ"], ["tables", "Tables"], ["aide", "Aide"]];
 const ATTR_NOMS = ["Force", "Agilité", "Esprit", "Empathie"];
 
 class VillagesApp extends foundry.applications.api.ApplicationV2 {
@@ -351,6 +438,8 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
   essai = null;      // dernier jet sur cette table
   q = "";
   pnj = null;        // PNJ ouvert dans l'onglet « Les PNJ »
+  auberge = null;    // auberge ouverte dans l'onglet « Auberges »
+  regle = null;      // règle ouverte dans l'onglet « Auberges »
   qp = "";
   flash = null;      // ligne qui vient d'être relancée
 
@@ -360,7 +449,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
     const nav = TABS.map(([id, l]) => `<a class="flv-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
     const recherche = this.tab === "tables" ? `<input type="search" class="flv-search" data-q placeholder="Chercher une table ou un résultat…" value="${esc(this.q)}">`
       : this.tab === "pnj" && PNJS?.length ? `<input type="search" class="flv-search" data-qp placeholder="Chercher un PNJ, un métier, un peuple…" value="${esc(this.qp)}">` : "";
-    const body = { creer: () => this.#creer(), lieux: () => this.#lieux(), pnj: () => this.#pnj(), tables: () => this.#tables(), aide: () => this.#aide() }[this.tab]();
+    const body = { creer: () => this.#creer(), lieux: () => this.#lieux(), auberges: () => this.#auberges(), pnj: () => this.#pnj(), tables: () => this.#tables(), aide: () => this.#aide() }[this.tab]();
     return `<nav class="flv-nav">${nav}${recherche}</nav><section class="flv-body">${body}</section>`;
   }
   _replaceHTML(html, content) {
@@ -395,7 +484,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
     const d = DATA, o = this.options_;
     const env = INDEX.get("environnement");
     const types = [`<option value="hasard" ${o.type === "hasard" ? "selected" : ""}>Au hasard (avant-poste, hameau ou village)</option>`,
-      ...d.types.map((t) => `<option value="${esc(t.id)}" ${o.type === t.id ? "selected" : ""}>${esc(t.nom)} (${esc(t.habitants)} habitants)</option>`)].join("");
+      ...d.types.map((t) => `<option value="${esc(t.id)}" ${o.type === t.id ? "selected" : ""}>${esc(t.nom)}${/\d/.test(t.habitants ?? "") ? ` (${esc(t.habitants)} habitants)` : ""}</option>`)].join("");
     const envs = [`<option value="" ${!o.environnement ? "selected" : ""}>Au hasard</option>`,
       ...(env?.entrees ?? []).map((e) => `<option value="${esc(e.nom)}" ${o.environnement === e.nom ? "selected" : ""}>${esc(e.nom)}</option>`)].join("");
     const regions = [`<option value="" ${!o.region ? "selected" : ""}>Toutes les régions</option>`, `<option value="hasard" ${o.region === "hasard" ? "selected" : ""}>Une région au hasard</option>`,
@@ -406,11 +495,11 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
       <div class="flv-champs">
         <label>Type de lieu<select data-opt="type">${types}</select></label>
         <label>Région du Corvan<select data-opt="region">${regions}</select></label>
-        <label>Environnement<select data-opt="environnement">${envs}</select></label>
+        ${o.type === "auberge" ? `<span></span>` : `<label>Environnement<select data-opt="environnement">${envs}</select></label>`}
         <label class="flv-nom">Nom<span class="flv-row"><input type="text" data-opt="nom" placeholder="Au hasard" value="${esc(this.fiche?.nom ?? o.nom)}"><button type="button" class="flv-small" data-act="nom" title="Tirer un nom"><i class="fa-solid fa-dice"></i></button></span></label>
       </div>
       ${aideRegion ? `<p class="flv-hint">${esc(aideRegion)} Les peuples, les cultes et les rumeurs suivent la région (répartition proposée d'après la carte des peuples, pas une règle du jeu).</p>` : `<p class="flv-hint">Choisir une région adapte les peuples, les cultes et les rumeurs à la carte des peuples du Corvan.</p>`}
-      <label class="flv-check"><input type="checkbox" data-opt="paisible" ${o.paisible ? "checked" : ""}> <span>Lieu paisible : pas d'épreuves dans son passé</span></label>
+      ${o.type === "auberge" ? "" : `<label class="flv-check"><input type="checkbox" data-opt="paisible" ${o.paisible ? "checked" : ""}> <span>Lieu paisible : pas d'épreuves dans son passé</span></label>`}
       ${temps ? `<label class="flv-check"><input type="checkbox" data-opt="calendrier" ${o.calendrier ? "checked" : ""}> <span>Tenir compte du calendrier (Le Temps des Contrées) : si une fête approche, ajouter ses coutumes chez les peuples du lieu</span></label>` : ""}
       <div class="flv-buttons">
         <button type="button" class="flv-official" data-act="generer"><i class="fa-solid fa-dice-d20"></i> ${this.fiche ? "Tout relancer" : "Créer le lieu"}</button>
@@ -428,7 +517,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
   #tables() {
     const q = norm(this.q);
     const correspond = (t) => !q || norm(t.titre).includes(q) || t.entrees.some((e) => norm(e.nom).includes(q) || norm(e.texte).includes(q) || (e.cols ?? []).some((c) => norm(c).includes(q)));
-    const nat = (t) => (t.pour?.length === 1 ? (t.pour[0] === "village" ? "Village" : "Comptoir") : "Les deux");
+    const nat = (t) => (t.pour?.length === 1 ? ({ village: "Village", comptoir: "Comptoir", auberge: "Auberge" }[t.pour[0]] ?? t.pour[0]) : "Village et comptoir");
     const liste = (DATA.sections ?? []).map((sec) => {
       const ts = DATA.tables.filter((t) => t.section === sec && correspond(t) && (q || !t.id.includes("@")));
       if (!ts.length) return "";
@@ -475,6 +564,29 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
         ${pnjDuLieu(l).length ? `<button type="button" data-act="pnj-lieu"><i class="fa-solid fa-users"></i> Fiches des PNJ du lieu</button>` : ""}
       </div>${lieuHTML(l, { outils: true })}` : `<p class="flv-hint flv-center">Choisissez un lieu à gauche. Chacun a sa carte, son histoire, des pistes de partie et ses résultats.</p>`;
     return `<div class="flv-split"><div class="flv-scroll flv-gauche">${liste}</div><div class="flv-detail" data-k="lieu:${esc(this.lieu ?? "")}">${detail}</div></div>`;
+  }
+
+  /* ---------------- auberges */
+  #auberges() {
+    if (!AUBERGES?.length) return `<div class="flv-empty"><img class="flv-raven" src="${SYS_ART}/ravens/raven4.webp" alt="">
+      <h2>Aucune auberge</h2><p>Les auberges remarquables, leurs plans et leurs règles sont dans le module privé <b>fl-villages-prive</b> (version 1.5 ou plus). Installez-le dans votre dossier de modules, puis activez-le dans ce monde.</p></div>`;
+    const liste = `<h4>Auberges remarquables</h4><ul class="flv-liste">${AUBERGES.map((a) => `<li data-auberge="${esc(a.id)}" class="${this.auberge === a.id && !this.regle ? "sel" : ""}"><span>${esc(a.nom)}</span> <span class="flv-tag" title="Confort, tarifs, sécurité, autorité">${a.cote.confort}·${a.cote.tarifs}·${a.cote.securite}·${a.cote.autorite}</span></li>`).join("")}</ul>
+      ${REGLES?.length ? `<h4>Donner vie à l'auberge</h4><ul class="flv-liste">${REGLES.map((r) => `<li data-regle="${esc(r.id)}" class="${this.regle === r.id ? "sel" : ""}"><span>${esc(r.titre)}</span></li>`).join("")}</ul>` : ""}
+      <p class="flv-hint">Pour créer votre propre auberge, choisissez « Auberge » dans l'onglet « Créer un lieu ».</p>`;
+    let detail = `<p class="flv-hint flv-center">Choisissez une auberge à gauche : plans, histoire, spécialités, rumeurs et PNJ. Plus bas, les règles pour donner vie à n'importe quelle auberge.</p>`;
+    const r = this.regle && REGLES?.find((x) => x.id === this.regle);
+    const a = !r && AUBERGES.find((x) => x.id === this.auberge);
+    if (r) detail = regleHTML(r);
+    else if (a) {
+      const scenes = (a.cartes ?? []).map((c, i) => `<button type="button" data-scene-auberge="${i}" title="${esc(c.titre)}"><i class="fa-solid fa-map"></i> Scène : ${esc(c.titre.replace(/^.*?: /, ""))}</button>`).join("");
+      detail = `<div class="flv-buttons flv-haut">
+          <button type="button" class="flv-official" data-act="journal-auberge"><i class="fa-solid fa-book-open"></i> En faire un journal</button>
+          ${marchand() ? `<button type="button" data-act="marchand-auberge"><i class="fa-solid fa-scale-balanced"></i> Envoyer au Marchand</button>` : ""}
+          ${chefAuberge(a) ? `<button type="button" data-act="chef-auberge"><i class="fa-solid fa-crown"></i> Fiche de l'aubergiste</button>` : ""}
+          ${a.pnj?.length ? `<button type="button" data-act="pnj-auberge"><i class="fa-solid fa-users"></i> Fiches des PNJ de l'auberge</button>` : ""}
+          ${scenes}</div>${aubergeHTML(a, { outils: true })}`;
+    }
+    return `<div class="flv-split"><div class="flv-scroll flv-gauche">${liste}</div><div class="flv-detail" data-k="aub:${esc(this.regle ?? this.auberge ?? "")}">${detail}</div></div>`;
   }
 
   /* ---------------- PNJ */
@@ -537,6 +649,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
         <li><b>Portraits</b> : « Description du portrait » copie un texte à coller dans un générateur d'images, dans le style des gardes du Marchand. Rangez les images dans le dossier choisi dans les réglages du module (par défaut <code>fl-portraits/pnj</code>), nommées comme indiqué sur chaque PNJ : elles servent de portrait et de jeton.</li>
         <li><b>Fiche du chef</b> crée la fiche du chef d'un lieu (créé ou tout fait). Pour un lieu tout fait, c'est son chef nommé ; pour un lieu créé, le PNJ proposé, sinon son profil du Guide du MJ.</li>
         <li><b>Les gens du lieu</b> : un lieu créé reçoit des PNJ du livre pour tenir ses établissements (auberge, taverne, forge, magasin, temple…), un chef si le profil s'y prête et quelques habitants, choisis de préférence parmi les peuples du lieu. Le <i class="fa-solid fa-dice"></i> en propose d'autres. Un lieu tout fait montre ses propres PNJ. Envoyé au Marchand, chacun devient le marchand de son établissement, avec un lien vers sa fiche.</li>
+        <li>L'onglet <b>Auberges</b> contient les neuf auberges remarquables adaptées au Corvan : leurs plans (chacun peut devenir une scène), leur histoire, leurs spécialités avec leurs effets en règles du jeu, leurs rumeurs et leurs PNJ. Dessous, les règles maison pour donner vie à n'importe quelle auberge : accueil, autorité, sécurité, richesse, services, jeux, chants et bagarres. Pour créer la vôtre, choisissez « Auberge » dans « Créer un lieu ».</li>
         <li>L'onglet <b>Les tables</b> permet de lire chaque table et d'en lancer une seule, par exemple une superstition ou un nom d'auberge en pleine partie.</li>
       </ol>
       <h4>Le conseil du livre</h4>
@@ -550,12 +663,21 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
 
   /* ---------------- actions */
   async #click(ev) {
-    const a = ev.target.closest("[data-tab], [data-act], [data-relancer], [data-table], [data-lieu], [data-pnj], [data-carte], [data-voir-pnj], [data-voir-lieu]"); if (!a) return;
+    const a = ev.target.closest("[data-tab], [data-act], [data-relancer], [data-table], [data-lieu], [data-pnj], [data-carte], [data-voir-pnj], [data-voir-lieu], [data-auberge], [data-regle], [data-scene-auberge], [data-carte-auberge], [data-voir-table]"); if (!a) return;
     const d = a.dataset;
     if (d.tab) { this.tab = d.tab; return this.render(); }
     if (d.table) { this.table = d.table; this.essai = null; return this.render(); }
     if (d.lieu) { this.lieu = d.lieu; return this.render(); }
     if (d.pnj) { this.pnj = d.pnj; return this.render(); }
+    if (d.auberge) { this.auberge = d.auberge; this.regle = null; return this.render(); }
+    if (d.regle) { this.regle = d.regle; return this.render(); }
+    if (d.voirTable) { this.table = d.voirTable; this.essai = null; this.tab = "tables"; this.q = ""; return this.render(); }
+    if (d.carteAuberge) {
+      const [id, i] = d.carteAuberge.split(":"); const c = AUBERGES?.find((x) => x.id === id)?.cartes?.[Number(i)]; if (!c) return;
+      const src = cheminPrive(`cartes/${c.fichier}`); const IP = foundry.applications?.apps?.ImagePopout;
+      if (IP) new IP({ src, window: { title: c.titre } }).render(true); else new ImagePopout(src, { title: c.titre }).render(true); return;
+    }
+    if (d.sceneAuberge != null) { const au = AUBERGES?.find((x) => x.id === this.auberge); const c = au?.cartes?.[Number(d.sceneAuberge)]; return c && sceneImage(`${au.nom} : ${c.titre.replace(/^.*?: /, "")}`, cheminPrive(`cartes/${c.fichier}`), { auberge: au.id }); }
     if (d.voirPnj) { this.pnj = d.voirPnj; this.tab = "pnj"; this.qp = ""; return this.render(); }
     if (d.voirLieu) { this.lieu = d.voirLieu; this.tab = "lieux"; return this.render(); }
     if (d.carte) { const l = LIEUX?.find((x) => x.id === d.carte); if (l) { const IP = foundry.applications?.apps?.ImagePopout; if (IP) new IP({ src: cheminPrive(l.carte), window: { title: l.nom } }).render(true); else new ImagePopout(cheminPrive(l.carte), { title: l.nom }).render(true); } return; }
@@ -578,10 +700,15 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
       case "marchand-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && versMarchand(ficheDuLieu(l), `fl-villages:${l.id}`); }
       case "journal-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && journalDuLieu(l); }
       case "scene-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && sceneDuLieu(l); }
+      case "journal-auberge": { const au = AUBERGES?.find((x) => x.id === this.auberge); return au && journalAuberge(au); }
+      case "marchand-auberge": { const au = AUBERGES?.find((x) => x.id === this.auberge); return au && aubergeVersMarchand(au); }
+      case "chef-auberge": { const au = AUBERGES?.find((x) => x.id === this.auberge); const c = au && chefAuberge(au); return c && fichePNJ(c); }
+      case "pnj-auberge": { const au = AUBERGES?.find((x) => x.id === this.auberge); if (!au) return; const ps = gensDe(ficheAuberge(au)); for (const { p } of ps) await fichePNJ(p, false); return ui.notifications.info(`${ps.length} fiches de PNJ créées pour ${au.nom} (dossier « PNJ des villages »).`); }
       case "chef": { if (!this.fiche) return; const c = this.fiche.gens?.find((g) => g.chef); const p = c && PNJS?.find((x) => x.id === c.id); return p ? fichePNJ(p) : ficheChef(this.fiche, DATA.profils); }
       case "gens-relancer": { if (this.fiche) { this.fiche.gens = proposerGens(this.fiche); this.fiche.rumeursGens = rumeursGens(gensDe(this.fiche).map((g) => g.p)); this.render(); } return; }
       case "rumeurs-relancer": {
         if (this.fiche && this.tab === "creer") this.fiche.rumeursGens = rumeursGens(gensDe(this.fiche).map((g) => g.p));
+        else if (this.tab === "auberges") { const au = AUBERGES?.find((x) => x.id === this.auberge); if (au) RUMEURS_LIEUX.set(`auberge-${au.id}`, rumeursGens(gensDe(ficheAuberge(au)).map((g) => g.p))); }
         else { const l = LIEUX?.find((x) => x.id === this.lieu); if (l) RUMEURS_LIEUX.set(l.id, rumeursGens(pnjDuLieu(l))); }
         return this.render();
       }
@@ -611,7 +738,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
     const el = ev.target, k = el.dataset.opt; if (!k) return;
     if (k === "paisible" || k === "calendrier") this.options_[k] = el.checked;
     else if (k === "nom") { this.options_.nom = el.value; if (this.fiche) this.fiche.nom = el.value.trim() || this.fiche.nom; }
-    else { this.options_[k] = el.value; if (k === "region") this.render(); }
+    else { this.options_[k] = el.value; if (k === "region" || k === "type") this.render(); }
   }
 }
 
