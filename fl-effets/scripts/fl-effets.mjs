@@ -3,7 +3,7 @@
  * Joue des animations (via Sequencer) quand un jet d'arme ou de sort du système Forbidden Lands arrive dans le tchat,
  * et quand un personnage ou un monstre perd des points d'attribut.
  */
-import { FX, fileOf, SCHOOLS, SPELLS, WEAPONS, CREATURE, ELEMENTS, DEFAULTS, DAMAGE, CUSTOM_DB, SONS, sonsPour } from "./recipes.mjs";
+import { FX, fileOf, SCHOOLS, SPELLS, WEAPONS, CREATURE, ELEMENTS, DEFAULTS, DAMAGE, CUSTOM_DB, SONS, VARIANTES, sonsPour } from "./recipes.mjs";
 
 const MOD = "fl-effets";
 const setting = (k) => game.settings.get(MOD, k);
@@ -77,7 +77,7 @@ Hooks.once("ready", () => {
 /*  Sons                                         */
 /* -------------------------------------------- */
 
-let sonsPerso = {}; // nom -> chemin, pris dans le dossier choisi par le MJ
+let sonsPerso = {}; // nom -> [chemins], pris dans le dossier choisi par le MJ
 async function indexerSons() {
   sonsPerso = {};
   const dossier = String(game.settings.get(MOD, "dossierSons") ?? "").trim();
@@ -86,12 +86,19 @@ async function indexerSons() {
     const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
     const res = await FP.browse("data", dossier);
     for (const f of res.files ?? []) {
-      const m = decodeURIComponent(f.split("/").pop()).match(/^(.+)\.(ogg|mp3|wav|webm|m4a|flac|opus)$/i);
-      if (m && SONS[m[1].toLowerCase()]) sonsPerso[m[1].toLowerCase()] = f;
+      // lame.mp3, lame-2.mp3, lame 3.wav… : plusieurs versions possibles, tirées au hasard
+      const m = decodeURIComponent(f.split("/").pop()).match(/^(.+?)(?:[-_ ]\d+)?\.(ogg|mp3|wav|webm|m4a|flac|opus)$/i);
+      const id = m?.[1].toLowerCase();
+      if (id && SONS[id]) (sonsPerso[id] ??= []).push(f);
     }
   } catch (e) { console.warn("fl-effets | dossier de sons illisible :", dossier, e); }
 }
-const fichierSon = (id) => sonsPerso[id] ?? `modules/${MOD}/sons/${id}.ogg`;
+function fichierSon(id) {
+  const perso = sonsPerso[id];
+  if (perso?.length) return perso[Math.floor(Math.random() * perso.length)];
+  const n = Math.floor(Math.random() * (VARIANTES[id] ?? 1)) + 1;
+  return `modules/${MOD}/sons/${id}${n > 1 ? `-${n}` : ""}.ogg`;
+}
 
 /** Ajoute un son à une séquence (entendu par tous). Renvoie 1 si ajouté. */
 function ajouterSon(seq, id, delay = 0) {
@@ -115,9 +122,10 @@ class FenetreSons extends foundry.applications.api.ApplicationV2 {
   async _renderHTML() {
     const lignes = Object.entries(SONS).map(([id, label]) => `<li>
       <button type="button" data-son="${id}" title="Écouter"><i class="fa-solid fa-play"></i></button>
-      <span class="nom">${esc(label)}</span><code>${id}</code>${sonsPerso[id] ? '<em title="Votre fichier">perso</em>' : ""}</li>`).join("");
+      <span class="nom">${esc(label)}</span><code>${id}</code>${sonsPerso[id] ? `<em title="Vos fichiers">perso (${sonsPerso[id].length})</em>` : (VARIANTES[id] ?? 1) > 1 ? `<small>${VARIANTES[id]} versions</small>` : ""}</li>`).join("");
     return `<div class="fle-sons"><p class="hint">Pour remplacer un son, mettez dans votre dossier de sons un fichier qui porte ce nom
-      (par exemple <code>lame.mp3</code>), puis choisissez ce dossier dans les réglages. Le bouton ▶ ne joue le son que pour vous.</p><ul>${lignes}</ul></div>`;
+      (par exemple <code>lame.mp3</code>, ou plusieurs versions : <code>lame-1.mp3</code>, <code>lame-2.mp3</code>…), puis choisissez ce dossier dans les réglages.
+      Le bouton ▶ ne joue le son que pour vous, et tire une version au hasard à chaque clic.</p><ul>${lignes}</ul></div>`;
   }
   _replaceHTML(html, content) {
     content.innerHTML = html;

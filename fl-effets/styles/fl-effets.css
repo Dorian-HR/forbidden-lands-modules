@@ -11,3 +11,4 @@
 .fle-sons li .nom { flex: 1; }
 .fle-sons li code { font-size: 11px; opacity: .7; }
 .fle-sons li em { font-size: 11px; color: #2a7a2a; }
+.fle-sons li small { font-size: 11px; opacity: .7; }

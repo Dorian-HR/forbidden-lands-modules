@@ -473,6 +473,9 @@ export const SONS = {
   brise: "Brisé"
 };
 
+/** Nombre de versions de chaque son (lame.ogg, lame-2.ogg…) : on en tire une au hasard. */
+export const VARIANTES = {"whoosh_leger": 3, "whoosh_lourd": 3, "lame": 5, "chair": 3, "choc": 3, "morsure": 3, "rugissement": 5, "impact_fleche": 2, "parade": 5, "feu": 3, "glace": 3, "foudre": 3, "terre": 2, "vent": 2, "soin": 3, "magie": 2, "ombre": 4, "incantation": 1, "griffes": 1, "corde": 1, "arbalete": 1, "fronde": 1, "poison": 1, "incident": 1, "sang": 1, "brise": 1, "esprit": 1, "peur": 1};
+
 const LOURD = /deux mains|two-handed|great|hache|axe|marteau|hammer|masse|mace|massue|gourdin|club|fl[ée]au|flail|morgenstern|morningstar|hallebarde|halberd|pioche/i;
 const SON_ELEMENT = { feu: "feu", glace: "glace", foudre: "foudre", poison: "poison", acide: "poison", ombre: "ombre" };
 const SON_GROUPE = { "Feu": "feu", "Glace": "glace", "Foudre": "foudre", "Poison": "poison", "Acide": "poison", "Sang": "ombre", "Ombre": "ombre",
