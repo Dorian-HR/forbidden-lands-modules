@@ -3,6 +3,7 @@
 // chaque résultat pouvant changer les jets suivants. Les tables s'importent depuis un fichier privé (aucun texte des
 // livres dans ce module). La fiche obtenue devient un journal du monde, à la mise en page du jeu.
 import { generer, relancer, nouveauNom, valider, tirer, indexer, modifiable, completer, facteursDe } from "./moteur.mjs";
+import { compendiumPNJ, fichePNJ, ficheChef, COMP } from "./pnj.mjs";
 
 const MOD = "fl-villages";
 const SYS_ART = "systems/forbidden-lands/assets/journal-art";
@@ -16,7 +17,7 @@ const signe = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "");
    soit d'un fichier de tables importé à la main. Le module privé passe en premier. */
 const PRIVE = "fl-villages-prive";
 const cheminPrive = (f) => `modules/${PRIVE}/${f}`;
-let DATA = null, INDEX = null, PRIVES = null, LIEUX = null;
+let DATA = null, INDEX = null, PRIVES = null, LIEUX = null, PNJS = null;
 const donnees = () => {
   if (DATA) return DATA;
   const d = PRIVES?.tables ?? game.settings.get(MOD, "tables");
@@ -27,7 +28,8 @@ const donnees = () => {
 async function chargerPrive() {
   if (!game.modules.get(PRIVE)?.active) return;
   const lire = async (f) => { try { const r = await fetch(cheminPrive(f), { cache: "no-cache" }); return r.ok ? r.json() : null; } catch { return null; } };
-  const [tables, lieux] = await Promise.all([lire("donnees/tables.json"), lire("donnees/lieux.json")]);
+  const [tables, lieux, pnj] = await Promise.all([lire("donnees/tables.json"), lire("donnees/lieux.json"), lire("donnees/pnj.json")]);
+  PNJS = pnj?.format === "fl-villages-pnj" ? pnj.pnj : null;
   PRIVES = { tables: tables?.format === "fl-villages" ? tables : null };
   LIEUX = lieux?.format === "fl-villages-lieux" ? lieux.lieux : null;
   DATA = null; INDEX = null;
@@ -230,7 +232,8 @@ function morphChildren(from, to) {
 /* ------------------------------------------------------------------ fenêtre */
 const TAILLES = { "tres-petit": "comptoir très petit", petit: "petit", moyen: "moyen", grand: "grand", "tres-grand": "très grand" };
 const DES = { fixe: "fixe", poids: "pondérée", listes: "listes" };
-const TABS = [["creer", "Créer un lieu"], ["lieux", "Lieux tout faits"], ["tables", "Les tables"], ["aide", "Comment ça marche"]];
+const TABS = [["creer", "Créer un lieu"], ["lieux", "Lieux tout faits"], ["pnj", "Les PNJ"], ["tables", "Les tables"], ["aide", "Comment ça marche"]];
+const ATTR_NOMS = ["Force", "Agilité", "Esprit", "Empathie"];
 
 class VillagesApp extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = { id: "fl-villages", classes: ["fl-villages"], tag: "div", window: { title: "Villages et comptoirs", icon: "fa-solid fa-house-chimney", resizable: true }, position: { width: 900, height: 760 } };
@@ -240,14 +243,17 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
   table = null;      // table ouverte dans l'onglet « Les tables »
   essai = null;      // dernier jet sur cette table
   q = "";
+  pnj = null;        // PNJ ouvert dans l'onglet « Les PNJ »
+  qp = "";
   flash = null;      // ligne qui vient d'être relancée
 
   async _renderHTML() {
     const d = donnees();
     if (!d) return `<nav class="flv-nav"><a class="flv-tab active"><span>Villages et comptoirs</span></a></nav><section class="flv-body">${this.#vide()}</section>`;
     const nav = TABS.map(([id, l]) => `<a class="flv-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
-    const recherche = this.tab === "tables" ? `<input type="search" class="flv-search" data-q placeholder="Chercher une table ou un résultat…" value="${esc(this.q)}">` : "";
-    const body = { creer: () => this.#creer(), lieux: () => this.#lieux(), tables: () => this.#tables(), aide: () => this.#aide() }[this.tab]();
+    const recherche = this.tab === "tables" ? `<input type="search" class="flv-search" data-q placeholder="Chercher une table ou un résultat…" value="${esc(this.q)}">`
+      : this.tab === "pnj" && PNJS?.length ? `<input type="search" class="flv-search" data-qp placeholder="Chercher un PNJ, un métier, un peuple…" value="${esc(this.qp)}">` : "";
+    const body = { creer: () => this.#creer(), lieux: () => this.#lieux(), pnj: () => this.#pnj(), tables: () => this.#tables(), aide: () => this.#aide() }[this.tab]();
     return `<nav class="flv-nav">${nav}${recherche}</nav><section class="flv-body">${body}</section>`;
   }
   _replaceHTML(html, content) {
@@ -263,6 +269,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
     el.addEventListener("click", (ev) => this.#click(ev));
     el.addEventListener("change", (ev) => this.#change(ev));
     el.addEventListener("input", (ev) => {
+      if (ev.target.matches("[data-qp]")) { this.qp = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); }
       if (ev.target.matches("[data-q]")) { this.q = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); }
       if (ev.target.matches("[data-opt='nom']")) { this.options_.nom = ev.target.value; if (this.fiche) this.fiche.nom = ev.target.value.trim() || this.fiche.nom; }
     });
@@ -302,6 +309,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
         <button type="button" class="flv-official" data-act="generer"><i class="fa-solid fa-dice-d20"></i> ${this.fiche ? "Tout relancer" : "Créer le lieu"}</button>
         ${this.fiche ? `<button type="button" data-act="journal"><i class="fa-solid fa-book-open"></i> En faire un journal</button>` : ""}
         ${this.fiche && marchand() ? `<button type="button" data-act="marchand"><i class="fa-solid fa-scale-balanced"></i> Envoyer au Marchand</button>` : ""}
+        ${this.fiche?.lignes.some((l) => l.id === "profil_chef") ? `<button type="button" data-act="chef"><i class="fa-solid fa-crown"></i> Fiche du chef</button>` : ""}
       </div></div>`;
     const fiche = this.fiche ? `<div class="flv-card flv-apercu" data-k="apercu">${ficheHTML(this.fiche, { outils: true })}</div>`
       : `<p class="flv-hint flv-center" data-k="vide">Choisissez un type de lieu, puis « Créer le lieu ». Chaque ligne peut ensuite être relancée avec le dé à côté de son titre.</p>`;
@@ -355,8 +363,44 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
         <button type="button" class="flv-official" data-act="journal-lieu"><i class="fa-solid fa-book-open"></i> En faire un journal</button>
         ${l.carte ? `<button type="button" data-act="scene-lieu"><i class="fa-solid fa-map"></i> Créer une scène avec la carte</button>` : ""}
         ${marchand() ? `<button type="button" data-act="marchand-lieu"><i class="fa-solid fa-scale-balanced"></i> Envoyer au Marchand</button>` : ""}
+        ${ficheDuLieu(l).lignes.some((x) => x.id === "profil_chef") ? `<button type="button" data-act="chef-lieu"><i class="fa-solid fa-crown"></i> Fiche du chef</button>` : ""}
       </div>${lieuHTML(l)}` : `<p class="flv-hint flv-center">Choisissez un lieu à gauche. Chacun a sa carte, son histoire, des pistes de partie et ses résultats.</p>`;
     return `<div class="flv-split"><div class="flv-scroll flv-gauche">${liste}</div><div class="flv-detail" data-k="lieu:${esc(this.lieu ?? "")}">${detail}</div></div>`;
+  }
+
+  /* ---------------- PNJ */
+  #pnj() {
+    if (!PNJS?.length) return `<div class="flv-empty"><img class="flv-raven" src="${SYS_ART}/ravens/raven4.webp" alt="">
+      <h2>Aucun PNJ</h2><p>Les PNJ sont dans le module privé <b>fl-villages-prive</b> (version 1.2 ou plus). Installez-le dans votre dossier de modules, puis activez-le dans ce monde.</p></div>`;
+    const q = norm(this.qp);
+    const ok = (p) => !q || [p.nom, p.metier, p.peuple, p.groupe, p.histoire].some((x) => norm(x).includes(q));
+    const groupes = [...new Set(PNJS.map((p) => p.groupe))];
+    const liste = groupes.map((g) => {
+      const ps = PNJS.filter((p) => p.groupe === g && ok(p)); if (!ps.length) return "";
+      return `<h4>${esc(g)}</h4><ul class="flv-liste flv-pnj">${ps.map((p) => `<li data-pnj="${esc(p.id)}" class="${this.pnj === p.id ? "sel" : ""}"><span>${esc(p.nom)}</span> <span class="flv-tag">${esc(p.metier)}</span></li>`).join("")}</ul>`;
+    }).join("") || `<p class="flv-hint">Rien ne correspond.</p>`;
+    const p = PNJS.find((x) => x.id === this.pnj);
+    const haut = `<div class="flv-buttons flv-haut"><button type="button" data-act="compendium-pnj" title="Crée (ou complète) le compendium du monde « PNJ des villages », rangé par métier"><i class="fa-solid fa-book-atlas"></i> Tous les PNJ dans un compendium</button></div>`;
+    let detail = `${haut}<p class="flv-hint flv-center">${PNJS.length} PNJ de village, rangés par métier. Choisissez-en un à gauche pour lire sa fiche et la créer dans le monde, ou mettez-les tous dans un compendium à importer.</p>`;
+    if (p) {
+      const attrs = p.attributs.map((v, i) => `<span class="flv-col"><i>${ATTR_NOMS[i]}</i> ${v}</span>`).join(`<span class="flv-sep"> · </span>`);
+      const comps = Object.entries(p.competences ?? {}).map(([k, v]) => `${esc(COMP[k] ?? k)} ${v}`).join(", ");
+      detail = `<div class="flv-buttons flv-haut"><button type="button" class="flv-official" data-act="fiche-pnj"><i class="fa-solid fa-user-plus"></i> Créer la fiche</button>
+          <button type="button" data-act="compendium-pnj"><i class="fa-solid fa-book-atlas"></i> Tous dans un compendium</button></div>
+        <div class="flv-fiche" data-k="pnj:${esc(p.id)}">
+        <h3>${esc(p.nom)}</h3><p class="flv-sub">${esc(p.metier)} · ${esc(p.peuple)} · ${esc(p.age)} ans</p>
+        <p class="flv-citation">${esc(p.citation)}</p>
+        ${p.visage ? `<p class="flv-txt"><i>Apparence :</i> ${esc(p.visage)}</p>` : ""}
+        <p>${esc(p.histoire)}</p>
+        <div class="flv-ligne"><span class="flv-lib">Ce qu'il ou elle veut</span><span class="flv-val">${esc(p.veut)}</span></div>
+        <div class="flv-ligne"><span class="flv-lib">Secret (MJ)</span><span class="flv-val">${esc(p.secret)}</span></div>
+        <div class="flv-ligne"><span class="flv-lib">Caractéristiques</span><span class="flv-val">${attrs}</span></div>
+        <div class="flv-ligne"><span class="flv-lib">Compétences</span><span class="flv-val">${comps || "—"}</span></div>
+        ${p.talents?.length ? `<div class="flv-ligne"><span class="flv-lib">Talents</span><span class="flv-val">${esc(p.talents.join(", "))}</span></div>` : ""}
+        <div class="flv-ligne"><span class="flv-lib">Équipement</span><span class="flv-val">${esc((p.equipement ?? []).join(", ") || "—")}</span></div>
+        <p class="flv-hint">Profil de base : ${esc(p.profil)} (Guide du MJ p. 183-184), ajusté.${p.adaptation ? ` ${esc(p.adaptation)}` : ""}</p></div>`;
+    }
+    return `<div class="flv-split"><div class="flv-scroll flv-gauche">${liste}</div><div class="flv-detail" data-k="pnjd:${esc(this.pnj ?? "")}">${detail}</div></div>`;
   }
 
   /* ---------------- aide */
@@ -372,6 +416,8 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
         <li><b>En faire un journal</b> range la fiche dans le dossier « ${DOSSIER} », à la mise en page du jeu. Vous pouvez ensuite la modifier comme n'importe quel journal.</li>
         <li><b>Envoyer au Marchand</b> (si Le Marchand est actif) crée le lieu dans Le Marchand : sa taille, ses établissements, ses aubergistes, ses facteurs de prix (les mêmes que ceux affichés dans la fiche) et ses gardes du corps.</li>
         <li>L'onglet <b>Lieux tout faits</b> contient seize lieux prêts à jouer, avec leur carte, leur histoire et des pistes. Vous pouvez en faire un journal (la carte devient une page à montrer aux joueurs) ou une scène avec la carte en fond.</li>
+        <li>L'onglet <b>Les PNJ</b> contient les PNJ de village du livre, adaptés au Corvan, rangés par métier : aubergistes, forgerons, prêtres, chefs de village… <b>Créer la fiche</b> crée le PNJ dans le monde (dossier « PNJ des villages »), au format du jeu, avec son histoire, son secret, ses caractéristiques, ses compétences et son équipement (avec les statistiques des armes et armures si Le Marchand est installé). <b>Tous dans un compendium</b> crée le compendium « PNJ des villages », que vous pouvez importer dans n'importe quel monde.</li>
+        <li><b>Fiche du chef</b> crée la fiche du chef d'un lieu (créé ou tout fait) d'après son profil.</li>
         <li>L'onglet <b>Les tables</b> permet de lire chaque table et d'en lancer une seule, par exemple une superstition ou un nom d'auberge en pleine partie.</li>
       </ol>
       <h4>Le conseil du livre</h4>
@@ -385,11 +431,12 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
 
   /* ---------------- actions */
   async #click(ev) {
-    const a = ev.target.closest("[data-tab], [data-act], [data-relancer], [data-table], [data-lieu], [data-carte]"); if (!a) return;
+    const a = ev.target.closest("[data-tab], [data-act], [data-relancer], [data-table], [data-lieu], [data-pnj], [data-carte]"); if (!a) return;
     const d = a.dataset;
     if (d.tab) { this.tab = d.tab; return this.render(); }
     if (d.table) { this.table = d.table; this.essai = null; return this.render(); }
     if (d.lieu) { this.lieu = d.lieu; return this.render(); }
+    if (d.pnj) { this.pnj = d.pnj; return this.render(); }
     if (d.carte) { const l = LIEUX?.find((x) => x.id === d.carte); if (l) { const IP = foundry.applications?.apps?.ImagePopout; if (IP) new IP({ src: cheminPrive(l.carte), window: { title: l.nom } }).render(true); else new ImagePopout(cheminPrive(l.carte), { title: l.nom }).render(true); } return; }
     if (d.relancer && this.fiche) { this.fiche = relancer(DATA, this.fiche, d.relancer, { marchand: marchand() }); this.flash = d.relancer; return this.render(); }
     switch (d.act) {
@@ -408,6 +455,10 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
       case "marchand-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && versMarchand(ficheDuLieu(l), `fl-villages:${l.id}`); }
       case "journal-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && journalDuLieu(l); }
       case "scene-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && sceneDuLieu(l); }
+      case "chef": return this.fiche && ficheChef(this.fiche, DATA.profils);
+      case "chef-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && ficheChef(ficheDuLieu(l), DATA.profils); }
+      case "fiche-pnj": { const p = PNJS?.find((x) => x.id === this.pnj); return p && fichePNJ(p); }
+      case "compendium-pnj": { a.disabled = true; try { (await compendiumPNJ(PNJS))?.render(true); } catch (e) { console.error(e); ui.notifications.error("Impossible de créer le compendium des PNJ (voir la console F12)."); } finally { a.disabled = false; } return; }
       case "lancer": {
         const t = INDEX.get(this.table); if (!t) return;
         const ctx = { data: DATA, index: INDEX, mods: {}, sauter: new Set(), profondeur: 0 };
@@ -435,7 +486,7 @@ Hooks.once("init", () => {
 });
 Hooks.once("ready", () => {
   chargerPrive();
-  globalThis.FLVillages = { open, generer: (o) => (donnees() ? generer(DATA, o) : null), journal: (f) => creerJournal(f), importer: () => importer(app) };
+  globalThis.FLVillages = { open, generer: (o) => (donnees() ? generer(DATA, o) : null), journal: (f) => creerJournal(f), importer: () => importer(app), pnj: () => PNJS, compendiumPNJ: () => compendiumPNJ(PNJS), fichePNJ: (id) => { const p = PNJS?.find((x) => x.id === id); return p ? fichePNJ(p) : null; } };
 });
 Hooks.on("getSceneControlButtons", (controls) => {
   if (!game.user?.isGM) return;
