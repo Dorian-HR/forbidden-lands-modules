@@ -1,0 +1,14 @@
+{
+  "id": "fl-villages",
+  "title": "Forbidden Lands – Villages et comptoirs",
+  "version": "1.4.0",
+  "description": "Crée des avant-postes, hameaux, villages et comptoirs de traite complets : âge, épreuves traversées, habitants, chef, cultes, établissements, auberges, superstitions, problèmes et dangers. Les résultats s'enchaînent (un raid fait baisser la population et la richesse, la richesse change le crime…). Chaque ligne se relance seule, et la fiche devient un journal à la mise en page du jeu. Les tables s'importent depuis un fichier privé (aucun texte des livres ici).",
+  "authors": [{ "name": "DAC 3D" }],
+  "compatibility": { "minimum": "13", "verified": "14" },
+  "relationships": { "systems": [{ "id": "forbidden-lands", "type": "system" }] },
+  "esmodules": ["scripts/fl-villages.mjs"],
+  "styles": ["styles/fl-villages.css"],
+  "url": "https://github.com/Dorian-HR/forbidden-lands-modules",
+  "manifest": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-villages/module.json",
+  "download": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/dist/fl-villages.zip"
+}

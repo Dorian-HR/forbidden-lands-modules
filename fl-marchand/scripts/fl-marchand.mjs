@@ -1509,7 +1509,25 @@ Hooks.once("init", () => {
   game.keybindings.register(MOD, "open", { name: "Ouvrir le Marchand", editable: [{ key: "KeyM", modifiers: ["Alt"] }], onDown: () => { open(); return true; } });
 });
 Hooks.once("ready", () => {
-  globalThis.FLMarchand = { open, prix: (nom) => TARIFS.find((t) => norm(t.nom) === norm(nom)) };
+  globalThis.FLMarchand = {
+    open, prix: (nom) => TARIFS.find((t) => norm(t.nom) === norm(nom)),
+    // Pour les autres modules (fl-villages) : mêmes facteurs, même calcul de prix, même création de lieu.
+    facteurs: FACTEURS, etablissements: ETABS, tailles: Object.keys(TAILLES), prixTxt,
+    /** Prix d'un objet du livre dans un lieu décrit par ses facteurs ({ facteurs: [{ id, pct, cat }] }), avec le détail. */
+    prixDans: (nom, lieu = null) => { const t = TARIFS.find((x) => norm(x.nom) === norm(nom)); return t ? { ...prix(t, lieu), livre: t.prix, dispo: t.dispo } : null; },
+    /** Crée un lieu (même forme que l'onglet Lieux), tire son stock de la semaine et lui donne ses gardes. Rend son identifiant. */
+    ajouterLieu: async (data = {}) => {
+      if (!game.user.isGM) return null;
+      const e = etat(); const id = rid();
+      e.lieux[id] = { id, nom: "Nouveau lieu", taille: "Village", etabs: { marche: true }, facteurs: [], marchands: [], notes: "", ovr: {}, occasion: [], ...data };
+      e.ordre.push(id); tirerStock(e.lieux[id], semaine().cle); assignerGardes(e, e.lieux[id]);
+      await saveEtat(e); appMaj();
+      return id;
+    },
+    /** Le lieu déjà créé depuis une source (par exemple une fiche de fl-villages), s'il existe. */
+    lieuDepuis: (source) => Object.values(etat().lieux ?? {}).find((l) => l.source === source)?.id ?? null,
+    ouvrirLieu: (id) => { open(); if (app) { app.lieuVu = id; app.tab = "lieux"; app.render(); } },
+  };
   if (isActiveGM()) setTimeout(async () => {
     verifierCommandes(); payerSalaires(); await chercherPortraits();
     // Première fois : les fiches des gardes du corps sont créées toutes seules, dans le dossier « Gardes du corps ».

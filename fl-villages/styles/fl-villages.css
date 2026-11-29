@@ -1,0 +1,262 @@
+/* =====================================================================================
+   Forbidden Lands – Villages et comptoirs
+   Direction artistique reprise du système Forbidden Lands (fiche de personnage et journaux) :
+   papier blanc, encre noire, rouge sang, bandeau d'onglets sombre avec l'épée et le crâne,
+   cadres encrés, polices IM Fell. Les ornements et polices viennent du système installé.
+   ===================================================================================== */
+
+@font-face { font-family: "flv-swords"; src: url("../../../systems/forbidden-lands/fonts/swordlings.ttf"); }
+@font-face { font-family: "flv-skulls"; src: url("../../../systems/forbidden-lands/fonts/skullz.ttf"); }
+
+.fl-villages, .flv-fiche, .flv-chat {
+  --flv-ink: var(--color-theme-text, #222020);
+  --flv-paper: var(--color-theme-background, #fff);
+  --flv-accent: var(--color-theme-accent, #a00404);
+  --flv-g2: var(--color-theme-gray-200, #dddddd);
+  --flv-g4: var(--color-theme-gray-400, #999999);
+  --flv-g6: var(--color-theme-gray-600, #707070);
+  --flv-g8: var(--color-theme-gray-800, #333333);
+  --flv-teal: var(--color-theme-alt-600, #36b5a7);
+  --flv-teal-d: var(--color-theme-alt-800, #005d67);
+  --flv-sand: var(--color-theme-alt-1000, #bcb192);
+  --flv-zebra: color-mix(in srgb, var(--flv-g2) 50%, transparent);
+  --flv-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --flv-title: "IM Fell Three Line Pica", "IM Fell DW Pica", Georgia, serif;
+  --flv-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  --flv-ui: Author, Signika, "Helvetica Neue", sans-serif;
+  --flv-ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ---------------------------------------------------------------- fenêtre */
+.application.fl-villages { background: var(--flv-paper); }
+.application.fl-villages > .window-header { background: var(--flv-g8); color: #fff; border-bottom: 0; }
+.application.fl-villages > .window-header .window-title {
+  font-family: var(--flv-head); font-size: 15px; letter-spacing: .6px; color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, .6);
+}
+.application.fl-villages > .window-header :is(button, a) { color: #fff; }
+.fl-villages .window-content {
+  padding: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--flv-paper); color: var(--flv-ink);
+  font-family: var(--flv-text); font-size: 15px; line-height: 1.42;
+}
+
+/* ---------------------------------------------------------------- onglets (bandeau du système) */
+.flv-nav {
+  display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: wrap;
+  background: var(--flv-g8); padding: 0 12px; min-height: 44px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25); position: relative; z-index: 2;
+}
+.fl-villages .flv-tab {
+  position: relative; padding: 12px 18px 10px; color: #fff; text-decoration: none; cursor: pointer;
+  font-family: var(--flv-text); font-size: 16px; line-height: 1; text-transform: uppercase; white-space: nowrap;
+  transition: text-shadow .2s, filter .2s;
+}
+.fl-villages .flv-tab:hover { color: #fff; text-shadow: 0 0 6px #fff; }
+.fl-villages .flv-tab.active { filter: drop-shadow(0 0 2px #999); text-shadow: 0 0 10px #fff; }
+.fl-villages .flv-tab.active::before,
+.fl-villages .flv-tab.active::after { position: absolute; top: 50%; text-transform: lowercase; animation: flv-fade .3s var(--flv-ease); }
+.fl-villages .flv-tab.active::before { content: "x"; font-family: "flv-swords", "Swordlings"; font-size: 16px; left: 0; transform: translateY(-55%); }
+.fl-villages .flv-tab.active::after { content: "l"; font-family: "flv-skulls", "skullz"; font-size: 24px; right: -3px; transform: translateY(-52%); }
+
+.application.fl-villages .flv-nav input.flv-search {
+  margin-left: auto; width: 240px; height: 28px; padding: 0 10px;
+  font-family: var(--flv-ui); font-size: 13px; color: #fff;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .35); border-radius: 3px; box-shadow: none;
+  transition: background .2s, color .2s, box-shadow .2s, width .25s var(--flv-ease);
+}
+.application.fl-villages .flv-nav input.flv-search::placeholder { color: rgba(255, 255, 255, .6); }
+.application.fl-villages .flv-nav input.flv-search:focus { width: 280px; background: #fff; color: var(--flv-ink); border-color: var(--flv-teal-d); box-shadow: 0 0 10px var(--flv-teal); outline: none; }
+
+/* ---------------------------------------------------------------- mise en page */
+.flv-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.flv-body.flv-enter { animation: flv-enter .3s var(--flv-ease); }
+.flv-scroll {
+  overflow-y: auto; padding: 14px 18px 22px; flex: 1; min-height: 0; container-type: inline-size;
+  scrollbar-width: thin; scrollbar-color: var(--flv-g4) transparent;
+}
+.flv-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.flv-detail {
+  overflow-y: auto; min-height: 0; padding: 14px 20px 22px; background: var(--flv-paper);
+  border-left: 1px solid var(--flv-g2); box-shadow: inset 8px 0 10px -10px rgba(0, 0, 0, .35);
+  scrollbar-width: thin; scrollbar-color: var(--flv-g4) transparent;
+}
+
+/* ---------------------------------------------------------------- textes */
+.fl-villages :is(h1, h2, h3, h4), .flv-fiche :is(h1, h2, h3, h4) { color: var(--flv-ink); border: 0; font-weight: normal; }
+.fl-villages h2 { font-family: var(--flv-title); font-size: 24px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 4px 0 2px; }
+.fl-villages h3 {
+  font-family: var(--flv-head); font-size: 16.5px; font-weight: bold; text-transform: uppercase; text-align: center;
+  letter-spacing: .3px; margin: 2px 0 8px; line-height: 1.2;
+}
+.fl-villages h3::after {
+  content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
+}
+.fl-villages h4 {
+  font-family: var(--flv-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--flv-g6);
+  margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--flv-g2);
+}
+.fl-villages p { margin: 4px 0; }
+.fl-villages a { color: var(--flv-accent); cursor: pointer; text-decoration: none; transition: text-shadow .15s, color .15s; }
+.fl-villages a:hover { text-shadow: 0 0 6px color-mix(in srgb, var(--flv-accent) 55%, transparent); }
+.fl-villages ol { margin: 4px 0; padding-left: 22px; }
+.fl-villages ol li { margin: 7px 0; }
+.fl-villages code { font-family: var(--flv-ui); background: var(--flv-zebra); padding: 0 4px; border-radius: 3px; }
+.flv-hint { color: var(--flv-g6); font-style: italic; font-size: 13.5px; }
+.flv-sub { color: var(--flv-g6); font-style: italic; text-align: center; margin-top: 0 !important; }
+.flv-center { text-align: center; }
+
+/* ---------------------------------------------------------------- encadrés (cadre encré de la fiche) */
+.flv-card {
+  position: relative; background: var(--flv-paper); padding: 12px 16px; margin-bottom: 14px;
+  border: 6px solid transparent;
+  border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+.flv-aide { max-width: 760px; margin: 0 auto; }
+
+/* ---------------------------------------------------------------- formulaire */
+.flv-form { background: color-mix(in srgb, var(--flv-sand) 14%, var(--flv-paper)); }
+.flv-champs { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 10px 14px; }
+@container (max-width: 700px) { .flv-champs { grid-template-columns: 1fr; } }
+.flv-champs label { display: flex; flex-direction: column; gap: 3px; font-family: var(--flv-text); font-weight: bold; font-size: 14px; }
+.flv-row { display: flex; gap: 6px; align-items: center; }
+.flv-row input { flex: 1; min-width: 0; }
+.flv-check { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; cursor: pointer; font-size: 14.5px; }
+.application.fl-villages :is(input[type="text"], input[type="search"], select) {
+  font-family: var(--flv-ui); font-size: 14px; color: var(--flv-ink); background: var(--flv-paper);
+  border: 1px solid var(--flv-g4); border-radius: 3px; box-shadow: inset 0 0 6px var(--flv-g2);
+  padding: 4px 8px; height: auto; min-height: 30px; transition: box-shadow .2s, border-color .2s;
+}
+.application.fl-villages :is(input[type="text"], input[type="search"]:not(.flv-search), select):focus { outline: none; border-color: var(--flv-teal-d); box-shadow: 0 0 10px var(--flv-teal); }
+.application.fl-villages input[type="text"]::placeholder { color: var(--flv-ink); opacity: .45; }
+.application.fl-villages input[type="checkbox"] { accent-color: var(--flv-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
+
+/* ---------------------------------------------------------------- boutons (comme la fiche) */
+.application.fl-villages button {
+  font-family: var(--flv-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flv-ink);
+  background: transparent; border: 1px solid var(--flv-g4); border-radius: 3px; box-shadow: none;
+  padding: 5px 12px; height: auto; min-height: 0; cursor: pointer;
+  transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
+}
+.application.fl-villages button:hover { background: var(--flv-g2); border-color: var(--flv-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flv-accent) 55%, transparent); }
+.application.fl-villages button:active { transform: translateY(1px); }
+.application.fl-villages button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flv-teal); }
+.application.fl-villages button.flv-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
+.application.fl-villages button.flv-official { background: var(--flv-g8); color: #fff; border-color: var(--flv-g8); }
+.application.fl-villages button.flv-official:hover { background: #111; text-shadow: 0 0 8px #fff; }
+.flv-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.flv-buttons button { flex: 1 1 auto; }
+
+/* ---------------------------------------------------------------- la fiche (fenêtre et journal) */
+.flv-fiche { font-family: var(--flv-text); font-size: 15px; line-height: 1.45; color: var(--flv-ink); }
+.flv-tete { text-align: center; padding: 2px 0 6px; }
+.flv-tete::before {
+  content: ""; display: block; height: 64px; max-width: 560px; margin: 0 auto -2px;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/top_border.webp") center / contain no-repeat;
+}
+.flv-fiche .flv-tete h1 { font-family: var(--flv-title); font-size: 34px; line-height: 1.05; text-transform: uppercase; text-align: center; margin: 4px 0 0; border: 0; }
+.flv-fiche .flv-soustitre { font-family: var(--flv-head); text-transform: uppercase; letter-spacing: 3px; color: var(--flv-g6); text-align: center; margin: 2px 0 4px; }
+.flv-fiche .flv-soustitre::after {
+  content: ""; display: block; width: 150px; height: 11px; margin: 6px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
+}
+.flv-fiche .flv-section h2 {
+  font-family: var(--flv-title); font-size: 22px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 18px 0 6px; border: 0;
+}
+.flv-fiche .flv-section h2::after {
+  content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
+}
+.flv-ligne { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 14px; padding: 7px 4px; border-bottom: 1px solid var(--flv-g2); transition: background .25s; }
+.flv-ligne:nth-child(even of .flv-ligne) { background: var(--flv-zebra); }
+.flv-lib { font-family: var(--flv-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--flv-g6); padding-top: 2px; }
+.flv-val { min-width: 0; }
+.flv-res + .flv-res { margin-top: 6px; padding-top: 6px; border-top: 1px dotted var(--flv-g2); }
+.flv-res b { font-weight: bold; }
+.flv-citation { font-style: italic; }
+.flv-col i { font-family: var(--flv-head); font-style: normal; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flv-g6); margin-right: 3px; }
+.flv-sep { color: var(--flv-g4); }
+.flv-txt { color: var(--flv-g6); font-size: 14px; }
+.flv-sous { list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--flv-g2); }
+.flv-sous li { margin: 3px 0; font-size: 14.5px; }
+.flv-sous-lib { font-family: var(--flv-head); font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flv-g6); margin-right: 4px; }
+.flv-malus { font-family: var(--flv-ui); font-size: 12px; color: var(--flv-accent); white-space: nowrap; }
+.flv-pied { text-align: center; font-style: italic; color: var(--flv-g6); margin-top: 16px; }
+@container (max-width: 560px) { .flv-ligne { grid-template-columns: 1fr; } }
+
+/* outils de la fenêtre : jets, dé de relance */
+.flv-jet, .flv-de {
+  display: inline-block; margin-left: 6px; font-family: var(--flv-ui); font-size: 11px; line-height: 1.5; white-space: nowrap; vertical-align: middle;
+  padding: 0 6px; border-radius: 9px; background: #e6e3de; color: #4a4542; text-transform: none; letter-spacing: 0; font-style: normal; font-weight: normal;
+}
+.flv-de { margin-left: 4px; background: transparent; border: 1px solid var(--flv-g4); }
+.fl-villages a.flv-relancer { margin-left: 6px; color: var(--flv-g6); font-size: 13px; transition: color .15s, transform .25s var(--flv-ease); display: inline-block; }
+.fl-villages a.flv-relancer:hover { color: var(--flv-accent); transform: rotate(-25deg) scale(1.15); }
+.flv-ligne.flv-flash { animation: flv-flash 1.1s var(--flv-ease); }
+
+/* ---------------------------------------------------------------- lieux tout faits */
+.flv-carte { margin: 8px 0 14px; text-align: center; }
+.flv-carte img {
+  max-width: 100%; height: auto; border: 6px solid transparent; cursor: zoom-in;
+  border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+  transition: filter .2s;
+}
+.flv-carte img:hover { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .25)); }
+.flv-histoire p { text-align: justify; margin: 6px 0; text-indent: 1.2em; }
+.flv-histoire p:first-of-type { text-indent: 0; }
+.flv-histoire p:first-of-type::first-letter { font-family: var(--flv-title); font-size: 2.6em; float: left; line-height: .85; margin: 4px 6px 0 0; }
+.flv-fiche ul.flv-pistes { margin: 4px 0 8px; padding-left: 20px; list-style-type: "✥  "; }
+.flv-fiche ul.flv-pistes li { margin: 4px 0; }
+.flv-fiche ul.flv-pistes li::marker { color: var(--flv-accent); }
+.flv-note {
+  margin: 14px 0 6px; padding: 8px 14px; background: color-mix(in srgb, var(--flv-sand) 16%, var(--flv-paper));
+  border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+.flv-note p { margin: 5px 0; }
+.flv-buttons.flv-haut { margin: 0 0 6px; }
+
+/* ---------------------------------------------------------------- les tables */
+.fl-villages .flv-liste { list-style: none; margin: 0; padding: 0; }
+.flv-liste li { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 5px 6px; border-bottom: 1px solid var(--flv-g2); cursor: pointer; font-size: 14.5px; transition: background .15s, text-shadow .15s; }
+.flv-liste li span:first-child { flex: 1; min-width: 0; }
+.flv-liste li:hover { background: var(--flv-zebra); text-shadow: 0 0 6px color-mix(in srgb, var(--flv-teal) 60%, transparent); }
+.flv-liste li.sel { background: color-mix(in srgb, var(--flv-accent) 10%, var(--flv-paper)); box-shadow: inset 3px 0 0 var(--flv-accent); }
+.flv-tag {
+  font-family: var(--flv-ui); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; vertical-align: middle;
+  border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; color: var(--flv-g6); white-space: nowrap; font-style: normal;
+}
+.flv-essai {
+  margin: 12px 0; padding: 10px 14px; background: color-mix(in srgb, var(--flv-sand) 18%, var(--flv-paper));
+  border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+  animation: flv-enter .3s var(--flv-ease);
+}
+.fl-villages table.flv-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 10px 0 0; font-family: var(--flv-text); font-size: 14.5px; }
+.fl-villages .flv-table :is(thead, tbody, tr) { background: transparent; border: 0; }
+.fl-villages .flv-table th {
+  position: sticky; top: -14px; z-index: 1; text-align: left; padding: 7px 8px 5px; background: var(--flv-paper); color: var(--flv-ink); text-shadow: none;
+  font-family: var(--flv-ui); font-weight: bold; font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flv-ink);
+}
+.fl-villages .flv-table td { padding: 6px 8px; vertical-align: top; color: var(--flv-ink); border: 0; border-bottom: 1px solid var(--flv-g2); background: transparent; }
+.fl-villages .flv-table tbody tr:nth-child(odd) td { background: var(--flv-zebra); }
+.fl-villages .flv-table td.flv-plage { font-family: var(--flv-ui); font-weight: bold; white-space: nowrap; width: 60px; }
+
+/* ---------------------------------------------------------------- écran vide */
+.flv-empty { margin: auto; text-align: center; max-width: 480px; padding: 30px; }
+.flv-empty .flv-raven { width: 170px; opacity: .9; margin-bottom: 6px; border: 0; animation: flv-enter 1s var(--flv-ease); }
+.flv-empty button { margin-top: 12px; }
+
+/* ---------------------------------------------------------------- message du chat */
+.flv-chat { font-family: var(--flv-text); font-size: 14.5px; line-height: 1.4; }
+.flv-chat h3 { font-family: var(--flv-head); font-size: 14px; text-transform: uppercase; letter-spacing: .4px; text-align: center; margin: 0 0 6px; border: 0; }
+.flv-chat h3::after {
+  content: ""; display: block; width: 100px; height: 9px; margin: 3px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- animations */
+@keyframes flv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flv-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes flv-flash { 0% { background: color-mix(in srgb, var(--flv-accent) 18%, var(--flv-paper)); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .fl-villages *, .flv-fiche * { animation: none !important; transition: none !important; }
+}

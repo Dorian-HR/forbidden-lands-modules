@@ -1,0 +1,444 @@
+// Forbidden Lands – Villages et comptoirs
+// Crée des avant-postes, hameaux, villages et comptoirs de traite complets en lançant des tables dans l'ordre,
+// chaque résultat pouvant changer les jets suivants. Les tables s'importent depuis un fichier privé (aucun texte des
+// livres dans ce module). La fiche obtenue devient un journal du monde, à la mise en page du jeu.
+import { generer, relancer, nouveauNom, valider, tirer, indexer, modifiable, completer, facteursDe } from "./moteur.mjs";
+
+const MOD = "fl-villages";
+const SYS_ART = "systems/forbidden-lands/assets/journal-art";
+const DOSSIER = "Villages et comptoirs";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const signe = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "");
+
+/* ------------------------------------------------------------------ données importées */
+/* Le contenu privé vient soit du module privé « fl-villages-prive » (tables, lieux tout faits et cartes),
+   soit d'un fichier de tables importé à la main. Le module privé passe en premier. */
+const PRIVE = "fl-villages-prive";
+const cheminPrive = (f) => `modules/${PRIVE}/${f}`;
+let DATA = null, INDEX = null, PRIVES = null, LIEUX = null;
+const donnees = () => {
+  if (DATA) return DATA;
+  const d = PRIVES?.tables ?? game.settings.get(MOD, "tables");
+  DATA = d?.format === "fl-villages" ? d : null;
+  INDEX = DATA ? indexer(DATA) : null;
+  return DATA;
+};
+async function chargerPrive() {
+  if (!game.modules.get(PRIVE)?.active) return;
+  const lire = async (f) => { try { const r = await fetch(cheminPrive(f), { cache: "no-cache" }); return r.ok ? r.json() : null; } catch { return null; } };
+  const [tables, lieux] = await Promise.all([lire("donnees/tables.json"), lire("donnees/lieux.json")]);
+  PRIVES = { tables: tables?.format === "fl-villages" ? tables : null };
+  LIEUX = lieux?.format === "fl-villages-lieux" ? lieux.lieux : null;
+  DATA = null; INDEX = null;
+  app?.rendered && app.render();
+}
+
+async function importer(app) {
+  const input = document.createElement("input");
+  input.type = "file"; input.accept = ".json,application/json";
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0]; if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const { tables } = valider(data);
+      await game.settings.set(MOD, "tables", data);
+      DATA = null; donnees();
+      ui.notifications.info(`Tables importées : ${tables} tables.`);
+      app?.render();
+    } catch (e) { ui.notifications.error(`Import impossible : ${e.message}`); }
+  });
+  input.click();
+}
+
+/* ------------------------------------------------------------------ rendu d'un résultat et d'une fiche */
+function jetTxt(r) {
+  if (r.jet == null || r.jet === "") return "";
+  if (!r.mod) return `<span class="flv-jet" title="Jet">${esc(r.jet)}</span>`;
+  return `<span class="flv-jet" title="Jet ${esc(r.brut)}, modificateur ${signe(r.mod)}">${esc(r.brut)} ${signe(r.mod)} → ${esc(r.jet)}</span>`;
+}
+function colonnes(r) {
+  return r.cols.map((c) => `<span class="flv-col"><i>${esc(c.colonne)}</i> ${esc(c.valeur)}</span>`).join(`<span class="flv-sep"> · </span>`);
+}
+function sous(r, jets) {
+  if (!r.sous?.length) return "";
+  return `<ul class="flv-sous">${r.sous.map((s) => {
+    if (s.epreuve) return `<li><b>${esc(s.nom)}</b> — ${esc(s.issue)}${s.malus ? ` <span class="flv-malus" title="${esc(s.attributs.join(", "))}">${signe(s.malus)} : ${esc(s.attributs.join(", ").toLowerCase())}</span>` : ""}<br><span class="flv-txt">${esc(s.texte)} ${esc(s.issueTexte)}</span></li>`;
+    const corps = s.cols && !INDEX?.get(s.id)?.nom ? colonnes(s) : `<b>${esc(s.nom)}</b>`;
+    return `<li><span class="flv-sous-lib">${esc(s.titre)}</span> ${corps}${s.texte ? ` <span class="flv-txt">— ${esc(s.texte)}</span>` : ""}${jets ? jetTxt(s) : ""}${sous(s, jets)}</li>`;
+  }).join("")}</ul>`;
+}
+function resultat(r, jets) {
+  let tete;
+  if (r.cols && !INDEX?.get(r.id)?.nom) tete = colonnes(r);
+  else if (r.nom) tete = `<b>${esc(r.nom)}</b>${r.texte ? ` — ${esc(r.texte)}` : ""}`;
+  else tete = `<span class="flv-citation">${esc(r.texte)}</span>`;
+  const lieux = r.lieux ? `<br><span class="flv-txt"><i>Lieux :</i> ${esc(r.lieux)}</span>` : "";
+  return `<div class="flv-res">${tete}${jets ? jetTxt(r) : ""}${lieux}${sous(r, jets)}</div>`;
+}
+
+/** La fiche, pour la fenêtre (outils = boutons de relance et jets visibles) ou pour un journal. */
+function ficheHTML(f, { outils = false } = {}) {
+  const sections = DATA?.sections ?? [...new Set(f.lignes.map((l) => l.section))];
+  const corps = sections.map((sec) => {
+    const lignes = f.lignes.filter((l) => l.section === sec);
+    if (!lignes.length) return "";
+    return `<section class="flv-section" data-k="s:${esc(sec)}"><h2>${esc(sec)}</h2>${lignes.map((l) => {
+      const t = INDEX?.get(l.id);
+      const vide = !l.resultats.length;
+      const info = outils && t ? `<span class="flv-de" title="${esc(t.compte ? `Nombre : ${l.expr ?? "?"}` : t.des)}">${esc(t.compte ? `${l.nombre ?? 0} ${t.des === "poids" ? "tirage" + ((l.nombre ?? 0) > 1 ? "s" : "") : `× ${t.des}`}` : t.des === "fixe" || t.des === "poids" ? "" : t.des)}${l.mod && t && modifiable(t) ? ` ${signe(l.mod)}` : ""}</span>` : "";
+      const infoVide = info.replace(/<span class="flv-de"[^>]*>\s*<\/span>/, "");
+      const bouton = outils && !l.choisi ? `<a class="flv-relancer" data-relancer="${esc(l.id)}" title="Relancer cette ligne"><i class="fa-solid fa-dice"></i></a>` : "";
+      return `<div class="flv-ligne" data-k="l:${esc(l.id)}"><div class="flv-lib">${esc(l.titre)} ${infoVide}${bouton}</div>
+        <div class="flv-val">${vide ? `<span class="flv-txt">Aucun.</span>` : l.resultats.map((r) => resultat(r, outils)).join("")}</div></div>`;
+    }).join("")}</section>`;
+  }).join("");
+  const hab = f.habitants ? (/^\d+ à \d+$/.test(f.habitants) ? `${f.habitants} habitants` : f.habitants) : "";
+  const soustitre = [f.typeNom, hab, f.regionNom].filter(Boolean).join(" · ");
+  return `<div class="flv-fiche">
+    <header class="flv-tete"><h1>${esc(f.nom)}</h1><p class="flv-soustitre">${esc(soustitre)}</p></header>
+    ${corps}
+    ${outils ? "" : `<p class="flv-pied">Les tables donnent des faits ; à vous de trouver pourquoi ils vont ensemble.</p>`}
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ la fête qui approche (module « Le Temps des Contrées ») */
+const PROCHE = 11; // une semaine des Contrées
+function feteProche() {
+  try {
+    const st = globalThis.FLTemps?.getState?.(); if (!st) return null;
+    const f = st.date?.isFeast ? { feast: st.date.feast, dans: 0 } : st.nextFeast && st.nextFeast.inDays <= PROCHE ? { feast: st.nextFeast.feast, dans: st.nextFeast.inDays } : null;
+    if (!f?.feast) return null;
+    return { nom: f.feast.name, sousTitre: f.feast.subtitle, dans: f.dans, coutumes: (f.feast.customs ?? []).map((c) => ({ people: c.people, text: c.text })) };
+  } catch (e) { console.warn("fl-villages | calendrier illisible", e); return null; }
+}
+
+/* ------------------------------------------------------------------ lien avec Le Marchand (fl-marchand) */
+const marchand = () => (game.modules.get("fl-marchand")?.active && globalThis.FLMarchand?.ajouterLieu ? globalThis.FLMarchand : null);
+const ETAB_PAR_MOT = [[/auberge|refuge/i, "auberge"], [/taverne/i, "taverne"], [/forg|fondeur|armurier/i, "forgeron"], [/écurie|ecurie|monture/i, "ecurie"],
+  [/moulin|meunier/i, "moulin"], [/scierie|bûcheron/i, "scierie"], [/temple|sanctuaire|oratoire|guérisseur|main ouverte/i, "temple"], [/milice|gros bras|gens à louer|mercenaire|garde/i, "milice"],
+  [/comptoir|magasin|marché|troqueur|échoppe/i, "marche"], [/ponton|port|barque|embarcadère/i, "port"]];
+const ATT_MARCHAND = { Hostile: "hostile", "Méfiante": "mefiant", "Réservée": "neutre", Amicale: "amical", Ouverte: "amical" };
+/** Tous les textes d'une fiche (noms et descriptions), pour y repérer les établissements. */
+const textes = (r) => [r.nom, r.texte, ...(r.cols ?? []).map((c) => c.valeur), ...(r.sous ?? []).flatMap(textes)].filter(Boolean);
+/** Crée le lieu dans Le Marchand : taille, établissements, aubergistes, facteurs de prix, gardes du corps. */
+async function versMarchand(f, source) {
+  const M = marchand(); if (!M) return ui.notifications.warn("Activez le module Le Marchand (fl-marchand) pour y envoyer ce lieu.");
+  const deja = M.lieuDepuis?.(source);
+  if (deja) { ui.notifications.info(`« ${f.nom} » existe déjà dans Le Marchand.`); return M.ouvrirLieu?.(deja); }
+  const taille = { "avant-poste": "Avant-poste", hameau: "Hameau", village: "Village" }[f.type] ?? (/très petit|petit/i.test(f.taille ?? "") || f.taille === "tres-petit" || f.taille === "petit" ? "Hameau" : "Village");
+  const etabs = { marche: true }; const marchands = [];
+  const att = ATT_MARCHAND[(f.lignes.find((l) => l.titre === "Attitude envers les étrangers")?.resultats?.[0]?.nom ?? "").split(" ")[0]] ?? "neutre";
+  for (const l of f.lignes.filter((x) => x.section === "Les lieux" && x.id !== "prix")) {
+    for (const r of l.resultats) {
+      const txt = textes(r).join(" · ");
+      for (const [re, k] of ETAB_PAR_MOT) if (re.test(txt)) etabs[k] = true;
+      const auberge = (r.sous ?? []).find((s) => s.titre === "Nom de l'auberge")?.nom;
+      if (auberge) marchands.push({ nom: auberge, etab: /taverne/i.test(r.nom) ? "taverne" : "auberge", attitude: att });
+    }
+  }
+  const env = f.lignes.find((l) => l.titre === "Environnement")?.resultats?.[0]?.nom ?? "";
+  if (/lac|rivière|côte/i.test(env) && f.lignes.some((l) => /pêche/i.test(l.resultats?.[0]?.nom ?? ""))) etabs.port = true;
+  const facteurs = (f.facteurs ?? facteursDe(f, M.facteurs)).map(({ id, pct, cat }) => ({ id, pct, ...(cat ? { cat } : {}) }));
+  const notes = [`Créé depuis Villages et comptoirs : ${f.typeNom}${f.regionNom ? `, ${f.regionNom}` : ""}.`, ...(f.facteurs ?? []).map((x) => `${x.pct > 0 ? "+" : ""}${x.pct} % : ${x.raison}.`)].join(" ");
+  const id = await M.ajouterLieu({ nom: f.nom, taille, etabs, marchands, facteurs, notes, source });
+  ui.notifications.info(`« ${f.nom} » ajouté au Marchand (${taille.toLowerCase()}, ${Object.keys(etabs).length} établissements). Vérifiez-le dans l'onglet Lieux.`);
+  M.ouvrirLieu?.(id);
+}
+
+/* ------------------------------------------------------------------ lieux tout faits */
+/** Un lieu tout fait mis au format d'une fiche, pour réutiliser la même mise en page. */
+function ficheDuLieu(l) {
+  const f = { nom: l.nom, type: l.type, taille: l.taille, typeNom: { comptoir: "Comptoir de traite", village: "Village", hameau: "Hameau", "avant-poste": "Avant-poste" }[l.type] ?? l.type,
+    habitants: l.habitants, regionNom: "",
+    lignes: (l.lignes ?? []).map((x, i) => ({ id: `${l.id}-${i}`, titre: x.titre, section: x.section, choisi: true,
+      resultats: [{ nom: x.nom, texte: x.texte, sous: (x.sous ?? []).map((y) => ({ titre: y.titre, nom: y.nom, texte: y.texte, sous: [] })) }] })) };
+  return DATA ? completer(DATA, f, { marchand: marchand() }) : f;
+}
+function lieuHTML(l, { carte = true } = {}) {
+  const region = DATA?.regions?.find((r) => r.id === l.region)?.nom;
+  const extra = `${carte && l.carte ? `<figure class="flv-carte"><img src="${esc(cheminPrive(l.carte))}" alt="Carte de ${esc(l.nom)}" data-carte="${esc(l.id)}"></figure>` : ""}
+    <section class="flv-section flv-histoire"><h2>Histoire</h2>${(l.histoire ?? []).map((p) => `<p>${esc(p)}</p>`).join("")}</section>
+    ${l.accroches?.length ? `<section class="flv-section"><h2>Pistes pour vos parties</h2><ul class="flv-pistes">${l.accroches.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></section>` : ""}
+    <div class="flv-note"><p><b>Où le placer (suggestion).</b> ${region ? `${esc(region)}. ` : ""}${esc(l.region_note ?? "")}</p><p><b>Adapté aux Contrées.</b> ${esc(l.adaptation ?? "")}</p>
+    <p class="flv-txt">D'après « ${esc(l.original)} », de ${esc(l.auteur)} (Spectacular Settlements).</p></div>`;
+  return ficheHTML(ficheDuLieu(l)).replace("</header>", `</header>${extra}`).replace(/<p class="flv-pied">.*?<\/p>/, "");
+}
+async function journalDuLieu(l) {
+  const folder = (game.folders.find((x) => x.type === "JournalEntry" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "JournalEntry" }))?.id;
+  const pages = [{ name: l.nom, type: "text", title: { show: false, level: 1 }, text: { format: 1, content: lieuHTML(l, { carte: false }) } }];
+  if (l.carte) pages.push({ name: "Carte", type: "image", src: cheminPrive(l.carte), title: { show: true, level: 1 }, image: { caption: l.nom } });
+  const j = await JournalEntry.create({ name: l.nom, folder, pages, flags: { [MOD]: { lieu: l.id } } });
+  ui.notifications.info(`Journal « ${l.nom} » créé dans le dossier « ${DOSSIER} ». La page « Carte » peut être montrée aux joueurs.`);
+  j?.sheet?.render(true);
+}
+async function sceneDuLieu(l) {
+  if (!l.carte) return;
+  const src = cheminPrive(l.carte);
+  const taille = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([2000, 1500]); im.src = src; });
+  const sc = await Scene.create({ name: l.nom, background: { src }, width: taille[0], height: taille[1], padding: 0, grid: { type: 0 }, navigation: false, flags: { [MOD]: { lieu: l.id } } });
+  ui.notifications.info(`Scène « ${l.nom} » créée avec sa carte (sans grille). Elle n'apparaît pas dans la barre de navigation tant que vous ne l'y ajoutez pas.`);
+  return sc;
+}
+
+/* ------------------------------------------------------------------ journal et chat */
+async function creerJournal(f) {
+  const folder = (game.folders.find((x) => x.type === "JournalEntry" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "JournalEntry" }))?.id;
+  const j = await JournalEntry.create({
+    name: f.nom, folder,
+    pages: [{ name: f.nom, type: "text", title: { show: false, level: 1 }, text: { format: 1, content: ficheHTML(f) } }],
+    flags: { [MOD]: { fiche: f } },
+  });
+  ui.notifications.info(`Journal « ${f.nom} » créé dans le dossier « ${DOSSIER} ».`);
+  j?.sheet?.render(true);
+  return j;
+}
+async function auChat(r, titre) {
+  const content = `<div class="flv-chat"><h3>${esc(titre)}</h3>${resultat(r, true)}</div>`;
+  return ChatMessage.create({ content, whisper: game.users.filter((u) => u.isGM).map((u) => u.id), speaker: { alias: "Villages" } });
+}
+
+/* ------------------------------------------------------------------ rendu sans clignotement (repris de fl-campagne) */
+function morphKey(n) { if (n.nodeType !== 1) return null; for (const a of ["data-k", "data-tab", "data-table"]) { const v = n.getAttribute(a); if (v != null) return `${n.tagName}|${a}|${v}`; } return null; }
+const sameKind = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || a.tagName === b.tagName);
+function morphNode(from, to) {
+  if (from.nodeType === 3 || from.nodeType === 8) { if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue; return; }
+  for (const { name } of [...from.attributes]) if (!to.hasAttribute(name)) from.removeAttribute(name);
+  for (const { name, value } of [...to.attributes]) if (from.getAttribute(name) !== value) from.setAttribute(name, value);
+  const focused = from === document.activeElement;
+  if (from.tagName === "INPUT") {
+    if (from.type === "checkbox") { const c = to.hasAttribute("checked"); if (from.checked !== c) from.checked = c; }
+    else if (!focused) { const v = to.getAttribute("value") ?? ""; if (from.value !== v) from.value = v; }
+    return;
+  }
+  morphChildren(from, to);
+  if (from.tagName === "SELECT" && !focused) { const o = [...to.options].find((x) => x.hasAttribute("selected")) ?? to.options[0]; if (o && from.value !== o.value) from.value = o.value; }
+}
+function morphChildren(from, to) {
+  const keyed = new Map();
+  for (let n = from.firstChild; n; n = n.nextSibling) { const k = morphKey(n); if (k && !keyed.has(k)) keyed.set(k, n); }
+  let cur = from.firstChild;
+  for (const t of [...to.childNodes]) {
+    const k = morphKey(t); let m = null;
+    if (k && keyed.has(k)) { m = keyed.get(k); keyed.delete(k); } else if (!k && cur && !morphKey(cur) && sameKind(cur, t)) m = cur;
+    if (m && !sameKind(m, t)) m = null;
+    if (m) { if (m === cur) cur = cur.nextSibling; else from.insertBefore(m, cur); morphNode(m, t); } else from.insertBefore(t, cur);
+  }
+  while (cur) { const nx = cur.nextSibling; from.removeChild(cur); cur = nx; }
+}
+
+/* ------------------------------------------------------------------ fenêtre */
+const TAILLES = { "tres-petit": "comptoir très petit", petit: "petit", moyen: "moyen", grand: "grand", "tres-grand": "très grand" };
+const DES = { fixe: "fixe", poids: "pondérée", listes: "listes" };
+const TABS = [["creer", "Créer un lieu"], ["lieux", "Lieux tout faits"], ["tables", "Les tables"], ["aide", "Comment ça marche"]];
+
+class VillagesApp extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = { id: "fl-villages", classes: ["fl-villages"], tag: "div", window: { title: "Villages et comptoirs", icon: "fa-solid fa-house-chimney", resizable: true }, position: { width: 900, height: 760 } };
+  tab = "creer";
+  options_ = { type: "hasard", nom: "", environnement: "", region: "", paisible: false, calendrier: true };
+  fiche = null;
+  table = null;      // table ouverte dans l'onglet « Les tables »
+  essai = null;      // dernier jet sur cette table
+  q = "";
+  flash = null;      // ligne qui vient d'être relancée
+
+  async _renderHTML() {
+    const d = donnees();
+    if (!d) return `<nav class="flv-nav"><a class="flv-tab active"><span>Villages et comptoirs</span></a></nav><section class="flv-body">${this.#vide()}</section>`;
+    const nav = TABS.map(([id, l]) => `<a class="flv-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
+    const recherche = this.tab === "tables" ? `<input type="search" class="flv-search" data-q placeholder="Chercher une table ou un résultat…" value="${esc(this.q)}">` : "";
+    const body = { creer: () => this.#creer(), lieux: () => this.#lieux(), tables: () => this.#tables(), aide: () => this.#aide() }[this.tab]();
+    return `<nav class="flv-nav">${nav}${recherche}</nav><section class="flv-body">${body}</section>`;
+  }
+  _replaceHTML(html, content) {
+    const tpl = document.createElement("template"); tpl.innerHTML = html;
+    const changed = this._last !== this.tab;
+    morphChildren(content, tpl.content);
+    if (changed) { content.querySelector(".flv-scroll")?.scrollTo?.(0, 0); const b = content.querySelector(".flv-body"); b?.classList.remove("flv-enter"); void b?.offsetWidth; b?.classList.add("flv-enter"); }
+    if (this.flash) { const l = content.querySelector(`[data-k="l:${CSS.escape(this.flash)}"]`); l?.classList.remove("flv-flash"); void l?.offsetWidth; l?.classList.add("flv-flash"); this.flash = null; }
+    this._last = this.tab;
+  }
+  _onRender() {
+    const el = this.element; if (el.dataset.flvBound) return; el.dataset.flvBound = "1";
+    el.addEventListener("click", (ev) => this.#click(ev));
+    el.addEventListener("change", (ev) => this.#change(ev));
+    el.addEventListener("input", (ev) => {
+      if (ev.target.matches("[data-q]")) { this.q = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); }
+      if (ev.target.matches("[data-opt='nom']")) { this.options_.nom = ev.target.value; if (this.fiche) this.fiche.nom = ev.target.value.trim() || this.fiche.nom; }
+    });
+  }
+
+  /* ---------------- écran sans tables */
+  #vide() {
+    return `<div class="flv-empty"><img class="flv-raven" src="${SYS_ART}/ravens/raven4.webp" alt="">
+      <h2>Aucune table importée</h2>
+      <p>Ce module ne contient aucun texte des livres. Activez le module privé <b>fl-villages-prive</b> dans ce monde, ou importez votre fichier privé de tables (<code>fl-villages-tables.json</code>).</p>
+      <button type="button" class="flv-official" data-act="import"><i class="fa-solid fa-file-import"></i> Importer les tables</button></div>`;
+  }
+
+  /* ---------------- créer un lieu */
+  #creer() {
+    const d = DATA, o = this.options_;
+    const env = INDEX.get("environnement");
+    const types = [`<option value="hasard" ${o.type === "hasard" ? "selected" : ""}>Au hasard (avant-poste, hameau ou village)</option>`,
+      ...d.types.map((t) => `<option value="${esc(t.id)}" ${o.type === t.id ? "selected" : ""}>${esc(t.nom)} (${esc(t.habitants)} habitants)</option>`)].join("");
+    const envs = [`<option value="" ${!o.environnement ? "selected" : ""}>Au hasard</option>`,
+      ...(env?.entrees ?? []).map((e) => `<option value="${esc(e.nom)}" ${o.environnement === e.nom ? "selected" : ""}>${esc(e.nom)}</option>`)].join("");
+    const regions = [`<option value="" ${!o.region ? "selected" : ""}>Toutes les régions</option>`, `<option value="hasard" ${o.region === "hasard" ? "selected" : ""}>Une région au hasard</option>`,
+      ...(d.regions ?? []).map((r) => `<option value="${esc(r.id)}" ${o.region === r.id ? "selected" : ""} title="${esc(r.aide)}">${esc(r.nom)}</option>`)].join("");
+    const aideRegion = (d.regions ?? []).find((r) => r.id === o.region)?.aide;
+    const temps = !!globalThis.FLTemps?.getState;
+    const form = `<div class="flv-card flv-form" data-k="form">
+      <div class="flv-champs">
+        <label>Type de lieu<select data-opt="type">${types}</select></label>
+        <label>Région du Corvan<select data-opt="region">${regions}</select></label>
+        <label>Environnement<select data-opt="environnement">${envs}</select></label>
+        <label class="flv-nom">Nom<span class="flv-row"><input type="text" data-opt="nom" placeholder="Au hasard" value="${esc(this.fiche?.nom ?? o.nom)}"><button type="button" class="flv-small" data-act="nom" title="Tirer un nom"><i class="fa-solid fa-dice"></i></button></span></label>
+      </div>
+      ${aideRegion ? `<p class="flv-hint">${esc(aideRegion)} Les peuples, les cultes et les rumeurs suivent la région (répartition proposée d'après la carte des peuples, pas une règle du jeu).</p>` : `<p class="flv-hint">Choisir une région adapte les peuples, les cultes et les rumeurs à la carte des peuples du Corvan.</p>`}
+      <label class="flv-check"><input type="checkbox" data-opt="paisible" ${o.paisible ? "checked" : ""}> <span>Lieu paisible : pas d'épreuves dans son passé</span></label>
+      ${temps ? `<label class="flv-check"><input type="checkbox" data-opt="calendrier" ${o.calendrier ? "checked" : ""}> <span>Tenir compte du calendrier (Le Temps des Contrées) : si une fête approche, ajouter ses coutumes chez les peuples du lieu</span></label>` : ""}
+      <div class="flv-buttons">
+        <button type="button" class="flv-official" data-act="generer"><i class="fa-solid fa-dice-d20"></i> ${this.fiche ? "Tout relancer" : "Créer le lieu"}</button>
+        ${this.fiche ? `<button type="button" data-act="journal"><i class="fa-solid fa-book-open"></i> En faire un journal</button>` : ""}
+        ${this.fiche && marchand() ? `<button type="button" data-act="marchand"><i class="fa-solid fa-scale-balanced"></i> Envoyer au Marchand</button>` : ""}
+      </div></div>`;
+    const fiche = this.fiche ? `<div class="flv-card flv-apercu" data-k="apercu">${ficheHTML(this.fiche, { outils: true })}</div>`
+      : `<p class="flv-hint flv-center" data-k="vide">Choisissez un type de lieu, puis « Créer le lieu ». Chaque ligne peut ensuite être relancée avec le dé à côté de son titre.</p>`;
+    return `<div class="flv-scroll">${form}${fiche}</div>`;
+  }
+
+  /* ---------------- les tables */
+  #tables() {
+    const q = norm(this.q);
+    const correspond = (t) => !q || norm(t.titre).includes(q) || t.entrees.some((e) => norm(e.nom).includes(q) || norm(e.texte).includes(q) || (e.cols ?? []).some((c) => norm(c).includes(q)));
+    const nat = (t) => (t.pour?.length === 1 ? (t.pour[0] === "village" ? "Village" : "Comptoir") : "Les deux");
+    const liste = (DATA.sections ?? []).map((sec) => {
+      const ts = DATA.tables.filter((t) => t.section === sec && correspond(t) && (q || !t.id.includes("@")));
+      if (!ts.length) return "";
+      return `<h4>${esc(sec)}</h4><ul class="flv-liste">${ts.map((t) => `<li data-table="${esc(t.id)}" class="${this.table === t.id ? "sel" : ""}">
+        <span>${esc(t.titre)}</span> <span class="flv-tag">${esc(DES[t.des] ?? t.des)}</span>${t.cache ? ` <span class="flv-tag" title="Lancée par une autre table">sous-table</span>` : ` <span class="flv-tag">${nat(t)}</span>`}</li>`).join("")}</ul>`;
+    }).join("") || `<p class="flv-hint">Rien ne correspond.</p>`;
+    const t = this.table && INDEX.get(this.table);
+    let detail = `<p class="flv-hint flv-center">Choisissez une table à gauche pour la lire ou la lancer.</p>`;
+    if (t) {
+      const lignes = t.listes ? t.listes.map((l, i) => `<tr><td class="flv-plage">${esc(t.colonnes?.[i] ?? "")}</td><td>${l.map(esc).join(" · ")}</td></tr>`).join("") : t.entrees.map((e) => {
+        const plage = t.des === "fixe" ? "—" : t.des === "poids" ? `×${e.poids ?? 1}` : e.de === e.a ? e.de : `${e.de}–${e.a}`;
+        const res = e.cols ? e.cols.map(esc).join(" · ") : `${e.nom ? `<b>${esc(e.nom)}</b>` : ""}${e.nom && e.texte ? " — " : ""}${esc(e.texte ?? "")}`;
+        const extra = [e.mods && Object.keys(e.mods).length ? Object.entries(e.mods).filter(([, n]) => n).map(([k, n]) => `${signe(n)} ${INDEX.get(k)?.titre ?? k}`).join(", ") : "",
+          e.regions ? `plus fréquente : ${e.regions.map((r) => DATA.regions?.find((x) => x.id === r)?.nom ?? r).join(", ")}` : "",
+          e.attributs ? `touche : ${e.attributs.map((a) => INDEX.get(a)?.titre ?? a).join(", ")}` : "", e.malus ? `${signe(e.malus)} aux jets touchés` : ""].filter(Boolean).join(" ; ");
+        return `<tr><td class="flv-plage">${plage}</td><td>${res}${extra ? `<br><span class="flv-txt">${esc(extra)}</span>` : ""}</td></tr>`;
+      }).join("");
+      const variantes = DATA.tables.filter((x) => x.id.startsWith(`${t.id.split("@")[0]}@`));
+      const lienVar = variantes.length ? `<p class="flv-hint">${t.id.includes("@") ? `Variante de <a data-table="${esc(t.id.split("@")[0])}">${esc(INDEX.get(t.id.split("@")[0])?.titre ?? "")}</a>. ` : ""}Variantes : ${variantes.filter((x) => x.id !== t.id).map((x) => `<a data-table="${esc(x.id)}">${esc(x.titre.replace(/^.*\((.*)\)$/, "$1"))}</a>`).join(", ")}.</p>` : "";
+      const head = lienVar + (t.colonnes ? `<p class="flv-hint">Colonnes : ${t.colonnes.map(esc).join(", ")}.</p>` : "");
+      const compte = t.compte ? `<p class="flv-hint">Nombre de jets : ${Object.entries(t.compte).map(([k, v]) => `${esc(DATA.types.find((x) => x.id === k)?.nom ?? TAILLES[k] ?? k)} ${esc(v)}`).join(", ")}.</p>` : "";
+      detail = `<h3>${esc(t.titre)}</h3><p class="flv-sub">${esc(t.des === "fixe" ? "Toujours présents" : DES[t.des] ?? t.des.toUpperCase())}${t.source ? ` · ${esc(t.source)}` : ""}</p>
+        ${t.aide ? `<p class="flv-hint">${esc(t.aide)}</p>` : ""}${head}${compte}
+        ${t.des !== "fixe" ? `<div class="flv-buttons"><button type="button" class="flv-official" data-act="lancer"><i class="fa-solid fa-dice"></i> Lancer (le résultat va aussi dans le chat, pour le MJ)</button></div>` : ""}
+        ${this.essai?.id === t.id ? `<div class="flv-essai" data-k="essai:${esc(this.essai.cle)}">${resultat(this.essai, true)}</div>` : ""}
+        <table class="flv-table"><thead><tr><th>${esc(t.des === "poids" ? "Poids" : t.listes ? "Colonne" : t.des === "fixe" ? "" : t.des.toUpperCase())}</th><th>Résultat</th></tr></thead><tbody>${lignes}</tbody></table>`;
+    }
+    return `<div class="flv-split"><div class="flv-scroll flv-gauche">${liste}</div><div class="flv-detail">${detail}</div></div>`;
+  }
+
+  /* ---------------- lieux tout faits */
+  #lieux() {
+    if (!LIEUX?.length) return `<div class="flv-empty"><img class="flv-raven" src="${SYS_ART}/ravens/raven4.webp" alt="">
+      <h2>Aucun lieu tout fait</h2><p>Les seize lieux tout faits et leurs cartes sont dans le module privé <b>fl-villages-prive</b>. Installez-le dans votre dossier de modules, puis activez-le dans ce monde.</p></div>`;
+    const groupes = [["comptoir", "Comptoirs de traite"], ["village", "Villages et hameaux"]];
+    const liste = groupes.map(([t, titre]) => `<h4>${titre}</h4><ul class="flv-liste">${LIEUX.filter((l) => (t === "comptoir") === (l.type === "comptoir")).map((l) => `<li data-lieu="${esc(l.id)}" class="${this.lieu === l.id ? "sel" : ""}">
+      <span>${esc(l.nom)}</span> <span class="flv-tag">${esc(ficheDuLieu(l).typeNom)}</span></li>`).join("")}</ul>`).join("");
+    const l = LIEUX.find((x) => x.id === this.lieu);
+    const detail = l ? `<div class="flv-buttons flv-haut">
+        <button type="button" class="flv-official" data-act="journal-lieu"><i class="fa-solid fa-book-open"></i> En faire un journal</button>
+        ${l.carte ? `<button type="button" data-act="scene-lieu"><i class="fa-solid fa-map"></i> Créer une scène avec la carte</button>` : ""}
+        ${marchand() ? `<button type="button" data-act="marchand-lieu"><i class="fa-solid fa-scale-balanced"></i> Envoyer au Marchand</button>` : ""}
+      </div>${lieuHTML(l)}` : `<p class="flv-hint flv-center">Choisissez un lieu à gauche. Chacun a sa carte, son histoire, des pistes de partie et ses résultats.</p>`;
+    return `<div class="flv-split"><div class="flv-scroll flv-gauche">${liste}</div><div class="flv-detail" data-k="lieu:${esc(this.lieu ?? "")}">${detail}</div></div>`;
+  }
+
+  /* ---------------- aide */
+  #aide() {
+    return `<div class="flv-scroll"><div class="flv-card flv-aide">
+      <h3>Comment ça marche</h3>
+      <ol>
+        <li>Choisissez un <b>type de lieu</b> : avant-poste, hameau, village ou comptoir de traite. « Au hasard » utilise la table du Guide du MJ.</li>
+        <li><b>Créer le lieu</b> lance toutes les tables dans l'ordre. Certains résultats changent les jets suivants : un lieu ancien a traversé plus d'épreuves, un raid fait baisser la population et la richesse, la richesse change le crime… Le chiffre à côté du dé indique le modificateur appliqué.</li>
+        <li><b>La région</b> adapte les peuples, les cultes et les rumeurs à la carte des peuples du Corvan. Le nom du lieu suit le peuple principal (les Aulnois gardent des noms à la française) ; ces noms sont inventés d'après ceux de la carte, ce ne sont pas les langues du jeu. Si « Le Temps des Contrées » est actif et qu'une fête tombe dans la semaine, ses coutumes chez les peuples du lieu sont ajoutées.</li>
+        <li>La fiche donne aussi le <b>profil du chef</b> (caractéristiques du Guide du MJ) et les <b>prix</b> du Manuel du joueur, avec les facteurs du Marchand (isolé, pénurie, étrangers mal vus, hospitalité, abondance, spécialité), tirés de la fiche. Le calcul est exactement celui du Marchand.</li>
+        <li>Une ligne ne vous plaît pas ? Le <i class="fa-solid fa-dice"></i> à côté de son titre la relance seule, avec le même modificateur. Les autres lignes ne bougent pas.</li>
+        <li><b>En faire un journal</b> range la fiche dans le dossier « ${DOSSIER} », à la mise en page du jeu. Vous pouvez ensuite la modifier comme n'importe quel journal.</li>
+        <li><b>Envoyer au Marchand</b> (si Le Marchand est actif) crée le lieu dans Le Marchand : sa taille, ses établissements, ses aubergistes, ses facteurs de prix (les mêmes que ceux affichés dans la fiche) et ses gardes du corps.</li>
+        <li>L'onglet <b>Lieux tout faits</b> contient seize lieux prêts à jouer, avec leur carte, leur histoire et des pistes. Vous pouvez en faire un journal (la carte devient une page à montrer aux joueurs) ou une scène avec la carte en fond.</li>
+        <li>L'onglet <b>Les tables</b> permet de lire chaque table et d'en lancer une seule, par exemple une superstition ou un nom d'auberge en pleine partie.</li>
+      </ol>
+      <h4>Le conseil du livre</h4>
+      <p>Les résultats se contredisent parfois. Plutôt que de relancer, demandez-vous pourquoi : c'est souvent là que naît l'histoire du lieu.</p>
+      <h4>Les tables</h4>
+      <p>${DATA.tables.length} tables${PRIVES?.tables ? " (module privé)" : " importées"}${LIEUX ? `, ${LIEUX.length} lieux tout faits` : ""}. <span class="flv-hint">Ce module ne contient aucun texte des livres ; tout vient du module privé ou de votre fichier.</span></p>
+      <div class="flv-buttons"><button type="button" data-act="import"><i class="fa-solid fa-file-import"></i> Mettre à jour les tables</button></div>
+      <p class="flv-hint">Raccourci : Alt+V (⌥V). Bouton dans les outils des notes de la scène.</p>
+    </div></div>`;
+  }
+
+  /* ---------------- actions */
+  async #click(ev) {
+    const a = ev.target.closest("[data-tab], [data-act], [data-relancer], [data-table], [data-lieu], [data-carte]"); if (!a) return;
+    const d = a.dataset;
+    if (d.tab) { this.tab = d.tab; return this.render(); }
+    if (d.table) { this.table = d.table; this.essai = null; return this.render(); }
+    if (d.lieu) { this.lieu = d.lieu; return this.render(); }
+    if (d.carte) { const l = LIEUX?.find((x) => x.id === d.carte); if (l) { const IP = foundry.applications?.apps?.ImagePopout; if (IP) new IP({ src: cheminPrive(l.carte), window: { title: l.nom } }).render(true); else new ImagePopout(cheminPrive(l.carte), { title: l.nom }).render(true); } return; }
+    if (d.relancer && this.fiche) { this.fiche = relancer(DATA, this.fiche, d.relancer, { marchand: marchand() }); this.flash = d.relancer; return this.render(); }
+    switch (d.act) {
+      case "import": return importer(this);
+      case "generer": {
+        this.fiche = generer(DATA, { ...this.options_, nom: this.options_.nom, fete: this.options_.calendrier ? feteProche() : null, marchand: marchand() });
+        return this.render();
+      }
+      case "nom": {
+        const n = nouveauNom(DATA, this.fiche); this.options_.nom = n; if (this.fiche) this.fiche.nom = n;
+        const input = this.element.querySelector("[data-opt='nom']"); if (input) input.value = n;
+        return this.render();
+      }
+      case "journal": return this.fiche && creerJournal(this.fiche);
+      case "marchand": return this.fiche && versMarchand(this.fiche, `fl-villages:${this.fiche.creee}`);
+      case "marchand-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && versMarchand(ficheDuLieu(l), `fl-villages:${l.id}`); }
+      case "journal-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && journalDuLieu(l); }
+      case "scene-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && sceneDuLieu(l); }
+      case "lancer": {
+        const t = INDEX.get(this.table); if (!t) return;
+        const ctx = { data: DATA, index: INDEX, mods: {}, sauter: new Set(), profondeur: 0 };
+        this.essai = { ...tirer(ctx, t.id), cle: foundry.utils.randomID() };
+        this.render();
+        return auChat(this.essai, t.titre);
+      }
+    }
+  }
+  #change(ev) {
+    const el = ev.target, k = el.dataset.opt; if (!k) return;
+    if (k === "paisible" || k === "calendrier") this.options_[k] = el.checked;
+    else if (k === "nom") { this.options_.nom = el.value; if (this.fiche) this.fiche.nom = el.value.trim() || this.fiche.nom; }
+    else { this.options_[k] = el.value; if (k === "region") this.render(); }
+  }
+}
+
+/* ------------------------------------------------------------------ ouverture, réglages, bouton */
+let app = null;
+function open() { if (!game.user.isGM) return ui.notifications.warn("Les villages sont réservés au MJ."); app ??= new VillagesApp(); app.render({ force: true }); }
+
+Hooks.once("init", () => {
+  game.settings.register(MOD, "tables", { scope: "world", config: false, type: Object, default: {}, onChange: () => { DATA = null; INDEX = null; app?.rendered && app.render(); } });
+  game.keybindings.register(MOD, "open", { name: "Ouvrir Villages et comptoirs", editable: [{ key: "KeyV", modifiers: ["Alt"] }], restricted: true, onDown: () => { open(); return true; } });
+});
+Hooks.once("ready", () => {
+  chargerPrive();
+  globalThis.FLVillages = { open, generer: (o) => (donnees() ? generer(DATA, o) : null), journal: (f) => creerJournal(f), importer: () => importer(app) };
+});
+Hooks.on("getSceneControlButtons", (controls) => {
+  if (!game.user?.isGM) return;
+  const notes = controls.notes ?? controls.journal; if (!notes?.tools) return;
+  notes.tools["fl-villages"] = { name: "fl-villages", title: "Villages et comptoirs (Alt/⌥+V)", icon: "fa-solid fa-house-chimney", button: true, onChange: () => open(), order: 101 };
+});
