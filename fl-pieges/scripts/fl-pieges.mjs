@@ -11,15 +11,14 @@ const auHasard = (l) => l[Math.floor(Math.random() * l.length)];
 const lignes = (t) => esc(t).replace(/\n/g, "<br>");
 
 /* ------------------------------------------------------------------ données du module privé */
-let DATA = null, CHARGE = false;
+let DATA = null, PIEGES = null, CHARGE = false;
 async function charger() {
   CHARGE = true;
-  if (!game.modules.get(PRIVE)?.active) { DATA = null; return; }
-  try {
-    const r = await fetch(`modules/${PRIVE}/donnees/enigmes.json`, { cache: "no-cache" });
-    const d = r.ok ? await r.json() : null;
-    DATA = d?.format === "fl-pieges-enigmes" ? d : null;
-  } catch (e) { console.warn("fl-pieges | contenu privé illisible", e); DATA = null; }
+  if (!game.modules.get(PRIVE)?.active) { DATA = null; PIEGES = null; return; }
+  const lire = async (f) => { try { const r = await fetch(`modules/${PRIVE}/donnees/${f}`, { cache: "no-cache" }); return r.ok ? await r.json() : null; } catch (e) { console.warn("fl-pieges | contenu privé illisible", f, e); return null; } };
+  const [d, p] = await Promise.all([lire("enigmes.json"), lire("pieges.json")]);
+  DATA = d?.format === "fl-pieges-enigmes" ? d : null;
+  PIEGES = p?.format === "fl-pieges-pieges" ? p : null;
 }
 
 const LIEUX = { petit: "petite salle", grand: "grande salle", couloir: "couloir" };
@@ -65,6 +64,42 @@ function enigmeHTML(e, { outils = false, journal = false } = {}) {
   </div>`;
 }
 
+/* ------------------------------------------------------------------ rendu d'un piège */
+const DANGER_NOMS = ["", "gênant", "modéré", "dangereux", "périlleux", "mortel"];
+const RANG_NOMS = ["", "I", "II", "III", "IV", "V"];
+const LIEUX_P = { couloir: "couloir", porte: "porte", salle: "salle", coffre: "coffre", objet: "objet", autel: "autel", escalier: "escalier" };
+/** Les attaques écrites dans le texte d'un piège : « attaque à 7 dés, dégâts 2 ». */
+const attaquesDe = (p) => [...`${p.effet}`.matchAll(/attaque à (\d+) dés, dégâts (\d+)([^.;]*)/g)].map((x) => ({ des: Number(x[1]), degats: Number(x[2]), genre: x[3].replace(/\(.*\)/, "").trim(), nue: /ne protège pas/.test(x[3]) }));
+function piegeHTML(p, { outils = false } = {}) {
+  const tags = [`rang ${RANG_NOMS[p.rang]}`, DANGER_NOMS[p.danger], p.type, p.but].map((t) => `<span class="flp-tag">${esc(t)}</span>`).join(" ");
+  const ligne = (t, v, k) => `<div class="flp-ligne"${k ? ` data-k="${k}"` : ""}><div class="flp-lib">${esc(t)}</div><div class="flp-val">${v}</div></div>`;
+  const att = attaquesDe(p);
+  const boutons = outils && att.length ? `<p>${att.map((a, i) => `<button type="button" class="flp-small" data-attaque="${i}"><i class="fa-solid fa-dice"></i> Lancer l'attaque (${a.des} dés)</button>`).join(" ")}</p>` : "";
+  return `<div class="flp-fiche">
+    <header class="flp-tete"><h1>${esc(p.titre)}</h1><p class="flp-soustitre">Piège ${esc(DANGER_NOMS[p.danger])}</p></header>
+    <p class="flp-center">${tags}</p>
+    <div class="flp-scene"><p>${esc(p.description)}</p>${outils ? `<p class="flp-center"><button type="button" class="flp-small" data-act="lire-piege"><i class="fa-solid fa-book-open"></i> Lire aux joueurs</button></p>` : ""}</div>
+    <section class="flp-section">
+      ${ligne("Déclencheur", esc(p.declencheur))}
+      ${ligne("Effet", `${esc(p.effet)}${boutons}`)}
+      ${ligne("Repérer", esc(p.reperer))}
+      ${ligne("Désamorcer", esc(p.desamorcer))}
+      ${p.note ? ligne("Note", esc(p.note)) : ""}
+    </section>
+    <p class="flp-hint flp-center">D'après « ${esc(p.original)} » (Treacherous Traps), adapté au Corvan.</p>
+  </div>`;
+}
+/** Le piège attaque : dés de base, chaque 6 est un succès ; un succès = les dégâts, chaque succès de plus +1. */
+async function lancerAttaque(p, a) {
+  const r = await new Roll(`${a.des}d6`).evaluate();
+  const des = r.dice[0]?.results?.map((x) => x.result) ?? [];
+  const s = des.filter((x) => x === 6).length;
+  const deg = s ? a.degats + s - 1 : 0;
+  const faces = des.map((x) => `<span class="flp-de${x === 6 ? " flp-six" : ""}">${x}</span>`).join("");
+  return ChatMessage.create({ speaker: { alias: p.titre }, rolls: [r], content: `<div class="flp-chat"><h3>${esc(p.titre)}</h3><p class="flp-des">${faces}</p>
+    <p>${s ? `<b>${s} succès : ${deg} point${deg > 1 ? "s" : ""} de dégâts</b>${a.genre ? ` (${esc(a.genre)})` : ""}. ${a.nue ? "L'armure ne protège pas." : "L'armure peut en arrêter une partie."}` : "<b>Aucun succès : le piège manque sa cible.</b>"}</p></div>` });
+}
+
 /* ------------------------------------------------------------------ messages et journaux */
 const MJ = () => game.users.filter((u) => u.isGM).map((u) => u.id);
 async function auChat(titre, corps, { mj = false } = {}) {
@@ -80,6 +115,12 @@ async function journalEnigme(e) {
   if (joueurs) pages.push({ name: "Pour les joueurs", type: "text", title: { show: true, level: 1 }, ownership: { default: OBS }, text: { format: 1, content: `<div class="flp-fiche">${joueurs}</div>` } });
   const j = await JournalEntry.create({ name: e.titre, folder: await dossier(), ownership: { default: joueurs ? LIM : NONE }, pages, flags: { [MOD]: { enigme: e.id } } });
   ui.notifications.info(`Journal « ${e.titre} » créé dans le dossier « ${DOSSIER} ». Les joueurs ne voient que la page « Pour les joueurs ».`);
+  j?.sheet?.render(true);
+}
+
+async function journalPiege(p) {
+  const j = await JournalEntry.create({ name: p.titre, folder: await dossier(), pages: [{ name: p.titre, type: "text", title: { show: false, level: 1 }, text: { format: 1, content: piegeHTML(p) } }], flags: { [MOD]: { piege: p.id } } });
+  ui.notifications.info(`Journal « ${p.titre} » créé dans le dossier « ${DOSSIER} ».`);
   j?.sheet?.render(true);
 }
 
@@ -112,11 +153,14 @@ function morphChildren(from, to) {
 }
 
 /* ------------------------------------------------------------------ fenêtre */
-const TABS = [["enigmes", "Énigmes"], ["devinettes", "Devinettes"], ["secrets", "Secrets"], ["conseils", "Conseils"]];
+const TABS = [["pieges", "Pièges"], ["enigmes", "Énigmes"], ["devinettes", "Devinettes"], ["secrets", "Secrets"], ["conseils", "Conseils"]];
 
 class PiegesApp extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = { id: "fl-pieges", classes: ["fl-pieges"], tag: "div", window: { title: "Pièges et énigmes", icon: "fa-solid fa-puzzle-piece", resizable: true }, position: { width: 920, height: 760 } };
-  tab = "enigmes";
+  tab = "pieges";
+  piege = null;
+  filtre = { rang: "", danger: "", lieu: "", type: "" };
+  qp = "";
   enigme = null;
   q = "";
   lieu = "";
@@ -126,24 +170,30 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
 
   async _renderHTML() {
     if (!CHARGE) await charger();
-    if (!DATA) return `<nav class="flp-nav"><a class="flp-tab active"><span>Pièges et énigmes</span></a></nav><section class="flp-body">${this.#vide()}</section>`;
+    if (!DATA && !PIEGES) return `<nav class="flp-nav"><a class="flp-tab active"><span>Pièges et énigmes</span></a></nav><section class="flp-body">${this.#vide()}</section>`;
     const nav = TABS.map(([id, l]) => `<a class="flp-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
-    const recherche = this.tab === "enigmes" ? `<input type="search" class="flp-search" data-q placeholder="Chercher une énigme…" value="${esc(this.q)}">` : "";
-    const body = { enigmes: () => this.#enigmes(), devinettes: () => this.#devinettes(), secrets: () => this.#secrets(), conseils: () => this.#conseils() }[this.tab]();
+    const recherche = this.tab === "enigmes" ? `<input type="search" class="flp-search" data-q placeholder="Chercher une énigme…" value="${esc(this.q)}">`
+      : this.tab === "pieges" ? `<input type="search" class="flp-search" data-qp placeholder="Chercher un piège…" value="${esc(this.qp)}">` : "";
+    if ((this.tab === "pieges" && !PIEGES) || (this.tab !== "pieges" && !DATA)) return `<nav class="flp-nav">${nav}</nav><section class="flp-body">${this.#vide()}</section>`;
+    const body = { pieges: () => this.#pieges(), enigmes: () => this.#enigmes(), devinettes: () => this.#devinettes(), secrets: () => this.#secrets(), conseils: () => this.#conseils() }[this.tab]();
     return `<nav class="flp-nav">${nav}${recherche}</nav><section class="flp-body">${body}</section>`;
   }
   _replaceHTML(html, content) {
     const tpl = document.createElement("template"); tpl.innerHTML = html;
-    const changed = this._last !== `${this.tab}|${this.enigme}`;
+    const changed = this._last !== `${this.tab}|${this.enigme}|${this.piege}`;
     morphChildren(content, tpl.content);
     if (changed) { content.querySelector(".flp-detail")?.scrollTo?.(0, 0); }
     if (this._last?.split("|")[0] !== this.tab) { const b = content.querySelector(".flp-body"); b?.classList.remove("flp-enter"); void b?.offsetWidth; b?.classList.add("flp-enter"); }
-    this._last = `${this.tab}|${this.enigme}`;
+    this._last = `${this.tab}|${this.enigme}|${this.piege}`;
   }
   _onRender() {
     const el = this.element; if (el.dataset.flpBound) return; el.dataset.flpBound = "1";
     el.addEventListener("click", (ev) => this.#click(ev));
-    el.addEventListener("input", (ev) => { if (ev.target.matches("[data-q]")) { this.q = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); } });
+    el.addEventListener("input", (ev) => {
+      if (ev.target.matches("[data-q]")) { this.q = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); }
+      if (ev.target.matches("[data-qp]")) { this.qp = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); }
+    });
+    el.addEventListener("change", (ev) => { const f = ev.target.dataset.filtre; if (f) { this.filtre[f] = ev.target.value; this.render(); } });
   }
 
   #vide() {
@@ -151,6 +201,33 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
       <h2>Aucun contenu</h2>
       <p>Ce module ne contient aucun texte des livres. Activez le module privé <b>fl-pieges-prive</b> dans ce monde, puis rouvrez cette fenêtre.</p>
       <button type="button" class="flp-official" data-act="recharger"><i class="fa-solid fa-rotate"></i> Réessayer</button></div>`;
+  }
+
+  /* ---------------- pièges */
+  #listePieges() {
+    const q = norm(this.qp), f = this.filtre;
+    return PIEGES.pieges.filter((p) => (!f.rang || p.rang === Number(f.rang)) && (!f.danger || p.danger === Number(f.danger)) && (!f.type || p.type === f.type)
+      && (!f.lieu || p.lieux.includes(f.lieu)) && (!q || norm(`${p.titre} ${p.description} ${p.original}`).includes(q)));
+  }
+  #pieges() {
+    const f = this.filtre;
+    const sel = (k, opts) => `<select data-filtre="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(f[k]) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    const filtres = `<div class="flp-selects">
+      ${sel("rang", [["", "Tous les rangs"], ...[1, 2, 3, 4, 5].filter((r) => PIEGES.pieges.some((p) => p.rang === r)).map((r) => [r, `Rang ${RANG_NOMS[r]}`])])}
+      ${sel("danger", [["", "Tous les dangers"], ...[1, 2, 3, 4, 5].map((d) => [d, DANGER_NOMS[d].replace(/^./, (c) => c.toUpperCase())])])}
+      ${sel("type", [["", "Tous les types"], ["mécanique", "Mécanique"], ["magique", "Magique"], ["hybride", "Hybride"]])}
+      ${sel("lieu", [["", "Partout"], ...Object.entries(LIEUX_P).map(([k, v]) => [k, v.replace(/^./, (c) => c.toUpperCase())])])}</div>`;
+    const liste = this.#listePieges();
+    const items = liste.map((p) => `<li class="${this.piege === p.id ? "sel" : ""}" data-piege="${esc(p.id)}" data-k="p:${esc(p.id)}">
+      <span>${esc(p.titre)}</span><span class="flp-tag">${RANG_NOMS[p.rang]} · ${esc(DANGER_NOMS[p.danger])}</span></li>`).join("") || `<li class="flp-rien">Aucun piège ne correspond.</li>`;
+    const p = PIEGES.pieges.find((x) => x.id === this.piege);
+    const detail = p ? `<div class="flp-buttons flp-haut"><button type="button" data-act="journal-piege"><i class="fa-solid fa-book"></i> En faire un journal</button></div>${piegeHTML(p, { outils: true })}`
+      : `<div class="flp-accueil"><h2>${PIEGES.pieges.length} pièges</h2><p class="flp-sub">Adaptés à Forbidden Lands et au Corvan</p>
+        <p>Filtrez par rang, danger, type ou lieu, ou tirez un piège au hasard parmi ceux qui correspondent. Chaque piège dit ce qui le déclenche, ce qu'il fait, comment le repérer et le désamorcer, avec les jets du jeu. Le bouton « Lancer l'attaque » fait le jet du piège dans le chat.</p>
+        <p class="flp-center"><button type="button" class="flp-official" data-act="piege-hasard"><i class="fa-solid fa-dice"></i> Un piège au hasard</button></p></div>`;
+    return `<div class="flp-split"><div class="flp-gauche">${filtres}<p class="flp-hint flp-center">${liste.length} piège${liste.length > 1 ? "s" : ""}</p><ul class="flp-liste">${items}</ul>
+      <p class="flp-center"><button type="button" class="flp-small" data-act="piege-hasard"><i class="fa-solid fa-dice"></i> Au hasard</button></p></div>
+      <div class="flp-detail">${detail}</div></div>`;
   }
 
   /* ---------------- énigmes */
@@ -215,6 +292,7 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
   /* ---------------- conseils */
   #conseils() {
     return `<div class="flp-scroll"><div class="flp-aide">
+      ${PIEGES ? `<h2>Les pièges</h2><p class="flp-sub">Comment ils marchent dans Forbidden Lands</p>${PIEGES.regles.map((c) => `<h4>${esc(c.titre)}</h4>${c.p.map((p) => `<p>${esc(p)}</p>`).join("")}`).join("")}` : ""}
       <h2>Les énigmes</h2><p class="flp-sub">Conseils au MJ</p>
       ${DATA.conseils.map((c) => `<h4>${esc(c.titre)}</h4>${c.p.map((p) => `<p>${esc(p)}</p>`).join("")}`).join("")}
       <h4>Ce module</h4>
@@ -223,14 +301,17 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
         <li><b>Devinettes</b> : trente devinettes écrites en français. Posez-la, donnez l'indice si besoin, puis révélez la réponse.</li>
         <li><b>Secrets</b> : des idées de secrets pour la campagne, la quête et les lieux, à tirer au hasard (le résultat ne s'affiche que pour vous).</li>
         <li><b>Raccourci</b> : Alt+P (⌥+P sur Mac) ouvre cette fenêtre. Elle est aussi dans les outils des notes, à gauche.</li>
-        <li><b>À venir</b> : les pièges, et le générateur de pièges.</li>
+        <li><b>Pièges</b> : filtrez par rang, danger, type et lieu. « Lire aux joueurs » envoie ce qu'ils voient ; « Lancer l'attaque » fait le jet du piège dans le chat (dés de base, chaque 6 est un succès). Les pièges des rangs suivants arrivent au fil des mises à jour, puis les pièges complexes et le générateur.</li>
       </ul></div></div>`;
   }
 
   /* ---------------- actions */
   async #click(ev) {
-    const a = ev.target.closest("[data-tab],[data-act],[data-enigme],[data-lieu],[data-devinette],[data-indice]"); if (!a) return;
+    const a = ev.target.closest("[data-tab],[data-act],[data-enigme],[data-lieu],[data-devinette],[data-indice],[data-piege],[data-attaque]"); if (!a) return;
     if (a.dataset.tab) { this.tab = a.dataset.tab; return this.render(); }
+    if (a.dataset.piege) { this.piege = a.dataset.piege; return this.render(); }
+    const pg = PIEGES?.pieges?.find((x) => x.id === this.piege);
+    if (a.dataset.attaque != null) { const at = pg && attaquesDe(pg)[Number(a.dataset.attaque)]; return at && lancerAttaque(pg, at); }
     if (a.dataset.enigme) { this.enigme = a.dataset.enigme; return this.render(); }
     if (a.dataset.lieu != null && a.classList.contains("flp-filtre")) { this.lieu = a.dataset.lieu; return this.render(); }
     if (a.dataset.devinette != null) { this.devinette = Number(a.dataset.devinette); return this.render(); }
@@ -241,6 +322,9 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
     }
     switch (a.dataset.act) {
       case "recharger": CHARGE = false; return this.render();
+      case "piege-hasard": { const l = this.#listePieges(); this.piege = auHasard(l)?.id ?? null; return this.render(); }
+      case "journal-piege": return pg && journalPiege(pg);
+      case "lire-piege": return pg && auChat(pg.titre, `<p><i>${esc(pg.description)}</i></p>`);
       case "hasard": { const l = DATA.enigmes.filter((x) => !this.lieu || x.lieux.includes(this.lieu)); this.enigme = auHasard(l)?.id ?? null; return this.render(); }
       case "journal": return e && journalEnigme(e);
       case "lire-scene": return e?.scene && auChat(e.titre, `<p><i>${esc(e.scene)}</i></p>`);
@@ -266,7 +350,7 @@ Hooks.once("init", () => {
   game.keybindings.register(MOD, "open", { name: "Ouvrir Pièges et énigmes", editable: [{ key: "KeyP", modifiers: ["Alt"] }], restricted: true, onDown: () => { open(); return true; } });
 });
 Hooks.once("ready", () => {
-  globalThis.FLPieges = { open, enigmes: () => DATA?.enigmes ?? [], devinettes: () => DATA?.devinettes?.liste ?? [] };
+  globalThis.FLPieges = { open, pieges: () => PIEGES?.pieges ?? [], enigmes: () => DATA?.enigmes ?? [], devinettes: () => DATA?.devinettes?.liste ?? [] };
 });
 Hooks.on("getSceneControlButtons", (controls) => {
   if (!game.user?.isGM) return;

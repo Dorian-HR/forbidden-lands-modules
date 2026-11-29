@@ -297,3 +297,9 @@
 .fl-pieges .flp-pistes li.flp-tire { color: var(--flp-accent); font-weight: bold; }
 .flp-poeme { font-style: italic; }
 .application.fl-pieges button:disabled { opacity: .5; cursor: default; }
+.flp-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.application.fl-pieges .flp-selects select { font-family: var(--flp-ui); font-size: 13px; color: var(--flp-ink); background: var(--flp-paper); border: 1px solid var(--flp-g4); border-radius: 3px; padding: 2px 6px; min-height: 28px; }
+.flp-ligne .flp-val button { margin-top: 6px; }
+.flp-des { text-align: center; }
+.flp-de { display: inline-block; width: 22px; height: 22px; line-height: 22px; margin: 1px; border: 1px solid var(--flp-g4); border-radius: 3px; font-family: var(--flp-ui); font-size: 12px; text-align: center; }
+.flp-de.flp-six { background: var(--flp-ink); color: #fff; border-color: var(--flp-ink); }
