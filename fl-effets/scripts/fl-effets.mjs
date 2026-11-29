@@ -3,7 +3,7 @@
  * Joue des animations (via Sequencer) quand un jet d'arme ou de sort du système Forbidden Lands arrive dans le tchat,
  * et quand un personnage ou un monstre perd des points d'attribut.
  */
-import { FX, fileOf, SCHOOLS, SPELLS, WEAPONS, CREATURE, ELEMENTS, DEFAULTS, DAMAGE, CUSTOM_DB } from "./recipes.mjs";
+import { FX, fileOf, SCHOOLS, SPELLS, WEAPONS, CREATURE, ELEMENTS, DEFAULTS, DAMAGE, CUSTOM_DB, SONS, sonsPour } from "./recipes.mjs";
 
 const MOD = "fl-effets";
 const setting = (k) => game.settings.get(MOD, k);
@@ -45,8 +45,12 @@ Hooks.once("init", () => {
   reg("mindDamage", "Effets pour l'Esprit et l'Empathie", "Étoiles quand l'Esprit baisse, effroi quand l'Empathie baisse.", Boolean, true);
   reg("pushBlood", "Sang aussi quand on pousse un jet", "Les dégâts subis en poussant un jet font aussi saigner.", Boolean, false);
   reg("scale", "Taille des effets", "", Number, 1, { range: { min: 0.5, max: 2, step: 0.1 } });
+  reg("sons", "Sons", "Bruitages des attaques, des sorts, des parades et des blessures, entendus par toute la table.", Boolean, true);
+  reg("volumeSons", "Volume des sons", "", Number, 0.6, { range: { min: 0, max: 1, step: 0.05 } });
+  reg("dossierSons", "Vos propres sons (dossier)", "Facultatif. Un dossier de vos données Foundry contenant des fichiers portant le nom d'un son du module (par exemple lame.ogg, parade.mp3) : ils remplacent les sons d'origine. Liste des noms : bouton « Écouter les sons ».", String, "", { filePicker: "folder", onChange: () => indexerSons() });
+  game.settings.registerMenu(MOD, "ecouter", { name: "Écouter les sons", label: "Écouter les sons", hint: "Écoutez chaque son et voyez le nom de fichier à utiliser pour le remplacer.", icon: "fa-solid fa-volume-high", type: FenetreSons, restricted: false });
 
-  game.modules.get(MOD).api = { play: playForItem, resolve: resolveRecipe, FX, SPELLS, SCHOOLS };
+  game.modules.get(MOD).api = { play: playForItem, resolve: resolveRecipe, FX, SPELLS, SCHOOLS, SONS, son: jouerSon };
   globalThis.FLEffets = game.modules.get(MOD).api;
 });
 
@@ -55,6 +59,7 @@ Hooks.once("sequencerReady", () => {
 });
 
 Hooks.once("ready", () => {
+  indexerSons();
   if (!game.user.isGM) return;
   if (!game.modules.get("sequencer")?.active) {
     ui.notifications.error("Forbidden Lands – Effets : le module Sequencer doit être activé.");
@@ -67,6 +72,79 @@ Hooks.once("ready", () => {
     ui.notifications.warn("Forbidden Lands – Effets : le pack d'animations requis n'est pas activé dans ce monde (Gérer les modules). Seuls les effets maison seront joués.");
   }
 });
+
+/* -------------------------------------------- */
+/*  Sons                                         */
+/* -------------------------------------------- */
+
+let sonsPerso = {}; // nom -> chemin, pris dans le dossier choisi par le MJ
+async function indexerSons() {
+  sonsPerso = {};
+  const dossier = String(game.settings.get(MOD, "dossierSons") ?? "").trim();
+  if (!dossier) return;
+  try {
+    const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+    const res = await FP.browse("data", dossier);
+    for (const f of res.files ?? []) {
+      const m = decodeURIComponent(f.split("/").pop()).match(/^(.+)\.(ogg|mp3|wav|webm|m4a|flac|opus)$/i);
+      if (m && SONS[m[1].toLowerCase()]) sonsPerso[m[1].toLowerCase()] = f;
+    }
+  } catch (e) { console.warn("fl-effets | dossier de sons illisible :", dossier, e); }
+}
+const fichierSon = (id) => sonsPerso[id] ?? `modules/${MOD}/sons/${id}.ogg`;
+
+/** Ajoute un son à une séquence (entendu par tous). Renvoie 1 si ajouté. */
+function ajouterSon(seq, id, delay = 0) {
+  if (!id || !SONS[id] || !setting("sons")) return 0;
+  const v = Number(setting("volumeSons"));
+  const s = seq.sound().file(fichierSon(id)).volume(Number.isFinite(v) ? v : 0.6);
+  if (delay) s.delay(delay);
+  return 1;
+}
+
+/** API : joue un son pour toute la table (ex. FLEffets.son("parade")). */
+export function jouerSon(id) {
+  if (!game.modules.get("sequencer")?.active) return;
+  const seq = new Sequence({ moduleName: MOD });
+  if (ajouterSon(seq, id)) return seq.play();
+}
+
+/** Fenêtre « Écouter les sons » (réglages du module). */
+class FenetreSons extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = { id: "fl-effets-sons", window: { title: "Forbidden Lands – Sons", icon: "fa-solid fa-volume-high" }, position: { width: 460, height: 620 } };
+  async _renderHTML() {
+    const lignes = Object.entries(SONS).map(([id, label]) => `<li>
+      <button type="button" data-son="${id}" title="Écouter"><i class="fa-solid fa-play"></i></button>
+      <span class="nom">${esc(label)}</span><code>${id}</code>${sonsPerso[id] ? '<em title="Votre fichier">perso</em>' : ""}</li>`).join("");
+    return `<div class="fle-sons"><p class="hint">Pour remplacer un son, mettez dans votre dossier de sons un fichier qui porte ce nom
+      (par exemple <code>lame.mp3</code>), puis choisissez ce dossier dans les réglages. Le bouton ▶ ne joue le son que pour vous.</p><ul>${lignes}</ul></div>`;
+  }
+  _replaceHTML(html, content) {
+    content.innerHTML = html;
+    content.querySelectorAll("[data-son]").forEach((b) => b.addEventListener("click", () => {
+      const v = Number(setting("volumeSons"));
+      foundry.audio.AudioHelper.play({ src: fichierSon(b.dataset.son), volume: Number.isFinite(v) ? v : 0.6, loop: false }, false);
+    }));
+  }
+}
+
+/**
+ * Avec fl-combat : la défense déjà lancée arrête-t-elle complètement cette attaque ?
+ * Renvoie "parade", "esquive" ou null.
+ */
+function defenseReussie(message, roll) {
+  const fc = message.flags?.["fl-combat"];
+  if (!fc?.fight || fc.role !== "attack") return null;
+  const A = roll.successCount ?? 0;
+  if (A <= 0) return null;
+  const msgs = game.messages.contents;
+  const def = msgs.filter((m) => m.flags?.["fl-combat"]?.fight === fc.fight && m.flags["fl-combat"].role === "defense").at(-1);
+  const D = def?.rolls?.[0]?.successCount ?? 0;
+  if (!def || D < A) return null;
+  const carte = msgs.find((m) => m.flags?.["fl-combat"]?.card && m.flags["fl-combat"].id === fc.fight);
+  const choix = String(carte?.flags["fl-combat"].defense?.choice ?? "");
+  return choix.startsWith("dodge") ? "esquive" : "parade";
+}
 
 const has = (ref) => {
   const file = fileOf(ref);
@@ -189,11 +267,13 @@ Hooks.on("createChatMessage", async (message) => {
     if (isAttack && item?.type === "monsterAttack" && !setting("monsters")) return;
     if (isAttack && item?.type !== "monsterAttack" && !setting("weapons")) return;
 
-    // Un sort prend toujours effet (un 1 ou le hasard = incident magique) ; une attaque touche avec au moins un succès.
-    const hit = isSpell ? true : (roll.successCount ?? 0) > 0;
+    // Un sort prend toujours effet (un 1 ou le hasard = incident magique) ; une attaque touche avec au moins un succès,
+    // sauf si la défense (fl-combat) l'a entièrement arrêtée.
+    const bloque = isSpell ? null : defenseReussie(message, roll);
+    const hit = isSpell ? true : (roll.successCount ?? 0) > 0 && !bloque;
     const mishap = isSpell && !!roll.isMishap;
 
-    await play({ item, source: sourceToken(actor, o), targets: [...game.user.targets], hit, mishap, unarmed: isAttack && !item });
+    await play({ item, source: sourceToken(actor, o), targets: [...game.user.targets], hit, mishap, unarmed: isAttack && !item, bloque });
   } catch (err) {
     console.error("fl-effets |", err);
   }
@@ -203,15 +283,18 @@ Hooks.on("createChatMessage", async (message) => {
 /*  Construction de la séquence                 */
 /* -------------------------------------------- */
 
-async function play({ item, source, targets = [], hit = true, mishap = false, unarmed = false, recipe = null }) {
+async function play({ item, source, targets = [], hit = true, mishap = false, unarmed = false, recipe = null, bloque = null }) {
   recipe ??= resolveRecipe(item, { unarmed });
   if (!recipe || !source) return;
   const scale = Number(setting("scale")) || 1;
   const seq = new Sequence({ moduleName: MOD });
   let count = 0;
+  const sons = sonsPour(item, recipe);
+  let departJoue = false, impactJoue = false;
 
   // Cercle d'incantation de l'école
   if (recipe.isSpell && setting("castCircle") && has(recipe.cast)) {
+    count += ajouterSon(seq, "incantation");
     seq.effect().file(fileOf(recipe.cast)).atLocation(source).belowTokens().scaleToObject(2.4 * scale).fadeIn(250).fadeOut(500);
     seq.wait(800);
     count++;
@@ -219,6 +302,12 @@ async function play({ item, source, targets = [], hit = true, mishap = false, un
 
   let first = true;
   for (const step of recipe.steps) {
+    if (!step.onHit && !departJoue) { departJoue = true; count += ajouterSon(seq, sons.depart, step.delay ?? 0); }
+    if (step.onHit && !impactJoue) {
+      impactJoue = true;
+      if (hit && targets.length) count += ajouterSon(seq, sons.impact);
+      else if (bloque === "parade" && targets.length) count += ajouterSon(seq, "parade");
+    }
     if (step.onHit && (!hit || (!setting("hitImpact") && step.fx === DEFAULTS.hit))) continue;
     if (!has(step.fx)) {
       console.warn(`fl-effets | effet introuvable : ${fileOf(step.fx)}`);
@@ -231,8 +320,11 @@ async function play({ item, source, targets = [], hit = true, mishap = false, un
   }
 
   // Incident magique : contrecoup rouge sur le lanceur
-  if (mishap && has(DEFAULTS.mishap)) {
+  if (mishap) {
     seq.wait(300);
+    count += ajouterSon(seq, "incident");
+  }
+  if (mishap && has(DEFAULTS.mishap)) {
     seq.effect().file(fileOf(DEFAULTS.mishap)).atLocation(source).scaleToObject(1.8 * scale).fadeOut(400);
     count++;
   }
@@ -405,11 +497,15 @@ Hooks.on("updateActor", (actor, changes, options, userId) => {
     const scale = Number(setting("scale")) || 1;
     const seq = new Sequence({ moduleName: MOD });
     let any = false;
+    const SON_PERTE = { strength: "sang", agility: "sang", wits: "esprit", empathy: "peur" };
+    let sonPerte = null;
     for (const a of ATTRS) {
       const before = options.flEffetsPrev[a];
       const after = actor.system?.attribute?.[a]?.value;
       if (before == null || after == null || after >= before) continue;
       const physical = a === "strength" || a === "agility";
+      if (after === 0) sonPerte = "brise";
+      else sonPerte ??= SON_PERTE[a];
       if (physical ? !setting("blood") : !setting("mindDamage")) continue;
       const loss = before - after;
       const size = Math.min(1 + 0.25 * (loss - 1), 2) * scale;
@@ -422,6 +518,7 @@ Hooks.on("updateActor", (actor, changes, options, userId) => {
         seq.effect().file(fileOf(DAMAGE.broken)).atLocation(token).belowTokens().scaleToObject(2.4 * scale).randomRotation().fadeOut(1500);
       }
     }
+    if (ajouterSon(seq, sonPerte)) any = true;
     if (any) seq.play();
   } catch (err) {
     console.error("fl-effets |", err);

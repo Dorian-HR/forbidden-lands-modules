@@ -436,3 +436,85 @@ export const CUSTOM_DB = {
   brume: { sang: "modules/fl-effets/assets/brume_sang.webm" },
   vrilles: { ombre: "modules/fl-effets/assets/vrilles_ombre.webm" }
 };
+
+/* -------------------------------------------- */
+/*  Sons (fichiers du dossier sons/, faits pour  */
+/*  ce module ; remplaçables par les vôtres)      */
+/* -------------------------------------------- */
+
+export const SONS = {
+  whoosh_leger: "Arme légère qui fend l'air",
+  whoosh_lourd: "Arme lourde qui fend l'air",
+  lame: "Coup de lame (tranchant)",
+  chair: "Coup d'estoc (pointe)",
+  choc: "Coup contondant",
+  griffes: "Griffes",
+  morsure: "Morsure",
+  rugissement: "Rugissement de monstre",
+  corde: "Arc (corde qui claque)",
+  arbalete: "Arbalète",
+  fronde: "Fronde / arme lancée",
+  impact_fleche: "Flèche ou carreau qui se plante",
+  parade: "Parade (métal contre métal)",
+  feu: "Feu",
+  glace: "Glace",
+  foudre: "Foudre",
+  poison: "Poison / acide",
+  ombre: "Ombre / sang / mort",
+  terre: "Terre",
+  vent: "Vent",
+  magie: "Magie",
+  soin: "Soin",
+  incantation: "Cercle d'incantation",
+  incident: "Incident magique",
+  sang: "Blessure (Force ou Agilité perdue)",
+  esprit: "Sonné (Esprit perdu)",
+  peur: "Effroi (Empathie perdue)",
+  brise: "Brisé"
+};
+
+const LOURD = /deux mains|two-handed|great|hache|axe|marteau|hammer|masse|mace|massue|gourdin|club|fl[ée]au|flail|morgenstern|morningstar|hallebarde|halberd|pioche/i;
+const SON_ELEMENT = { feu: "feu", glace: "glace", foudre: "foudre", poison: "poison", acide: "poison", ombre: "ombre" };
+const SON_GROUPE = { "Feu": "feu", "Glace": "glace", "Foudre": "foudre", "Poison": "poison", "Acide": "poison", "Sang": "ombre", "Ombre": "ombre",
+  "Terre": "terre", "Vent": "vent", "Lumière": "magie", "Nature": "magie", "Eau": "magie", "Esprit": "magie", "Cercle": "magie", "Arme": "whoosh_leger" };
+
+/**
+ * Sons d'une attaque ou d'un sort : { depart, impact }.
+ * depart = au lancement (coup qui part, corde, incantation) ; impact = quand l'effet touche.
+ */
+export function sonsPour(item, recipe) {
+  if (!recipe) return {};
+  if (recipe.isSpell) {
+    const main = recipe.steps.find((s) => !s.onHit) ?? recipe.steps[0];
+    const son = recipe.school === "healing" ? "soin" : SON_GROUPE[FX[main?.fx]?.group] ?? "magie";
+    return { depart: son };
+  }
+  if (!item) return { depart: "whoosh_leger", impact: "choc" };
+  const name = item.name ?? "";
+  const sys = item.system ?? {};
+  const el = ELEMENTS.find((e) => e.re.test(name));
+  const main = recipe.steps.find((s) => !s.onHit) ?? recipe.steps[0];
+  const ranged = main && main.kind !== "melee";
+  const elSon = el ? SON_ELEMENT[el.id] : null;
+
+  if (item.type === "monsterAttack") {
+    if (ranged) return { depart: elSon ?? "rugissement", impact: elSon ? null : "choc" };
+    let impact = /morsure|mord|bite|crocs|fangs/i.test(name) ? "morsure"
+      : /griff|claw|serre|talon/i.test(name) ? "griffes"
+      : { stab: "chair", slash: "griffes", blunt: "choc", fear: "peur" }[sys.damageType] ?? "choc";
+    if (elSon) impact = elSon;
+    return { depart: sys.damageType === "fear" ? "rugissement" : "whoosh_lourd", impact };
+  }
+
+  if (ranged) {
+    const depart = /arbal[eè]te|crossbow/i.test(name) ? "arbalete" : /\barc\b|bow/i.test(name) ? "corde"
+      : /fronde|sling/i.test(name) ? "fronde" : "whoosh_leger";
+    const impact = /fronde|sling|caillou|pierre|rock|stone/i.test(name) ? "choc" : "impact_fleche";
+    return { depart: elSon && el.bolt ? elSon : depart, impact: elSon ?? impact };
+  }
+  const f = sys.features ?? {};
+  const impact = f.blunt && !f.edged ? "choc" : f.pointed && !f.edged ? "chair" : f.edged ? "lame"
+    : /masse|marteau|gourdin|massue|b[âa]ton|mace|hammer|club|staff|fl[ée]au|bouclier|shield/i.test(name) ? "choc"
+    : /lance|pique|dague|couteau|trident|spear|pike|dagger|knife/i.test(name) ? "chair" : "lame";
+  return { depart: LOURD.test(name) ? "whoosh_lourd" : "whoosh_leger", impact: elSon ?? impact };
+}
