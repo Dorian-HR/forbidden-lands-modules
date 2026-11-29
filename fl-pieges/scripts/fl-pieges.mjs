@@ -88,6 +88,7 @@ function piegeHTML(p, { outils = false, round = 0 } = {}) {
       ${ligne("Effet", avecBoutons(p.effet))}
       ${ligne("Repérer", esc(p.reperer))}
       ${ligne("Désamorcer", esc(p.desamorcer))}
+      ${p.ou ? ligne("Où le placer", esc(p.ou)) : ""}
       ${p.note ? ligne("Note", esc(p.note)) : ""}
     </section>${pied}</div>`;
   const bloc = (titre, l, f) => l.length ? `<h3 class="flp-h3">${titre}</h3><section class="flp-section">${l.map(f).join("")}</section>` : "";
@@ -97,6 +98,7 @@ function piegeHTML(p, { outils = false, round = 0 } = {}) {
   return `<div class="flp-fiche">${tete}
     <section class="flp-section">
       ${ligne("Déclencheur", esc(p.declencheur))}
+      ${p.ou ? ligne("Où le placer", esc(p.ou)) : ""}
       ${ligne("Quand il agit", `Chaque round, sur ${CARTES(p.cartes)}, avant ou après les personnages selon leurs cartes d'initiative.`)}
     </section>${suivi}
     ${bloc("Éléments actifs", p.elements, (e) => ligne(`${e.nom} · carte ${e.carte}`, `${e.une_fois ? "<i>Au premier round seulement.</i> " : ""}${avecBoutons(e.texte)}`, ""))}
@@ -231,7 +233,7 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
   #listePieges() {
     const q = norm(this.qp), f = this.filtre;
     return PIEGES.pieges.filter((p) => (!f.rang || p.rang === Number(f.rang)) && (!f.danger || p.danger === Number(f.danger)) && (!f.type || (f.type === "complexe" ? p.complexe : f.type === "simple" ? !p.complexe : p.type === f.type))
-      && (!f.lieu || p.lieux.includes(f.lieu)) && (!q || norm(`${p.titre} ${p.description} ${p.original}`).includes(q)));
+      && (!f.lieu || p.lieux.includes(f.lieu)) && (!q || norm(`${p.titre} ${p.description} ${p.original} ${p.ou ?? ""}`).includes(q)));
   }
   #pieges() {
     const f = this.filtre;

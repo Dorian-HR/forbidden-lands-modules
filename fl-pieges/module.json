@@ -1,7 +1,7 @@
 {
   "id": "fl-pieges",
   "title": "Forbidden Lands – Pièges et énigmes",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Énigmes toutes prêtes, devinettes et secrets pour Forbidden Lands : à feuilleter, à lire ou montrer aux joueurs dans le chat, ou à mettre en journal (une page pour le MJ, une pour les joueurs). Pièges classés par rang et danger, avec leurs jets (rang I d’abord, les autres au fil des mises à jour). Le contenu s'importe depuis un module privé (aucun texte des livres ici).",
   "authors": [{ "name": "DAC 3D" }],
   "compatibility": { "minimum": "13", "verified": "14" },
