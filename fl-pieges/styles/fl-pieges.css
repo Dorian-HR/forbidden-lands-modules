@@ -312,3 +312,6 @@
 }
 .flp-round { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; padding: 7px 10px; border: 1px dashed var(--flp-g4); border-radius: 4px; background: var(--flp-zebra); }
 .flp-round > span { font-family: var(--flp-head); text-transform: uppercase; letter-spacing: 1px; color: var(--flp-accent); margin-right: 6px; }
+
+/* générateur */
+.flp-selects.flp-gen select:nth-child(n+3) { grid-column: 1 / -1; }

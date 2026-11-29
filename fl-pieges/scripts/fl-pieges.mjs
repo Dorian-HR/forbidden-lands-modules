@@ -78,10 +78,10 @@ function piegeHTML(p, { outils = false, round = 0 } = {}) {
   const ligne = (t, v, k) => `<div class="flp-ligne"${k ? ` data-k="${k}"` : ""}><div class="flp-lib">${esc(t)}</div><div class="flp-val">${v}</div></div>`;
   let n = 0;
   const avecBoutons = (t) => { const att = attaquesTexte(t); const b = outils && att.length ? `<p>${att.map((a) => `<button type="button" class="flp-small" data-attaque="${n++}"><i class="fa-solid fa-dice"></i> Lancer l'attaque (${a.des} dés)</button>`).join(" ")}</p>` : (n += att.length, ""); return `${esc(t)}${b}`; };
-  const tete = `<header class="flp-tete"><h1>${esc(p.titre)}</h1><p class="flp-soustitre">Piège ${p.complexe ? "complexe, " : ""}${esc(DANGER_NOMS[p.danger])}</p></header>
+  const tete = `<header class="flp-tete"><h1>${esc(p.titre)}</h1><p class="flp-soustitre">Piège ${p.complexe ? "complexe, " : ""}${p.genere ? "tiré au hasard, " : ""}${esc(DANGER_NOMS[p.danger])}</p></header>
     <p class="flp-center">${tags}</p>
-    <div class="flp-scene"><p>${esc(p.description)}</p>${outils ? `<p class="flp-center"><button type="button" class="flp-small" data-act="lire-piege"><i class="fa-solid fa-book-open"></i> Lire aux joueurs</button></p>` : ""}</div>`;
-  const pied = `<p class="flp-hint flp-center">D'après « ${esc(p.original)} » (Treacherous Traps), adapté au Corvan.</p>`;
+    ${p.genere ? "" : `<div class="flp-scene"><p>${esc(p.description)}</p>`}${p.genere ? "" : outils ? `<p class="flp-center"><button type="button" class="flp-small" data-act="lire-piege"><i class="fa-solid fa-book-open"></i> Lire aux joueurs</button></p></div>` : "</div>"}`;
+  const pied = p.genere ? `<p class="flp-hint flp-center">Piège tiré du générateur : à vous de dire ce que voient les personnages, et pourquoi il est là.</p>` : `<p class="flp-hint flp-center">D'après « ${esc(p.original)} » (Treacherous Traps), adapté au Corvan.</p>`;
   if (!p.complexe) return `<div class="flp-fiche">${tete}
     <section class="flp-section">
       ${ligne("Déclencheur", esc(p.declencheur))}
@@ -143,6 +143,30 @@ async function journalEnigme(e) {
   j?.sheet?.render(true);
 }
 
+/* ------------------------------------------------------------------ générateur */
+/** Remplace les balises du générateur selon le rang (1-5) et le danger (1-5). */
+function remplir(t, G, rang, danger) {
+  const i = danger - 1, [n, d] = G.attaques[rang][i], mod = G.modificateurs[i];
+  const att = (des, genre, nu) => `attaque à ${Math.max(3, des)} dés, dégâts ${d}${genre ? ` ${genre}` : ""}${nu ? " (l’armure ne protège pas)" : ""}`;
+  return String(t ?? "")
+    .replace(/\{MOD\}/g, mod ? ` (${mod > 0 ? "+" : "−"}${Math.abs(mod)})` : "")
+    .replace(/\{(ATT|ZONE)(NU)?:([^}]*)\}/g, (_, k, nu, g) => att(k === "ZONE" ? n - 1 : n, g, !!nu))
+    .replace(/\{TOX\}/g, G.toxicite[i]).replace(/\{PEUR\}/g, n).replace(/\{DUREE\}/g, G.durees[i])
+    .replace(/\{NB\}/g, G.nombres[i]).replace(/\{PROF\}/g, G.profondeurs[i]);
+}
+/** Un piège complet à partir d'un déclencheur et d'un effet du générateur. */
+function piegeGenere(G, { rang, danger, d, e }) {
+  const D = G.declencheurs[d], E = G.effets[e];
+  const genres = new Set([D.genre, E.genre]);
+  const type = !genres.has("magique") ? "mécanique" : !genres.has("mécanique") && !(D.genre === "ambigu" && E.genre === "ambigu") ? "magique" : "hybride";
+  const cote = D.genre === "ambigu" ? (E.genre === "magique" ? "magique" : "mécanique") : D.genre;
+  const f = (t) => remplir(t, G, rang, danger);
+  return { id: `gen-${d}-${e}`, genere: true, titre: `${E.nom} · ${D.nom}`, original: "", type, rang, danger, but: { b: "blesser", g: "gêner", x: "bloquer", c: "capturer" }[E.but] ?? "blesser",
+    lieux: [], description: "", declencheur: f(D.texte), effet: f(E.texte),
+    reperer: f(D.reperer ?? G.defaut[cote].reperer), desamorcer: f(D.desamorcer ?? G.defaut[cote].desamorcer),
+    ou: (G.ou[type]?.[rang - 1] ?? "").replace(/^./, (c) => c.toUpperCase()) + "." };
+}
+
 async function journalPiege(p) {
   const j = await JournalEntry.create({ name: p.titre, folder: await dossier(), pages: [{ name: p.titre, type: "text", title: { show: false, level: 1 }, text: { format: 1, content: piegeHTML(p) } }], flags: { [MOD]: { piege: p.id } } });
   ui.notifications.info(`Journal « ${p.titre} » créé dans le dossier « ${DOSSIER} ».`);
@@ -178,7 +202,7 @@ function morphChildren(from, to) {
 }
 
 /* ------------------------------------------------------------------ fenêtre */
-const TABS = [["pieges", "Pièges"], ["enigmes", "Énigmes"], ["devinettes", "Devinettes"], ["secrets", "Secrets"], ["conseils", "Conseils"]];
+const TABS = [["pieges", "Pièges"], ["generateur", "Générateur"], ["enigmes", "Énigmes"], ["devinettes", "Devinettes"], ["secrets", "Secrets"], ["conseils", "Conseils"]];
 
 class PiegesApp extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = { id: "fl-pieges", classes: ["fl-pieges"], tag: "div", window: { title: "Pièges et énigmes", icon: "fa-solid fa-puzzle-piece", resizable: true }, position: { width: 920, height: 760 } };
@@ -193,6 +217,7 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
   devinettesVues = {};  // index -> { indice, reponse } déjà montrés aux joueurs
   secret = null;        // { cat, i } dernier secret tiré
   rounds = {};          // piège complexe -> round en cours
+  gen = { rang: 1, danger: 2, d: null, e: null, dd: null, de: null };   // générateur
 
   async _renderHTML() {
     if (!CHARGE) await charger();
@@ -200,17 +225,18 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
     const nav = TABS.map(([id, l]) => `<a class="flp-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
     const recherche = this.tab === "enigmes" ? `<input type="search" class="flp-search" data-q placeholder="Chercher une énigme…" value="${esc(this.q)}">`
       : this.tab === "pieges" ? `<input type="search" class="flp-search" data-qp placeholder="Chercher un piège…" value="${esc(this.qp)}">` : "";
-    if ((this.tab === "pieges" && !PIEGES) || (this.tab !== "pieges" && !DATA)) return `<nav class="flp-nav">${nav}</nav><section class="flp-body">${this.#vide()}</section>`;
-    const body = { pieges: () => this.#pieges(), enigmes: () => this.#enigmes(), devinettes: () => this.#devinettes(), secrets: () => this.#secrets(), conseils: () => this.#conseils() }[this.tab]();
+    const avecPieges = ["pieges", "generateur"].includes(this.tab);
+    if ((avecPieges && !PIEGES) || (this.tab === "generateur" && !PIEGES?.generateur) || (!avecPieges && !DATA)) return `<nav class="flp-nav">${nav}</nav><section class="flp-body">${this.#vide()}</section>`;
+    const body = { pieges: () => this.#pieges(), generateur: () => this.#generateur(), enigmes: () => this.#enigmes(), devinettes: () => this.#devinettes(), secrets: () => this.#secrets(), conseils: () => this.#conseils() }[this.tab]();
     return `<nav class="flp-nav">${nav}${recherche}</nav><section class="flp-body">${body}</section>`;
   }
   _replaceHTML(html, content) {
     const tpl = document.createElement("template"); tpl.innerHTML = html;
-    const changed = this._last !== `${this.tab}|${this.enigme}|${this.piege}`;
+    const changed = this._last !== `${this.tab}|${this.enigme}|${this.piege}|${this.gen.d}|${this.gen.e}`;
     morphChildren(content, tpl.content);
     if (changed) { content.querySelector(".flp-detail")?.scrollTo?.(0, 0); }
     if (this._last?.split("|")[0] !== this.tab) { const b = content.querySelector(".flp-body"); b?.classList.remove("flp-enter"); void b?.offsetWidth; b?.classList.add("flp-enter"); }
-    this._last = `${this.tab}|${this.enigme}|${this.piege}`;
+    this._last = `${this.tab}|${this.enigme}|${this.piege}|${this.gen.d}|${this.gen.e}`;
   }
   _onRender() {
     const el = this.element; if (el.dataset.flpBound) return; el.dataset.flpBound = "1";
@@ -219,7 +245,10 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
       if (ev.target.matches("[data-q]")) { this.q = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); }
       if (ev.target.matches("[data-qp]")) { this.qp = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); }
     });
-    el.addEventListener("change", (ev) => { const f = ev.target.dataset.filtre; if (f) { this.filtre[f] = ev.target.value; this.render(); } });
+    el.addEventListener("change", (ev) => {
+      const f = ev.target.dataset.filtre; if (f) { this.filtre[f] = ev.target.value; this.render(); }
+      const g = ev.target.dataset.gen; if (g) { const v = ev.target.value; this.gen[g] = v === "" ? null : Number(v); if (g === "d") this.gen.dd = null; if (g === "e") this.gen.de = null; this.render(); }
+    });
   }
 
   #vide() {
@@ -253,6 +282,28 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
         <p class="flp-center"><button type="button" class="flp-official" data-act="piege-hasard"><i class="fa-solid fa-dice"></i> Un piège au hasard</button></p></div>`;
     return `<div class="flp-split"><div class="flp-gauche">${filtres}<p class="flp-hint flp-center">${liste.length} piège${liste.length > 1 ? "s" : ""}</p><ul class="flp-liste">${items}</ul>
       <p class="flp-center"><button type="button" class="flp-small" data-act="piege-hasard"><i class="fa-solid fa-dice"></i> Au hasard</button></p></div>
+      <div class="flp-detail">${detail}</div></div>`;
+  }
+
+  /* ---------------- générateur */
+  #generateur() {
+    const G = PIEGES.generateur, g = this.gen;
+    const GENRES = [["mécanique", "Mécaniques"], ["ambigu", "Mécaniques ou magiques"], ["magique", "Magiques"]];
+    const liste = (k, l, cur) => `<select data-gen="${k}"><option value="">${k === "d" ? "Déclencheur au hasard" : "Effet au hasard"}</option>
+      ${GENRES.map(([gn, lib]) => `<optgroup label="${lib}">${l.map((x, i) => x.genre === gn ? `<option value="${i}" ${cur === i ? "selected" : ""}>${2 * i + 1}-${2 * i + 2} · ${esc(x.nom)}</option>` : "").join("")}</optgroup>`).join("")}</select>`;
+    const num = (k, cur, noms) => `<select data-gen="${k}">${[1, 2, 3, 4, 5].map((v) => `<option value="${v}" ${cur === v ? "selected" : ""}>${esc(noms(v))}</option>`).join("")}</select>`;
+    const p = g.d != null && g.e != null ? piegeGenere(G, g) : null;
+    const des = p ? `<p class="flp-hint flp-center">${g.dd ? `D100 : ${g.dd} → ${esc(G.declencheurs[g.d].nom)}` : `Déclencheur choisi : ${esc(G.declencheurs[g.d].nom)}`} · ${g.de ? `D100 : ${g.de} → ${esc(G.effets[g.e].nom)}` : `effet choisi : ${esc(G.effets[g.e].nom)}`}</p>` : "";
+    const detail = p ? `<div class="flp-buttons flp-haut"><button type="button" data-act="journal-gen"><i class="fa-solid fa-book"></i> En faire un journal</button></div>${des}${piegeHTML(p, { outils: true })}`
+      : `<div class="flp-accueil"><h2>Générateur de pièges</h2><p class="flp-sub">Un déclencheur, un effet</p>${G.intro.map((t) => `<p>${esc(t)}</p>`).join("")}
+        <p class="flp-center"><button type="button" class="flp-official" data-act="gen-tout"><i class="fa-solid fa-dice"></i> Lancer les dés</button></p></div>`;
+    return `<div class="flp-split"><div class="flp-gauche"><div class="flp-selects flp-gen">
+        ${num("rang", g.rang, (v) => `Rang ${RANG_NOMS[v]}`)}${num("danger", g.danger, (v) => DANGER_NOMS[v].replace(/^./, (c) => c.toUpperCase()))}
+        ${liste("d", G.declencheurs, g.d)}${liste("e", G.effets, g.e)}</div>
+      <p class="flp-center"><button type="button" class="flp-official" data-act="gen-tout"><i class="fa-solid fa-dice"></i> Lancer les dés</button></p>
+      <p class="flp-center"><button type="button" class="flp-small" data-act="gen-d"><i class="fa-solid fa-rotate"></i> Autre déclencheur</button>
+        <button type="button" class="flp-small" data-act="gen-e"><i class="fa-solid fa-rotate"></i> Autre effet</button></p>
+      <p class="flp-hint">Un D100 pour le déclencheur, un autre pour l'effet. Choisissez l'un dans la liste et tirez l'autre, si vous voulez. Le rang et le danger règlent les jets, les dégâts, la toxicité et la durée.</p></div>
       <div class="flp-detail">${detail}</div></div>`;
   }
 
@@ -323,6 +374,7 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
       ${DATA.conseils.map((c) => `<h4>${esc(c.titre)}</h4>${c.p.map((p) => `<p>${esc(p)}</p>`).join("")}`).join("")}
       <h4>Ce module</h4>
       <ul class="flp-pistes">
+        <li><b>Générateur</b> : choisissez le rang et le danger, puis lancez les dés : un déclencheur et un effet, avec les jets et les dégâts qui vont avec. Gardez le déclencheur et relancez l'effet (ou l'inverse), ou choisissez-les dans les listes. « En faire un journal » garde le piège.</li>
         <li><b>Énigmes</b> : trente énigmes toutes prêtes. « Lire la scène aux joueurs » envoie la description dans le chat ; « Montrer aux joueurs » envoie le texte qu'ils ont sous les yeux (poème, billet, mode d'emploi) ; la petite bulle à côté d'un indice l'envoie aux joueurs. « En faire un journal » crée un journal avec une page pour vous et une page pour les joueurs.</li>
         <li><b>Devinettes</b> : trente devinettes écrites en français. Posez-la, donnez l'indice si besoin, puis révélez la réponse.</li>
         <li><b>Secrets</b> : des idées de secrets pour la campagne, la quête et les lieux, à tirer au hasard (le résultat ne s'affiche que pour vous).</li>
@@ -336,7 +388,8 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
     const a = ev.target.closest("[data-tab],[data-act],[data-enigme],[data-lieu],[data-devinette],[data-indice],[data-piege],[data-attaque]"); if (!a) return;
     if (a.dataset.tab) { this.tab = a.dataset.tab; return this.render(); }
     if (a.dataset.piege) { this.piege = a.dataset.piege; return this.render(); }
-    const pg = PIEGES?.pieges?.find((x) => x.id === this.piege);
+    const pg = this.tab === "generateur" ? (this.gen.d != null && this.gen.e != null && PIEGES?.generateur ? piegeGenere(PIEGES.generateur, this.gen) : null) : PIEGES?.pieges?.find((x) => x.id === this.piege);
+    const d100 = () => Math.ceil(Math.random() * 100);
     if (a.dataset.attaque != null) { const at = pg && attaquesDe(pg)[Number(a.dataset.attaque)]; return at && lancerAttaque(pg, at); }
     if (a.dataset.enigme) { this.enigme = a.dataset.enigme; return this.render(); }
     if (a.dataset.lieu != null && a.classList.contains("flp-filtre")) { this.lieu = a.dataset.lieu; return this.render(); }
@@ -349,7 +402,13 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
     switch (a.dataset.act) {
       case "recharger": CHARGE = false; return this.render();
       case "piege-hasard": { const l = this.#listePieges(); this.piege = auHasard(l)?.id ?? null; return this.render(); }
-      case "journal-piege": return pg && journalPiege(pg);
+      case "journal-piege": case "journal-gen": return pg && journalPiege(pg);
+      case "gen-tout": case "gen-d": case "gen-e": {
+        const g = this.gen;
+        if (a.dataset.act !== "gen-e" || g.d == null) { g.dd = d100(); g.d = Math.ceil(g.dd / 2) - 1; }
+        if (a.dataset.act !== "gen-d" || g.e == null) { g.de = d100(); g.e = Math.ceil(g.de / 2) - 1; }
+        return this.render();
+      }
       case "round-suivant": { if (!pg?.complexe) return; const n = (this.rounds[pg.id] ?? 0) + 1; this.rounds[pg.id] = n; this.render(); return auChat(pg.titre, roundHTML(pg, n), { mj: true }); }
       case "round-zero": { if (pg) delete this.rounds[pg.id]; return this.render(); }
       case "lire-piege": return pg && auChat(pg.titre, `<p><i>${esc(pg.description)}</i></p>`);
