@@ -119,6 +119,41 @@ function feteProche() {
   } catch (e) { console.warn("fl-villages | calendrier illisible", e); return null; }
 }
 
+/**
+ * Fête « le jour où la neige a fini de fondre » (données du module privé : fete.quand === "neige").
+ * Avec la météo du Temps des Contrées, on suit la neige au sol depuis le début de l'année ;
+ * sans météo, on la fixe au premier jour du printemps (la fête qui ouvre le 2e mois).
+ * Renvoie { dans } (0 = aujourd'hui), { passee: true } (hier), { bientot: true } (la neige fond) ou null.
+ */
+function finDeLaNeige() {
+  try {
+    const st = globalThis.FLTemps?.getState?.(); if (!st?.date) return null;
+    const doy = st.date.dayOfYear - 1; if (doy >= 135) return null;
+    const debut = st.day - doy;
+    let store = {}; try { store = game.settings.get("fl-temps", "weatherDays") ?? {}; } catch { /* météo absente */ }
+    const connus = Object.keys(store).map(Number).filter((k) => k >= debut && k <= st.day);
+    if (!connus.length) { const dans = debut + 45 - st.day; return dans >= 0 && dans <= PROCHE ? { dans } : dans === -1 ? { passee: true } : null; }
+    let cover = 1;
+    for (let k = debut; k <= st.day; k++) {
+      const x = store[k]; if (!x) continue;
+      if (x.snow && x.precip >= 2) cover += x.precip === 3 ? 0.6 : 0.3;
+      else if (x.precip >= 2) cover -= 0.35;
+      cover -= ({ 2: 0.6, 1: 0.5, 0: 0.2, "-1": 0.05, "-2": 0 }[x.temp] ?? 0.2) * (x.snow ? 0.3 : 1);
+      cover = Math.max(0, Math.min(1, cover));
+      if (cover <= 0.05) return k === st.day ? { dans: 0 } : st.day - k === 1 ? { passee: true } : null;
+    }
+    return cover < 0.4 ? { bientot: true } : null;
+  } catch (e) { console.warn("fl-villages | fête de la fonte des neiges", e); return null; }
+}
+const QUAND_FETE = { neige: finDeLaNeige };
+function feteAubergeHTML(a) {
+  const f = a.fete; if (!f) return "";
+  const q = QUAND_FETE[f.quand]?.();
+  if (!q) return globalThis.FLTemps ? "" : `<div class="flv-note"><p><b>${esc(f.nom)}.</b> Avec le module Le Temps des Contrées, cette fête s'annonce ici d'elle-même.</p></div>`;
+  const quand = q.passee ? "C'était hier." : q.bientot ? "La neige fond : on prépare la fête, elle tombera dans quelques jours." : q.dans === 0 ? "C'est aujourd'hui : la neige a fini de fondre." : q.dans === 1 ? "C'est demain." : `Dans ${q.dans} jours.`;
+  return `<section class="flv-section"><h2>Fête du calendrier</h2><div class="flv-ligne"><div class="flv-lib">${esc(f.nom)}</div><div class="flv-val"><b>${esc(quand)}</b><br><span class="flv-txt">${esc(f.texte ?? "")}</span></div></div></section>`;
+}
+
 /* ------------------------------------------------------------------ lien avec Le Marchand (fl-marchand) */
 const marchand = () => (game.modules.get("fl-marchand")?.active && globalThis.FLMarchand?.ajouterLieu ? globalThis.FLMarchand : null);
 const ETAB_PAR_MOT = [[/auberge|refuge/i, "auberge"], [/taverne/i, "taverne"], [/forg|fondeur|armurier/i, "forgeron"], [/écurie|ecurie|monture/i, "ecurie"],
@@ -133,6 +168,12 @@ const COTES = [["confort", "Confort"], ["tarifs", "Richesse et tarifs"], ["secur
 const points = (n) => `<span class="flv-cote" title="${n} sur 5">${"●".repeat(n)}<span class="flv-cote-vide">${"○".repeat(5 - n)}</span></span>`;
 /** Ce que veut dire un niveau de cote (texte des tables du module privé). */
 const coteTexte = (k, n) => INDEX?.get(`cote_${k}`)?.entrees?.find((e) => e.nom === String(n))?.texte ?? "";
+/** Accueil lisible par Le Marchand : [{ cible, niveau }] (niveau : reserve, rejet, haine). */
+function accueilRegles(txt) {
+  const niv = (t) => { const n = sansAccent(t); return /hai|chass/.test(n) ? "haine" : /rejet/.test(n) ? "rejet" : /reserv/.test(n) ? "reserve" : null; };
+  return String(txt ?? "").split(";").map((x) => x.split(":")).filter((x) => x.length === 2).flatMap(([c, n]) =>
+    c.split(/\s+et\s+/).map((cible) => ({ cible: cible.trim().replace(/^./, (m) => m.toUpperCase()), niveau: niv(n) }))).filter((r) => r.niveau);
+}
 /** Cotes d'une auberge, au format du Marchand : [{ titre, n, texte }]. */
 const cotesPour = (cote) => COTES.filter(([k]) => Number(cote?.[k])).map(([k, titre]) => ({ titre, n: Number(cote[k]), texte: coteTexte(k, cote[k]) }));
 /** Cotes lues sur une fiche générée (lignes cote_…). */
@@ -153,7 +194,7 @@ function aubergeHTML(a, { outils = false, cartes = true } = {}) {
     <header class="flv-tete"><h1>${esc(a.nom)}</h1><p class="flv-soustitre">Auberge remarquable</p></header>
     <p class="flv-citation">${esc(a.citation)}</p>
     <section class="flv-section" data-k="s:aub"><h2>L'auberge</h2>${cotes}${ligne("Chambres", esc(a.chambres))}${ligne("Services", esc(a.services))}${ligne("Spécialistes", esc(a.specialistes))}${ligne("Accueil", esc(a.accueil))}</section>
-    ${figs}${cle}
+    ${outils ? feteAubergeHTML(a) : ""}${figs}${cle}
     <section class="flv-section flv-histoire"><h2>Histoire et description</h2>${(a.histoire ?? []).map((p) => `<p>${esc(p)}</p>`).join("")}</section>
     ${spe ? `<section class="flv-section"><h2>Spécialités de la maison</h2><ul class="flv-pistes">${spe}</ul></section>` : ""}
     ${rum ? `<section class="flv-section"><h2>Rumeurs et secrets</h2><ul class="flv-pistes">${rum}</ul></section>` : ""}
@@ -203,7 +244,7 @@ async function aubergeVersMarchand(a) {
   const t = TARIFS_AUBERGE[a.cote?.tarifs];
   const facteurs = t ? [{ id: "perso", pct: t[0], texte: t[1] }] : [];
   const notes = `Auberge remarquable. Chambres : ${a.chambres} Services : ${a.services}`;
-  const id = await M.ajouterLieu({ nom: a.nom, taille: "Autre", etabs, marchands, facteurs, notes, source, cotes: cotesPour(a.cote), accueil: a.accueil });
+  const id = await M.ajouterLieu({ nom: a.nom, taille: "Autre", etabs, marchands, facteurs, notes, source, cotes: cotesPour(a.cote), accueil: a.accueil, accueilRegles: accueilRegles(a.accueil) });
   ui.notifications.info(`« ${a.nom} » ajoutée au Marchand. Vérifiez-la dans l'onglet Lieux.`);
   M.ouvrirLieu?.(id);
 }
@@ -245,16 +286,26 @@ function proposerGens(f) {
   let peuples = [];
   try { peuples = peuplesDe(f).flatMap((x) => mots(x.nom ?? x.cle ?? "")); } catch { /* fiche sans peuples */ }
   const duLieu = (p) => peuples.length && mots(p.peuple).some((m) => peuples.includes(m));
-  const prendre = (groupes, role, extra = {}) => {
+  const prendre = (groupes, role, extra = {}, filtre = duLieu, chance = 0.8) => {
     const c = livre.filter((p) => groupes.includes(p.groupe) && !pris.has(p.id)); if (!c.length) return;
-    const pref = c.filter(duLieu);
-    const p = auHasard(pref.length && Math.random() < 0.8 ? pref : c); pris.add(p.id); gens.push({ id: p.id, role, ...extra });
+    const pref = c.filter(filtre);
+    const p = auHasard(pref.length && Math.random() < chance ? pref : c); pris.add(p.id); gens.push({ id: p.id, role, ...extra });
   };
   if (f.nature === "auberge") {
-    prendre(["Aubergistes", "Taverniers"], "Aubergiste", { chef: true, etab: "auberge" });
-    prendre(["Serviteurs"], "Au service");
-    if (Math.random() < 0.5) prendre(["Serviteurs", "Gens du peuple"], "Au service");
-    for (let i = 0; i < 3; i++) prendre(["Gens du peuple", "Mendiants", "Artistes", "Notables", "Prêteurs", "Apothicaires et herboristes", "Marchands de curiosités"], "Client");
+    // l'aubergiste est du peuple qui tient l'auberge (le premier tiré) ; sinon, c'est l'aubergiste de la fiche, sans PNJ du livre
+    const RE = { aulnois: /aulnois/, aslenes: /aslene/, ailanders: /ailander/, demielfes: /demi-elfe/, halfelins: /halfelin/, gobelins: /gobelin/, orques: /^orque/, lycans: /lycan/, nains: /^nain/, elfes: /^elfe/, ogres: /ogre/, sauriens: /saurien/ };
+    let cles = [];
+    try { cles = peuplesDe(f).map((x) => x.cle).filter((k) => RE[k]); } catch { /* */ }
+    const de = (k) => (p) => RE[k].test(sansAccent(p.peuple).toLowerCase());
+    if (cles.length) {
+      prendre(["Aubergistes", "Taverniers"], "Aubergiste", { chef: true, etab: "auberge" }, de(cles[0]), 1);
+      if (gens[0] && !de(cles[0])(PNJS.find((p) => p.id === gens[0].id))) { pris.delete(gens[0].id); gens.length = 0; }
+    } else prendre(["Aubergistes", "Taverniers"], "Aubergiste", { chef: true, etab: "auberge" });
+    const ici2 = (p) => cles.some((k) => de(k)(p));
+    const prendreIci = (groupes, role) => prendre(groupes, role, {}, cles.length ? ici2 : duLieu, cles.length ? 0.9 : 0.8);
+    prendreIci(["Serviteurs"], "Au service");
+    if (Math.random() < 0.5) prendreIci(["Serviteurs", "Gens du peuple"], "Au service");
+    for (let i = 0; i < 3; i++) prendreIci(["Gens du peuple", "Mendiants", "Artistes", "Notables", "Prêteurs", "Apothicaires et herboristes", "Marchands de curiosités"], "Client");
     return gens;
   }
   const profil = f.lignes.find((l) => l.id === "profil_chef")?.resultats?.[0]?.profil;
@@ -332,15 +383,17 @@ async function versMarchand(f, source) {
     if (ici && (etab === "auberge" || etab === "taverne")) { ici.nom = `${p.nom} (${ici.nom})`; ici.pnjVillages = p.id; }
     else marchands.push({ nom: p.nom, etab, attitude: att, pnjVillages: p.id });
   }
+  if (f.nature === "auberge" && !marchands.some((m) => m.etab === "auberge")) marchands.push({ nom: `L'aubergiste de ${f.nom}`, etab: "auberge", attitude: att });
   const env = f.lignes.find((l) => l.titre === "Environnement")?.resultats?.[0]?.nom ?? "";
   if (/lac|rivière|côte/i.test(env) && f.lignes.some((l) => /pêche/i.test(l.resultats?.[0]?.nom ?? ""))) etabs.port = true;
   const facteurs = (f.facteurs ?? facteursDe(f, M.facteurs)).map(({ id, pct, cat }) => ({ id, pct, ...(cat ? { cat } : {}) }));
   const cote = f.nature === "auberge" ? coteDeFiche(f) : null;
   if (TARIFS_AUBERGE[cote?.tarifs]) facteurs.push({ id: "perso", pct: TARIFS_AUBERGE[cote.tarifs][0], texte: TARIFS_AUBERGE[cote.tarifs][1] });
   const acc = f.lignes.find((l) => l.id === "accueil")?.resultats?.[0];
-  const accueil = acc ? `${acc.nom}${acc.sous?.[0]?.nom ? ` envers ${acc.sous[0].nom}` : ""}. ${acc.texte ?? ""}`.trim() : "";
+  const accueil = acc ? `${acc.nom}${acc.sous?.[0]?.nom ? ` envers ${acc.sous[0].nom.replace(/^L/, "l")}` : ""}. ${acc.texte ?? ""}`.trim() : "";
+  const regles = acc?.sous?.[0]?.nom ? accueilRegles(`${acc.sous[0].nom.replace(/^Les\s+/, "")} : ${acc.nom}`) : [];
   const notes = [`Créé depuis Villages et comptoirs : ${f.typeNom}${f.regionNom ? `, ${f.regionNom}` : ""}.`, ...(f.facteurs ?? []).map((x) => `${x.pct > 0 ? "+" : ""}${x.pct} % : ${x.raison}.`)].join(" ");
-  const id = await M.ajouterLieu({ nom: f.nom, taille, etabs, marchands, facteurs, notes, source, ...(cote ? { cotes: cotesPour(cote), accueil } : {}) });
+  const id = await M.ajouterLieu({ nom: f.nom, taille, etabs, marchands, facteurs, notes, source, ...(cote ? { cotes: cotesPour(cote), accueil, accueilRegles: regles } : {}) });
   ui.notifications.info(`« ${f.nom} » ajouté au Marchand (${taille.toLowerCase()}, ${Object.keys(etabs).length} établissements). Vérifiez-le dans l'onglet Lieux.`);
   M.ouvrirLieu?.(id);
 }

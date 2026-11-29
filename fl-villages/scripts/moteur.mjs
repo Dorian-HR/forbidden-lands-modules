@@ -121,6 +121,7 @@ function tirage(ctx, t) {
   if (e?.type) res.type = e.type;
   if (e?.taille) res.taille = e.taille;
   if (e?.cle) res.cle = e.cle;
+  if (e?.pc) { res.pc = e.pc; res.unite = e.unite ?? ""; }
   // modificateurs pour les tables suivantes
   for (const [k, n] of Object.entries(e?.mods ?? {})) ctx.mods[k] = (ctx.mods[k] ?? 0) + n;
   for (const s of e?.saute ?? []) ctx.sauter.add(s);
@@ -209,7 +210,7 @@ export function generer(data, options = {}) {
 /* ------------------------------------------------------------------ peuples, noms et fêtes */
 /** Les peuples tirés pour la fiche, dans l'ordre (le premier est le peuple principal). */
 export function peuplesDe(fiche) {
-  const l = fiche.lignes.find((x) => x.id === "peuples" || x.id === "peuples_comptoir");
+  const l = fiche.lignes.find((x) => x.id === "peuples" || x.id === "peuples_comptoir" || x.id === "peuples_auberge");
   return (l?.resultats?.[0]?.sous ?? []).map((s) => ({ nom: s.nom, cle: s.cle }));
 }
 /** Un nom de lieu dans la langue du peuple principal (les Aulnois gardent les noms à la française). */
@@ -305,6 +306,30 @@ export function facteursDe(fiche, table = FACTEURS_MARCHAND) {
   return out;
 }
 
+/** Écart de prix d'une auberge selon sa cote de tarifs (mêmes chiffres que Le Marchand). */
+export const PCT_TARIFS = { 1: -50, 2: -30, 3: 0, 4: 75, 5: 200 };
+/** Auberge : prix des spécialités selon la cote de tarifs, et un accueil qui ne vise pas le peuple qui tient l'auberge. */
+function completerAuberge(data, fiche) {
+  const cote = Number(fiche.lignes.find((l) => l.id === "cote_tarifs")?.resultats?.[0]?.nom) || 3;
+  const pct = PCT_TARIFS[cote] ?? 0;
+  for (const l of fiche.lignes) for (const r of l.resultats ?? []) {
+    if (!r.pc) continue;
+    const c = Math.max(1, Math.round(r.pc * (1 + pct / 100)));
+    r.sous = (r.sous ?? []).filter((s) => s.id !== "prix");
+    r.sous.push({ id: "prix", titre: "Prix", nom: `${prixTxt(c)} ${r.unite ?? ""}`.trim(), texte: pct ? `(${prixTxt(r.pc)} dans une auberge ordinaire)` : "", sous: [] });
+  }
+  const tenanciers = peuplesDe(fiche)[0]?.cle;
+  const acc = fiche.lignes.find((l) => l.id === "accueil")?.resultats?.[0]?.sous?.[0];
+  const re = CORRESPONDANCES.find(([k]) => k === tenanciers)?.[1];
+  const t = indexer(data).get("accueil_qui");
+  if (acc && re && t && re.test(acc.nom.replace(/^Les\s+/i, ""))) {
+    const autres = t.entrees.filter((e) => !re.test(e.nom.replace(/^Les\s+/i, "")));
+    const e = autres[Math.floor(Math.random() * autres.length)];
+    if (e) { acc.nom = e.nom; acc.texte = e.texte ?? ""; acc.jet = e.de; }
+  }
+  return fiche;
+}
+
 /** Ajoute (ou met à jour) le profil du chef et les prix. outils.marchand = l'API de Le Marchand s'il est actif. */
 export function completer(data, fiche, outils = {}) {
   fiche.lignes = fiche.lignes.filter((l) => l.id !== "profil_chef" && l.id !== "prix");
@@ -319,6 +344,7 @@ export function completer(data, fiche, outils = {}) {
     fiche.lignes.splice(fiche.lignes.indexOf(lc) + 1, 0, { id: "profil_chef", titre: "Profil du chef", section: lc.section, choisi: true,
       resultats: [{ id: "profil_chef", nom: p.nom, texte: p.attributs, sous, profil: data.profilsChef[nomDe(lc.resultats[0])] }] });
   }
+  if (fiche.nature === "auberge") return completerAuberge(data, fiche);
   // prix : facteurs et calcul du Marchand
   const liste = data.prix?.liste; if (!liste) return fiche;
   const facteurs = facteursDe(fiche, M?.facteurs ?? FACTEURS_MARCHAND);

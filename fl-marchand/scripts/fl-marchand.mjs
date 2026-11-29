@@ -311,8 +311,32 @@ function etabOuvert(lieu, x) {
 /** Cotes d'une auberge (envoyées par Villages et comptoirs) : confort, tarifs, sécurité, autorité, et l'accueil pour le MJ. */
 function cotesHTML(lieu, gm) {
   const c = (lieu?.cotes ?? []).map((x) => `<li><b>${esc(x.titre)}</b> <span class="flm-cote" title="${x.n} sur 5">${"●".repeat(x.n)}<span class="flm-cote-vide">${"○".repeat(Math.max(0, 5 - x.n))}</span></span> ${esc(x.texte ?? "")}</li>`).join("");
-  const a = gm && lieu?.accueil ? `<li><b>Accueil</b> <span class="flm-hint">(MJ)</span> ${esc(lieu.accueil)}</li>` : "";
-  return c || a ? `<ul class="flm-cotes">${c}${a}</ul>` : "";
+  const vise = (lieu?.accueilRegles ?? []).filter((r) => ACCUEIL[r.niveau]);
+  const qui = ACHETEUR && vise.find((r) => accueilPour(r, ACHETEUR));
+  const auto = vise.filter((r) => CIBLES.some(([re]) => re.test(norm(r.cible))));
+  const a = gm && lieu?.accueil ? `<li><b>Accueil</b> <span class="flm-hint">(MJ)</span> ${esc(lieu.accueil)}${auto.length ? ` <span class="flm-hint">— appliqué aux prix d'après le peuple ou le métier de l'acheteur${auto.length < vise.length ? ", sauf ce que la fiche ne dit pas (à vous de juger)" : ""}.</span>` : ""}</li>` : "";
+  const b = qui ? `<li class="flm-alert">${esc(ACHETEUR.name)} est mal reçu ici : ${esc(ACCUEIL[qui.niveau][0].toLowerCase())} (+${ACCUEIL[qui.niveau][1]} %).</li>` : "";
+  return c || a || b ? `<ul class="flm-cotes">${c}${a}${b}</ul>` : "";
+}
+
+/* ------------------------------------------------------------------ accueil d'une auberge (Villages et comptoirs) */
+/** Le personnage qui achète en ce moment (pour l'accueil des auberges). */
+let ACHETEUR = null;
+const ACCUEIL = { reserve: ["Accueil réservé", 10], rejet: ["Accueil hostile (rejet)", 25], haine: ["Haine", 50] };
+const niveauAccueil = (txt) => { const n = norm(txt); return /hai|chass/.test(n) ? "haine" : /rejet/.test(n) ? "rejet" : /reserv/.test(n) ? "reserve" : null; };
+/** Ce qui permet de reconnaître un personnage visé par l'accueil : peuple ou métier de sa fiche. */
+const CIBLES = [
+  [/demi.elfe/, (k) => /demi.elfe/.test(k)], [/elfe/, (k) => /^elfe|\belfe$/.test(k) && !/demi/.test(k)], [/orque/, (k) => /orque/.test(k)], [/nain/, (k) => /\bnaine?\b/.test(k)],
+  [/gobelin/, (k) => /gobelin/.test(k)], [/lycan/, (k) => /lycan|loup/.test(k)], [/ogre/, (k) => /ogre/.test(k)], [/halfelin/, (k) => /halfelin/.test(k)], [/saurien/, (k) => /saurien/.test(k)],
+  [/humain/, (k) => /humain|aulnois|ailander|aslene/.test(k)],
+  [/sorci/, (k, m) => /sorci/.test(m)], [/pretre/, (k, m) => /pretre/.test(m)], [/chevalier|gens d.armes|soldat/, (k, m) => /combattant|chevalier|soldat|guerrier/.test(m)],
+  [/marchand/, (k, m) => /marchand/.test(m)], [/honnetes/, (k, m) => !/voleur/.test(m)], [/etranger/, () => true],
+];
+/** L'accueil s'applique-t-il à ce personnage ? null si on ne peut pas le savoir d'après sa fiche (marqué par la Brume, démons…). */
+function accueilPour(regle, actor) {
+  const c = CIBLES.find(([re]) => re.test(norm(regle.cible))); if (!c || !actor) return null;
+  const kin = norm(actor.system?.bio?.kin?.value ?? ""), met = norm(actor.system?.bio?.profession?.value ?? "");
+  return c[1](kin, met);
 }
 
 /* ------------------------------------------------------------------ prix */
@@ -336,6 +360,11 @@ function prix(t, lieu, vol = 0) {
   if (m && R.attitude) {
     const { att, campagne } = attitudeDe(m); const p = ATT[att][1];
     if (p) { pct += p; lignes.push({ txt: `${m.nom || "Le marchand"} est ${ATT[att][0].toLowerCase()} : ${p > 0 ? "+" : ""}${p} %`, src: `réglage maison${campagne ? ", attitude tirée de fl-campagne" : ""}` }); }
+  }
+  if (lieu && ACHETEUR && R.attitude !== false) for (const r of lieu.accueilRegles ?? []) {
+    const niv = ACCUEIL[r.niveau]; if (!niv || !accueilPour(r, ACHETEUR)) continue;
+    pct += niv[1]; lignes.push({ txt: `${niv[0]} envers ${r.cible.toLowerCase()} (${ACHETEUR.name}) : +${niv[1]} %`, src: "réglage maison, accueil de l'auberge" });
+    break;
   }
   let c = t.prix * Math.max(0.1, 1 + pct / 100);
   if (vol > 0) { c *= Math.max(0.2, 1 - 0.2 * vol); lignes.push({ txt: `Voie de l'or : ${vol} VOL, −${20 * vol} %`, src: "Manuel p. 66" }); }
@@ -767,6 +796,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
   #lieuCourant() { const e = etat(); return this.tab === "tarifs" && this.lieuVu ? e.lieux[this.lieuVu] : (this.lieuBoutique ?? (game.user.isGM && this.lieuVu ? e.lieux[this.lieuVu] : null)); }
 
   async _renderHTML() {
+    ACHETEUR = game.actors.get(this.acheteur) ?? null;
     if (game.user.isGM) await majStocks();
     const groupes = game.user.isGM ? GROUPES_MJ : GROUPES_PJ;
     let g = groupes.find(([, , p]) => p.some(([id]) => id === this.tab));
@@ -983,7 +1013,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
       <p><button type="button" data-act="relancer"><i class="fa-solid fa-dice"></i> Relancer le stock</button>
         ${sem.auto ? "" : `<button type="button" data-act="semaine"><i class="fa-solid fa-forward"></i> Semaine suivante (tous les lieux)</button>`}
         <button type="button" data-act="ouvrir"><i class="fa-solid fa-store"></i> ${e.ouvert === l.id ? "Fermer l'échoppe" : "Ouvrir aux joueurs"}</button></p>
-      ${l.cotes?.length || l.accueil ? `<h4>L'auberge <span class="flm-src">Villages et comptoirs</span></h4>${cotesHTML(l, true)}<p class="flm-hint">Les tarifs de l'auberge sont déjà appliqués aux prix (facteur ci-dessus). L'accueil n'est vu que par le MJ : changez l'attitude du marchand si un PJ fait partie des gens mal reçus.</p>` : ""}
+      ${l.cotes?.length || l.accueil ? `<h4>L'auberge <span class="flm-src">Villages et comptoirs</span></h4>${cotesHTML(l, true)}<p class="flm-hint">Les tarifs de l'auberge sont déjà appliqués aux prix (facteur ci-dessus). L'accueil n'est vu que par le MJ ; il augmente les prix du personnage visé (réservé +10 %, rejet +25 %, haine +50 %) quand sa fiche permet de le reconnaître (peuple, métier). Pour le reste (marqués par la Brume, serviteurs des démons…), changez l'attitude du marchand vous-même.</p>` : ""}
       <h4>Notes</h4><textarea data-path="l.notes" rows="2" placeholder="Le marchand, ses habitudes… (visible par les joueurs dans la boutique)">${esc(l.notes ?? "")}</textarea>
       <p class="flm-right"><a data-act="suppr" class="flm-danger"><i class="fa-solid fa-trash"></i> ${l.colporteur ? "Le colporteur repart (supprimer)" : "Supprimer ce lieu"}</a></p></div>` : `<p class="flm-hint">Créez un premier lieu.</p>`;
     return `<div class="flm-split flm-split-l"><div class="flm-scroll flm-list">${liste}
@@ -1359,7 +1389,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
     this.render();
   }
   async #acheter() {
-    const lieu = this.lieuBoutique; const actor = game.actors.get(this.acheteur);
+    const lieu = this.lieuBoutique; const actor = game.actors.get(this.acheteur); ACHETEUR = actor ?? null;
     if (!lieu || !actor || !this.panier.length) return;
     const vo = !!voieOr(actor);
     const lignes = [];
@@ -1390,7 +1420,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
   }
   async #commander(tid) {
     const t = T.get(tid); const lieu = this.#lieuCourant();
-    const liste = this.#defaut("acheteur"); const actor = game.actors.get(this.acheteur);
+    const liste = this.#defaut("acheteur"); const actor = game.actors.get(this.acheteur); ACHETEUR = actor ?? null;
     if (!t || !lieu || !actor) return ui.notifications.warn("Choisissez un lieu (échoppe ouverte) et un personnage.");
     const pu = prix(t, lieu).c; const j = delai(FAB[t.nom][1]);
     const res = await DV().prompt({ window: { title: `Commander : ${t.nom}` }, content: `<p>À ${esc(lieu.nom)}, ${prixTxt(pu, true)} pièce, prêt dans ${delaiTxt(j)} par objet.</p>
@@ -1415,7 +1445,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
     await saveEtat(e); this.render();
   }
   async #engager(nom) {
-    const lieu = this.lieuBoutique; const actor = game.actors.get(this.acheteur); if (!lieu || !actor) return;
+    const lieu = this.lieuBoutique; const actor = game.actors.get(this.acheteur); ACHETEUR = actor ?? null; if (!lieu || !actor) return;
     const st = statutJour(nom, lieu);
     const res = await DV().prompt({ window: { title: `Engager : ${nom}` }, content: `<p>${esc(JOUR[nom].role)}</p><p>${prixTxt(JOUR[nom].salaire, true)} par jour, payé par ${esc(actor.name)}.</p>
       <p><label>Combien <input type="number" name="n" min="1" max="${st.qte ?? 10}" value="1"></label></p>`,
@@ -1428,7 +1458,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
   }
   async #engagerGarde(id) {
     const g = GARDE[id]; const lieu = game.user.isGM ? this.#lieuCourant() : this.lieuBoutique;
-    const liste = this.#defaut("acheteur"); const actor = game.actors.get(this.acheteur);
+    const liste = this.#defaut("acheteur"); const actor = game.actors.get(this.acheteur); ACHETEUR = actor ?? null;
     if (!g || !lieu || !actor) return ui.notifications.warn("Choisissez un employeur.");
     const res = await DV().prompt({ window: { title: `Engager ${g.nom}` }, content: `<p>${esc(g.nom)} demande ${prixTxt(JOUR["Garde du corps"].salaire, true)} par jour.</p>
       <p><label>Employeur ${liste.length > 1 ? `<select name="a">${liste.map((a) => `<option value="${a.id}" ${a.id === actor.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select>` : esc(actor.name)}</label></p>
@@ -1524,7 +1554,7 @@ Hooks.once("ready", () => {
     // Pour les autres modules (fl-villages) : mêmes facteurs, même calcul de prix, même création de lieu.
     facteurs: FACTEURS, etablissements: ETABS, tailles: Object.keys(TAILLES), prixTxt,
     /** Prix d'un objet du livre dans un lieu décrit par ses facteurs ({ facteurs: [{ id, pct, cat }] }), avec le détail. */
-    prixDans: (nom, lieu = null) => { const t = TARIFS.find((x) => norm(x.nom) === norm(nom)); return t ? { ...prix(t, lieu), livre: t.prix, dispo: t.dispo } : null; },
+    prixDans: (nom, lieu = null) => { ACHETEUR = null; const t = TARIFS.find((x) => norm(x.nom) === norm(nom)); return t ? { ...prix(t, lieu), livre: t.prix, dispo: t.dispo } : null; },
     /** Crée un lieu (même forme que l'onglet Lieux), tire son stock de la semaine et lui donne ses gardes. Rend son identifiant. */
     ajouterLieu: async (data = {}) => {
       if (!game.user.isGM) return null;

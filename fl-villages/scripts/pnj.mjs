@@ -6,7 +6,7 @@
 const MOD = "fl-villages";
 const PACK = "fl-villages-pnj";
 const PACK_LABEL = "PNJ des villages";
-const VERSION_PNJ = 2; // monte quand les fiches changent (noms, talents…) : le compendium se met à jour
+const VERSION_PNJ = 3; // monte quand les fiches changent (noms, talents…) : le compendium se met à jour
 const DOSSIER = "PNJ des villages";
 const ATTR = ["strength", "agility", "wits", "empathy"];
 const ATTR_FR = { force: "strength", "agilité": "agility", agilite: "agility", esprit: "wits", empathie: "empathy" };
