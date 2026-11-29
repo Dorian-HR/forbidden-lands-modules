@@ -954,10 +954,11 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
         <input type="text" placeholder="Nom" data-mch="${i}" data-champ="nom" value="${esc(m.nom)}" list="flm-pnj">
         <select data-mch="${i}" data-champ="etab">${ETABS.map(([id, label]) => `<option value="${id}" ${m.etab === id ? "selected" : ""}>${label}</option>`).join("")}</select>
         <select data-mch="${i}" data-champ="attitude" ${c ? "disabled title=\"Suit l'attitude notée dans fl-campagne\"" : ""}>${Object.entries(ATT).map(([id, [lab, p]]) => `<option value="${id}" ${att === id ? "selected" : ""}>${lab} (${p > 0 ? "+" : ""}${p} %)</option>`).join("")}</select>
+        ${m.pnjVillages && globalThis.FLVillages?.fichePNJ ? `<a data-mch-fiche="${esc(m.pnjVillages)}" title="Fiche du PNJ (Villages et comptoirs)"><i class="fa-solid fa-id-card"></i></a>` : ""}
         <a data-mch-del="${i}" title="Retirer"><i class="fa-solid fa-trash"></i></a></div>`; }).join("") || `<p class="flm-hint">Aucun marchand nommé.</p>`}
       ${pnjs.length ? `<datalist id="flm-pnj">${pnjs.map((p) => `<option value="${esc(p.nom)}">`).join("")}</datalist>` : ""}
       <button type="button" data-act="mch-add"><i class="fa-solid fa-user-plus"></i> Ajouter un marchand</button>
-      <p class="flm-hint">Son attitude envers les PJ change ses prix (réglage maison). Un marchand lié à un PNJ de fl-campagne suit l'attitude notée là-bas.</p>
+      <p class="flm-hint">Son attitude envers les PJ change ses prix (réglage maison). Un marchand lié à un PNJ de fl-campagne suit l'attitude notée là-bas. Un marchand venu de Villages et comptoirs a sa fiche de PNJ (<i class="fa-solid fa-id-card"></i>).</p>
       <h4>Pourquoi les prix changent ici <span class="flm-src">réglage maison</span></h4>
       ${(l.facteurs ?? []).map((f, i) => `<div class="flm-fact" data-k="f:${i}">
         <select data-fact="${i}" data-champ="id">${FACTEURS.map(([id, label]) => `<option value="${id}" ${f.id === id ? "selected" : ""}>${label}</option>`).join("")}</select>
@@ -1180,7 +1181,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
 
   /* ---------------- actions */
   async #click(ev) {
-    const t = ev.target.closest("[data-ovr],[data-tab],[data-cat],[data-why],[data-add],[data-add-occ],[data-cart-del],[data-act],[data-lieu],[data-fact-del],[data-mch-del],[data-vendre],[data-commander],[data-remettre],[data-annuler],[data-engager],[data-renvoyer],[data-garde],[data-fiche-garde],[data-prompt-garde],[data-mort]");
+    const t = ev.target.closest("[data-ovr],[data-tab],[data-cat],[data-why],[data-add],[data-add-occ],[data-cart-del],[data-act],[data-lieu],[data-fact-del],[data-mch-del],[data-mch-fiche],[data-vendre],[data-commander],[data-remettre],[data-annuler],[data-engager],[data-renvoyer],[data-garde],[data-fiche-garde],[data-prompt-garde],[data-mort]");
     if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.ovr != null) {
@@ -1208,6 +1209,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
     if (d.cartDel != null) { this.panier.splice(Number(d.cartDel), 1); return this.render(); }
     if (d.lieu) { this.lieuVu = d.lieu; return this.render(); }
     if (d.factDel != null) return this.#majLieu((l) => l.facteurs.splice(Number(d.factDel), 1));
+    if (d.mchFiche) return globalThis.FLVillages?.fichePNJ?.(d.mchFiche);
     if (d.mchDel != null) return this.#majLieu((l) => l.marchands.splice(Number(d.mchDel), 1));
     if (d.vendre) return this.#vendreObjet(d.vendre);
     if (d.commander) return this.#commander(d.commander);

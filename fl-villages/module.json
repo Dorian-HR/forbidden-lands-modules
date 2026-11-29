@@ -1,7 +1,7 @@
 {
   "id": "fl-villages",
   "title": "Forbidden Lands – Villages et comptoirs",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Crée des avant-postes, hameaux, villages et comptoirs de traite complets : âge, épreuves traversées, habitants, chef, cultes, établissements, auberges, superstitions, problèmes et dangers. Les résultats s'enchaînent (un raid fait baisser la population et la richesse, la richesse change le crime…). Chaque ligne se relance seule, et la fiche devient un journal à la mise en page du jeu. Onglet des PNJ de village : fiches du jeu et compendium à importer, fiche du chef d'un lieu. Les tables s'importent depuis un fichier privé (aucun texte des livres ici).",
   "authors": [
     {
