@@ -1,0 +1,14 @@
+{
+  "id": "fl-pieges",
+  "title": "Forbidden Lands – Pièges et énigmes",
+  "version": "1.0.0",
+  "description": "Énigmes toutes prêtes, devinettes et secrets pour Forbidden Lands : à feuilleter, à lire ou montrer aux joueurs dans le chat, ou à mettre en journal (une page pour le MJ, une pour les joueurs). Les pièges et leur générateur viendront ensuite. Le contenu s'importe depuis un module privé (aucun texte des livres ici).",
+  "authors": [{ "name": "DAC 3D" }],
+  "compatibility": { "minimum": "13", "verified": "14" },
+  "relationships": { "systems": [{ "id": "forbidden-lands", "type": "system" }] },
+  "esmodules": ["scripts/fl-pieges.mjs"],
+  "styles": ["styles/fl-pieges.css"],
+  "url": "https://github.com/Dorian-HR/forbidden-lands-modules",
+  "manifest": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-pieges/module.json",
+  "download": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/dist/fl-pieges.zip"
+}

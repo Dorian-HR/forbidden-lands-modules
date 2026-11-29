@@ -1,0 +1,275 @@
+// Forbidden Lands – Pièges et énigmes
+// Énigmes toutes prêtes, devinettes et secrets, à feuilleter, montrer aux joueurs ou mettre en journal.
+// Aucun texte des livres dans ce module : tout le contenu vient du module privé « fl-pieges-prive ».
+const MOD = "fl-pieges";
+const PRIVE = "fl-pieges-prive";
+const SYS_ART = "systems/forbidden-lands/assets/journal-art";
+const DOSSIER = "Pièges et énigmes";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const auHasard = (l) => l[Math.floor(Math.random() * l.length)];
+const lignes = (t) => esc(t).replace(/\n/g, "<br>");
+
+/* ------------------------------------------------------------------ données du module privé */
+let DATA = null, CHARGE = false;
+async function charger() {
+  CHARGE = true;
+  if (!game.modules.get(PRIVE)?.active) { DATA = null; return; }
+  try {
+    const r = await fetch(`modules/${PRIVE}/donnees/enigmes.json`, { cache: "no-cache" });
+    const d = r.ok ? await r.json() : null;
+    DATA = d?.format === "fl-pieges-enigmes" ? d : null;
+  } catch (e) { console.warn("fl-pieges | contenu privé illisible", e); DATA = null; }
+}
+
+const LIEUX = { petit: "petite salle", grand: "grande salle", couloir: "couloir" };
+const DIFF = { 1: "facile", 2: "moyenne", 3: "difficile" };
+
+/* ------------------------------------------------------------------ rendu d'une énigme */
+function schemaHTML(id) {
+  const s = DATA?.schemas?.[id]; if (!s) return "";
+  return `<figure class="flp-schema">${s}<figcaption>Schéma</figcaption></figure>`;
+}
+/** Pour un journal : le schéma en image (les journaux n'acceptent pas le SVG brut). */
+function schemaImg(id) {
+  const s = DATA?.schemas?.[id]; if (!s) return "";
+  return `<p style="text-align:center"><img src="data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(s)))}" style="max-width:420px;border:0"></p>`;
+}
+function tableHTML(t) {
+  if (!t) return "";
+  return `<table class="flp-table"><thead><tr>${t.colonnes.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${t.lignes.map((l) => `<tr>${l.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function enigmeHTML(e, { outils = false, journal = false } = {}) {
+  const tags = [...e.lieux.map((l) => LIEUX[l]), `difficulté ${DIFF[e.difficulte]}`].map((t) => `<span class="flp-tag">${esc(t)}</span>`).join(" ");
+  const sec = (titre, corps, k) => corps ? `<section class="flp-section"${k ? ` data-k="${k}"` : ""}><h2>${esc(titre)}</h2>${corps}</section>` : "";
+  const ps = (l) => (l ?? []).map((p) => `<p>${esc(p)}</p>`).join("");
+  const aide = e.aide ? `<div class="flp-aide-joueurs"><h3>${esc(e.aide.titre)}</h3><p>${lignes(e.aide.texte)}</p>
+      ${outils ? `<p class="flp-center"><button type="button" class="flp-small" data-act="montrer-aide"><i class="fa-solid fa-eye"></i> Montrer aux joueurs</button></p>` : ""}</div>` : "";
+  const indices = (e.indices ?? []).map((i) => `<li><b>${esc(i.competence)}.</b> ${esc(i.texte)}${outils ? ` <a class="flp-mini" data-indice="${esc(i.competence)}" title="Envoyer l'indice aux joueurs"><i class="fa-solid fa-comment"></i></a>` : ""}</li>`).join("");
+  const variantes = (e.variantes ?? []).map((v) => `<li><b>${esc(v.titre)}.</b> ${esc(v.texte)}</li>`).join("");
+  return `<div class="flp-fiche">
+    <header class="flp-tete"><h1>${esc(e.titre)}</h1><p class="flp-soustitre">Énigme n<sup>o</sup> ${e.num}</p></header>
+    <p class="flp-center">${tags}</p>
+    <p class="flp-resume">${esc(e.resume)}</p>
+    ${e.scene ? `<div class="flp-scene"><p>${esc(e.scene)}</p>${outils ? `<p class="flp-center"><button type="button" class="flp-small" data-act="lire-scene"><i class="fa-solid fa-book-open"></i> Lire aux joueurs</button></p>` : ""}</div>` : ""}
+    ${sec("Pour le MJ", ps(e.mj))}
+    ${aide}
+    ${tableHTML(e.table)}
+    ${e.schema ? (journal ? schemaImg(e.schema) : schemaHTML(e.schema)) : ""}
+    ${sec("La solution", ps(e.solution), "sol")}
+    ${indices ? sec("Indices", `<ul class="flp-pistes">${indices}</ul><p class="flp-hint">Un jet réussi donne l'indice ; il ne donne jamais la réponse.</p>`) : ""}
+    ${e.risques ? sec("Danger", `<p>${esc(e.risques)}</p>`) : ""}
+    ${variantes ? sec("Pour aller plus loin", `<ul class="flp-pistes">${variantes}</ul>`) : ""}
+    <p class="flp-hint flp-center">D'après « ${esc(e.original)} » (Treacherous Traps), adapté au Corvan.</p>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ messages et journaux */
+const MJ = () => game.users.filter((u) => u.isGM).map((u) => u.id);
+async function auChat(titre, corps, { mj = false } = {}) {
+  return ChatMessage.create({ content: `<div class="flp-chat"><h3>${esc(titre)}</h3>${corps}</div>`, speaker: { alias: mj ? "Énigmes (MJ)" : "Énigme" }, ...(mj ? { whisper: MJ() } : {}) });
+}
+async function dossier() {
+  return (game.folders.find((x) => x.type === "JournalEntry" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "JournalEntry" }))?.id;
+}
+async function journalEnigme(e) {
+  const OBS = CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER, NONE = CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE, LIM = CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED;
+  const pages = [{ name: "Pour le MJ", type: "text", title: { show: false, level: 1 }, ownership: { default: NONE }, text: { format: 1, content: enigmeHTML(e, { journal: true }) } }];
+  const joueurs = [e.scene ? `<p><i>${esc(e.scene)}</i></p>` : "", e.aide ? `<h2>${esc(e.aide.titre)}</h2><p>${lignes(e.aide.texte)}</p>` : ""].join("");
+  if (joueurs) pages.push({ name: "Pour les joueurs", type: "text", title: { show: true, level: 1 }, ownership: { default: OBS }, text: { format: 1, content: `<div class="flp-fiche">${joueurs}</div>` } });
+  const j = await JournalEntry.create({ name: e.titre, folder: await dossier(), ownership: { default: joueurs ? LIM : NONE }, pages, flags: { [MOD]: { enigme: e.id } } });
+  ui.notifications.info(`Journal « ${e.titre} » créé dans le dossier « ${DOSSIER} ». Les joueurs ne voient que la page « Pour les joueurs ».`);
+  j?.sheet?.render(true);
+}
+
+/* ------------------------------------------------------------------ rendu sans clignotement (repris de fl-villages) */
+function morphKey(n) { if (n.nodeType !== 1) return null; for (const a of ["data-k", "data-tab"]) { const v = n.getAttribute(a); if (v != null) return `${n.tagName}|${a}|${v}`; } return null; }
+const sameKind = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || a.tagName === b.tagName);
+function morphNode(from, to) {
+  if (from.nodeType === 3 || from.nodeType === 8) { if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue; return; }
+  for (const { name } of [...from.attributes]) if (!to.hasAttribute(name)) from.removeAttribute(name);
+  for (const { name, value } of [...to.attributes]) if (from.getAttribute(name) !== value) from.setAttribute(name, value);
+  const focused = from === document.activeElement;
+  if (from.tagName === "INPUT") {
+    if (from.type === "checkbox") { const c = to.hasAttribute("checked"); if (from.checked !== c) from.checked = c; }
+    else if (!focused) { const v = to.getAttribute("value") ?? ""; if (from.value !== v) from.value = v; }
+    return;
+  }
+  morphChildren(from, to);
+}
+function morphChildren(from, to) {
+  const keyed = new Map();
+  for (let n = from.firstChild; n; n = n.nextSibling) { const k = morphKey(n); if (k && !keyed.has(k)) keyed.set(k, n); }
+  let cur = from.firstChild;
+  for (const t of [...to.childNodes]) {
+    const k = morphKey(t); let m = null;
+    if (k && keyed.has(k)) { m = keyed.get(k); keyed.delete(k); } else if (!k && cur && !morphKey(cur) && sameKind(cur, t)) m = cur;
+    if (m && !sameKind(m, t)) m = null;
+    if (m) { if (m === cur) cur = cur.nextSibling; else from.insertBefore(m, cur); morphNode(m, t); } else from.insertBefore(t, cur);
+  }
+  while (cur) { const nx = cur.nextSibling; from.removeChild(cur); cur = nx; }
+}
+
+/* ------------------------------------------------------------------ fenêtre */
+const TABS = [["enigmes", "Énigmes"], ["devinettes", "Devinettes"], ["secrets", "Secrets"], ["conseils", "Conseils"]];
+
+class PiegesApp extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = { id: "fl-pieges", classes: ["fl-pieges"], tag: "div", window: { title: "Pièges et énigmes", icon: "fa-solid fa-puzzle-piece", resizable: true }, position: { width: 920, height: 760 } };
+  tab = "enigmes";
+  enigme = null;
+  q = "";
+  lieu = "";
+  devinette = null;     // index de la devinette ouverte
+  devinettesVues = {};  // index -> { indice, reponse } déjà montrés aux joueurs
+  secret = null;        // { cat, i } dernier secret tiré
+
+  async _renderHTML() {
+    if (!CHARGE) await charger();
+    if (!DATA) return `<nav class="flp-nav"><a class="flp-tab active"><span>Pièges et énigmes</span></a></nav><section class="flp-body">${this.#vide()}</section>`;
+    const nav = TABS.map(([id, l]) => `<a class="flp-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
+    const recherche = this.tab === "enigmes" ? `<input type="search" class="flp-search" data-q placeholder="Chercher une énigme…" value="${esc(this.q)}">` : "";
+    const body = { enigmes: () => this.#enigmes(), devinettes: () => this.#devinettes(), secrets: () => this.#secrets(), conseils: () => this.#conseils() }[this.tab]();
+    return `<nav class="flp-nav">${nav}${recherche}</nav><section class="flp-body">${body}</section>`;
+  }
+  _replaceHTML(html, content) {
+    const tpl = document.createElement("template"); tpl.innerHTML = html;
+    const changed = this._last !== `${this.tab}|${this.enigme}`;
+    morphChildren(content, tpl.content);
+    if (changed) { content.querySelector(".flp-detail")?.scrollTo?.(0, 0); }
+    if (this._last?.split("|")[0] !== this.tab) { const b = content.querySelector(".flp-body"); b?.classList.remove("flp-enter"); void b?.offsetWidth; b?.classList.add("flp-enter"); }
+    this._last = `${this.tab}|${this.enigme}`;
+  }
+  _onRender() {
+    const el = this.element; if (el.dataset.flpBound) return; el.dataset.flpBound = "1";
+    el.addEventListener("click", (ev) => this.#click(ev));
+    el.addEventListener("input", (ev) => { if (ev.target.matches("[data-q]")) { this.q = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); } });
+  }
+
+  #vide() {
+    return `<div class="flp-empty"><img class="flp-raven" src="${SYS_ART}/ravens/raven4.webp" alt="">
+      <h2>Aucun contenu</h2>
+      <p>Ce module ne contient aucun texte des livres. Activez le module privé <b>fl-pieges-prive</b> dans ce monde, puis rouvrez cette fenêtre.</p>
+      <button type="button" class="flp-official" data-act="recharger"><i class="fa-solid fa-rotate"></i> Réessayer</button></div>`;
+  }
+
+  /* ---------------- énigmes */
+  #enigmes() {
+    const q = norm(this.q);
+    const liste = DATA.enigmes.filter((e) => (!this.lieu || e.lieux.includes(this.lieu)) && (!q || norm(`${e.titre} ${e.resume} ${e.original}`).includes(q)));
+    const filtres = [["", "Toutes"], ...Object.entries(LIEUX).map(([k, v]) => [k, v.replace(/^./, (c) => c.toUpperCase())])]
+      .map(([k, l]) => `<a class="flp-filtre${this.lieu === k ? " active" : ""}" data-lieu="${k}">${esc(l)}</a>`).join("");
+    const items = liste.map((e) => `<li class="${this.enigme === e.id ? "sel" : ""}" data-enigme="${esc(e.id)}" data-k="e:${esc(e.id)}">
+      <span><b>${e.num}.</b> ${esc(e.titre)}</span><span class="flp-diff" title="Difficulté ${DIFF[e.difficulte]}">${"●".repeat(e.difficulte)}<span class="flp-vide">${"○".repeat(3 - e.difficulte)}</span></span>
+      <span class="flp-res">${esc(e.resume)}</span></li>`).join("") || `<li class="flp-rien">Aucune énigme ne correspond.</li>`;
+    const e = DATA.enigmes.find((x) => x.id === this.enigme);
+    const detail = e ? `<div class="flp-buttons flp-haut">
+        <button type="button" data-act="journal"><i class="fa-solid fa-book"></i> En faire un journal</button>
+        ${e.scene ? `<button type="button" data-act="lire-scene"><i class="fa-solid fa-book-open"></i> Lire la scène aux joueurs</button>` : ""}
+      </div>${enigmeHTML(e, { outils: true })}`
+      : `<div class="flp-accueil"><h2>Trente énigmes</h2><p class="flp-sub">Adaptées à Forbidden Lands et au Corvan</p>
+        <p>Choisissez une énigme à gauche, ou laissez le hasard décider. Chacune dit ce que voient les joueurs, ce que doit savoir le MJ, la solution, des indices liés aux compétences du jeu, et des idées pour la rendre plus dure ou plus étrange.</p>
+        <p class="flp-center"><button type="button" class="flp-official" data-act="hasard"><i class="fa-solid fa-dice"></i> Une énigme au hasard</button></p></div>`;
+    return `<div class="flp-split"><div class="flp-gauche"><div class="flp-filtres">${filtres}</div><ul class="flp-liste">${items}</ul>
+      <p class="flp-center"><button type="button" class="flp-small" data-act="hasard"><i class="fa-solid fa-dice"></i> Au hasard</button></p></div>
+      <div class="flp-detail">${detail}</div></div>`;
+  }
+
+  /* ---------------- devinettes */
+  #devinettes() {
+    const L = DATA.devinettes.liste;
+    const d = this.devinette != null ? L[this.devinette] : null;
+    const vu = this.devinettesVues[this.devinette] ?? {};
+    const carte = d ? `<div class="flp-card flp-devinette" data-k="dev:${this.devinette}">
+        <p class="flp-question">« ${esc(d.q)} »</p>
+        <p><b>Réponse :</b> ${esc(d.r)}</p><p><b>Indice :</b> ${esc(d.indice)}</p>
+        <div class="flp-buttons">
+          <button type="button" data-act="dev-poser"><i class="fa-solid fa-comment"></i> Poser aux joueurs</button>
+          <button type="button" data-act="dev-indice" ${vu.indice ? "disabled" : ""}><i class="fa-solid fa-lightbulb"></i> ${vu.indice ? "Indice donné" : "Donner l'indice"}</button>
+          <button type="button" data-act="dev-reponse" ${vu.reponse ? "disabled" : ""}><i class="fa-solid fa-unlock"></i> ${vu.reponse ? "Réponse révélée" : "Révéler la réponse"}</button>
+        </div></div>`
+      : `<p class="flp-center flp-hint">Choisissez une devinette dans la liste, ou tirez-en une au hasard.</p>`;
+    const items = L.map((x, i) => `<li class="${this.devinette === i ? "sel" : ""}" data-devinette="${i}" data-k="d:${i}"><span>${esc(x.q)}</span><span class="flp-tag">${esc(x.r)}</span></li>`).join("");
+    return `<div class="flp-scroll"><div class="flp-aide">
+      <p class="flp-center"><button type="button" class="flp-official" data-act="dev-hasard"><i class="fa-solid fa-dice"></i> Une devinette au hasard</button></p>
+      ${carte}
+      <h4>Les ${L.length} devinettes</h4><ul class="flp-liste flp-devs">${items}</ul>
+      <h4>Écrire ses devinettes</h4>${DATA.devinettes.conseils.map((c) => `<p><b>${esc(c.titre)}.</b> ${c.p.map(esc).join(" ")}</p>`).join("")}
+    </div></div>`;
+  }
+
+  /* ---------------- secrets */
+  #secrets() {
+    const S = DATA.secrets;
+    const tire = this.secret ? S.categories.find((c) => c.id === this.secret.cat)?.exemples?.[this.secret.i] : null;
+    const cats = S.categories.map((c) => `<div class="flp-card" data-k="s:${c.id}"><h3>${esc(c.titre)}</h3><p>${esc(c.texte)}</p>
+      <ul class="flp-pistes">${c.exemples.map((x, i) => `<li class="${this.secret?.cat === c.id && this.secret.i === i ? "flp-tire" : ""}">${esc(x)}</li>`).join("")}</ul>
+      <p class="flp-center"><button type="button" class="flp-small" data-act="secret" data-cat="${c.id}"><i class="fa-solid fa-dice"></i> Un au hasard</button></p></div>`).join("");
+    return `<div class="flp-scroll"><div class="flp-aide">
+      <h2>Les secrets</h2><p class="flp-sub">Ce que les personnages ne savent pas encore</p>
+      ${S.intro.map((p) => `<p>${esc(p)}</p>`).join("")}
+      ${tire ? `<div class="flp-essai" data-k="tire"><b>Tiré au hasard :</b> ${esc(tire)}</div>` : ""}
+      ${cats}</div></div>`;
+  }
+
+  /* ---------------- conseils */
+  #conseils() {
+    return `<div class="flp-scroll"><div class="flp-aide">
+      <h2>Les énigmes</h2><p class="flp-sub">Conseils au MJ</p>
+      ${DATA.conseils.map((c) => `<h4>${esc(c.titre)}</h4>${c.p.map((p) => `<p>${esc(p)}</p>`).join("")}`).join("")}
+      <h4>Ce module</h4>
+      <ul class="flp-pistes">
+        <li><b>Énigmes</b> : trente énigmes toutes prêtes. « Lire la scène aux joueurs » envoie la description dans le chat ; « Montrer aux joueurs » envoie le texte qu'ils ont sous les yeux (poème, billet, mode d'emploi) ; la petite bulle à côté d'un indice l'envoie aux joueurs. « En faire un journal » crée un journal avec une page pour vous et une page pour les joueurs.</li>
+        <li><b>Devinettes</b> : trente devinettes écrites en français. Posez-la, donnez l'indice si besoin, puis révélez la réponse.</li>
+        <li><b>Secrets</b> : des idées de secrets pour la campagne, la quête et les lieux, à tirer au hasard (le résultat ne s'affiche que pour vous).</li>
+        <li><b>Raccourci</b> : Alt+P (⌥+P sur Mac) ouvre cette fenêtre. Elle est aussi dans les outils des notes, à gauche.</li>
+        <li><b>À venir</b> : les pièges, et le générateur de pièges.</li>
+      </ul></div></div>`;
+  }
+
+  /* ---------------- actions */
+  async #click(ev) {
+    const a = ev.target.closest("[data-tab],[data-act],[data-enigme],[data-lieu],[data-devinette],[data-indice]"); if (!a) return;
+    if (a.dataset.tab) { this.tab = a.dataset.tab; return this.render(); }
+    if (a.dataset.enigme) { this.enigme = a.dataset.enigme; return this.render(); }
+    if (a.dataset.lieu != null && a.classList.contains("flp-filtre")) { this.lieu = a.dataset.lieu; return this.render(); }
+    if (a.dataset.devinette != null) { this.devinette = Number(a.dataset.devinette); return this.render(); }
+    const e = DATA?.enigmes?.find((x) => x.id === this.enigme);
+    if (a.dataset.indice) {
+      const i = e?.indices?.find((x) => x.competence === a.dataset.indice); if (!i) return;
+      return auChat(`${e.titre} : un indice`, `<p>${esc(i.texte)}</p>`);
+    }
+    switch (a.dataset.act) {
+      case "recharger": CHARGE = false; return this.render();
+      case "hasard": { const l = DATA.enigmes.filter((x) => !this.lieu || x.lieux.includes(this.lieu)); this.enigme = auHasard(l)?.id ?? null; return this.render(); }
+      case "journal": return e && journalEnigme(e);
+      case "lire-scene": return e?.scene && auChat(e.titre, `<p><i>${esc(e.scene)}</i></p>`);
+      case "montrer-aide": return e?.aide && auChat(e.aide.titre, `<p class="flp-poeme">${lignes(e.aide.texte)}</p>`);
+      case "dev-hasard": { const L = DATA.devinettes.liste; let i; do { i = Math.floor(Math.random() * L.length); } while (L.length > 1 && i === this.devinette); this.devinette = i; return this.render(); }
+      case "dev-poser": { const d = DATA.devinettes.liste[this.devinette]; return d && auChat("Une devinette", `<p class="flp-poeme">« ${esc(d.q)} »</p>`); }
+      case "dev-indice": { const d = DATA.devinettes.liste[this.devinette]; if (!d) return; (this.devinettesVues[this.devinette] ??= {}).indice = true; this.render(); return auChat("Un indice", `<p>${esc(d.indice)}</p>`); }
+      case "dev-reponse": { const d = DATA.devinettes.liste[this.devinette]; if (!d) return; (this.devinettesVues[this.devinette] ??= {}).reponse = true; this.render(); return auChat("La réponse", `<p>« ${esc(d.q)} »</p><p><b>${esc(d.r)}</b></p>`); }
+      case "secret": {
+        const c = DATA.secrets.categories.find((x) => x.id === a.dataset.cat); if (!c) return;
+        const i = Math.floor(Math.random() * c.exemples.length); this.secret = { cat: c.id, i }; this.render();
+        return auChat(c.titre, `<p>${esc(c.exemples[i])}</p>`, { mj: true });
+      }
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ ouverture, raccourci, bouton */
+let app = null;
+function open() { if (!game.user.isGM) return ui.notifications.warn("Les pièges et énigmes sont réservés au MJ."); app ??= new PiegesApp(); app.render({ force: true }); }
+
+Hooks.once("init", () => {
+  game.keybindings.register(MOD, "open", { name: "Ouvrir Pièges et énigmes", editable: [{ key: "KeyP", modifiers: ["Alt"] }], restricted: true, onDown: () => { open(); return true; } });
+});
+Hooks.once("ready", () => {
+  globalThis.FLPieges = { open, enigmes: () => DATA?.enigmes ?? [], devinettes: () => DATA?.devinettes?.liste ?? [] };
+});
+Hooks.on("getSceneControlButtons", (controls) => {
+  if (!game.user?.isGM) return;
+  const notes = controls.notes ?? controls.journal; if (!notes?.tools) return;
+  notes.tools["fl-pieges"] = { name: "fl-pieges", title: "Pièges et énigmes (Alt/⌥+P)", icon: "fa-solid fa-puzzle-piece", button: true, onChange: () => open(), order: 102 };
+});

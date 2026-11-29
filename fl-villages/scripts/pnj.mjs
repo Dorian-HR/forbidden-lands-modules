@@ -10,7 +10,7 @@ const VERSION_PNJ = 3; // monte quand les fiches changent (noms, talents…) : l
 const DOSSIER = "PNJ des villages";
 const ATTR = ["strength", "agility", "wits", "empathy"];
 const ATTR_FR = { force: "strength", "agilité": "agility", agilite: "agility", esprit: "wits", empathie: "empathy" };
-export const COMP = { melee: "Mêlée", marksmanship: "Tir", endurance: "Endurance", survival: "Survie", scouting: "Repérage", insight: "Intuition", might: "Puissance", move: "Mouvement", stealth: "Furtivité", healing: "Soins", manipulation: "Manipulation", lore: "Érudition", "animal-handling": "Dressage", crafting: "Artisanat", "sleight-of-hand": "Dextérité", performance: "Représentation" };
+export const COMP = { melee: "Mêlée", marksmanship: "Tir", endurance: "Endurance", survival: "Survie", scouting: "Perception", insight: "Intuition", might: "Vigueur", move: "Souplesse", stealth: "Furtivité", healing: "Soins", manipulation: "Manipulation", lore: "Érudition", "animal-handling": "Dressage", crafting: "Artisanat", "sleight-of-hand": "Dextérité", performance: "Représentation" };
 const COMP_FR = Object.fromEntries(Object.entries(COMP).map(([k, v]) => [v.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(), k]));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sansAccent = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();

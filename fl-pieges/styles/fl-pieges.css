@@ -1,0 +1,299 @@
+/* =====================================================================================
+   Forbidden Lands – Pièges et énigmes
+   Direction artistique reprise du système Forbidden Lands (fiche de personnage et journaux) :
+   papier blanc, encre noire, rouge sang, bandeau d'onglets sombre avec l'épée et le crâne,
+   cadres encrés, polices IM Fell. Les ornements et polices viennent du système installé.
+   ===================================================================================== */
+
+@font-face { font-family: "flp-swords"; src: url("../../../systems/forbidden-lands/fonts/swordlings.ttf"); }
+@font-face { font-family: "flp-skulls"; src: url("../../../systems/forbidden-lands/fonts/skullz.ttf"); }
+
+.fl-pieges, .flp-fiche, .flp-chat {
+  --flp-ink: var(--color-theme-text, #222020);
+  --flp-paper: var(--color-theme-background, #fff);
+  --flp-accent: var(--color-theme-accent, #a00404);
+  --flp-g2: var(--color-theme-gray-200, #dddddd);
+  --flp-g4: var(--color-theme-gray-400, #999999);
+  --flp-g6: var(--color-theme-gray-600, #707070);
+  --flp-g8: var(--color-theme-gray-800, #333333);
+  --flp-teal: var(--color-theme-alt-600, #36b5a7);
+  --flp-teal-d: var(--color-theme-alt-800, #005d67);
+  --flp-sand: var(--color-theme-alt-1000, #bcb192);
+  --flp-zebra: color-mix(in srgb, var(--flp-g2) 50%, transparent);
+  --flp-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --flp-title: "IM Fell Three Line Pica", "IM Fell DW Pica", Georgia, serif;
+  --flp-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  --flp-ui: Author, Signika, "Helvetica Neue", sans-serif;
+  --flp-ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ---------------------------------------------------------------- fenêtre */
+.application.fl-pieges { background: var(--flp-paper); }
+.application.fl-pieges > .window-header { background: var(--flp-g8); color: #fff; border-bottom: 0; }
+.application.fl-pieges > .window-header .window-title {
+  font-family: var(--flp-head); font-size: 15px; letter-spacing: .6px; color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, .6);
+}
+.application.fl-pieges > .window-header :is(button, a) { color: #fff; }
+.fl-pieges .window-content {
+  padding: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--flp-paper); color: var(--flp-ink);
+  font-family: var(--flp-text); font-size: 15px; line-height: 1.42;
+}
+
+/* ---------------------------------------------------------------- onglets (bandeau du système) */
+.flp-nav {
+  display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: wrap;
+  background: var(--flp-g8); padding: 0 12px; min-height: 44px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25); position: relative; z-index: 2;
+}
+.fl-pieges .flp-tab {
+  position: relative; padding: 12px 18px 10px; color: #fff; text-decoration: none; cursor: pointer;
+  font-family: var(--flp-text); font-size: 16px; line-height: 1; text-transform: uppercase; white-space: nowrap;
+  transition: text-shadow .2s, filter .2s;
+}
+.fl-pieges .flp-tab:hover { color: #fff; text-shadow: 0 0 6px #fff; }
+.fl-pieges .flp-tab.active { filter: drop-shadow(0 0 2px #999); text-shadow: 0 0 10px #fff; }
+.fl-pieges .flp-tab.active::before,
+.fl-pieges .flp-tab.active::after { position: absolute; top: 50%; text-transform: lowercase; animation: flp-fade .3s var(--flp-ease); }
+.fl-pieges .flp-tab.active::before { content: "x"; font-family: "flp-swords", "Swordlings"; font-size: 16px; left: 0; transform: translateY(-55%); }
+.fl-pieges .flp-tab.active::after { content: "l"; font-family: "flp-skulls", "skullz"; font-size: 24px; right: -3px; transform: translateY(-52%); }
+
+.application.fl-pieges .flp-nav input.flp-search {
+  margin-left: auto; width: 240px; height: 28px; padding: 0 10px;
+  font-family: var(--flp-ui); font-size: 13px; color: #fff;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .35); border-radius: 3px; box-shadow: none;
+  transition: background .2s, color .2s, box-shadow .2s, width .25s var(--flp-ease);
+}
+.application.fl-pieges .flp-nav input.flp-search::placeholder { color: rgba(255, 255, 255, .6); }
+.application.fl-pieges .flp-nav input.flp-search:focus { width: 280px; background: #fff; color: var(--flp-ink); border-color: var(--flp-teal-d); box-shadow: 0 0 10px var(--flp-teal); outline: none; }
+
+/* ---------------------------------------------------------------- mise en page */
+.flp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.flp-body.flp-enter { animation: flp-enter .3s var(--flp-ease); }
+.flp-scroll {
+  overflow-y: auto; padding: 14px 18px 22px; flex: 1; min-height: 0; container-type: inline-size;
+  scrollbar-width: thin; scrollbar-color: var(--flp-g4) transparent;
+}
+.flp-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.flp-detail {
+  overflow-y: auto; min-height: 0; padding: 14px 20px 22px; background: var(--flp-paper);
+  border-left: 1px solid var(--flp-g2); box-shadow: inset 8px 0 10px -10px rgba(0, 0, 0, .35);
+  scrollbar-width: thin; scrollbar-color: var(--flp-g4) transparent;
+}
+
+/* ---------------------------------------------------------------- textes */
+.fl-pieges :is(h1, h2, h3, h4), .flp-fiche :is(h1, h2, h3, h4) { color: var(--flp-ink); border: 0; font-weight: normal; }
+.fl-pieges h2 { font-family: var(--flp-title); font-size: 24px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 4px 0 2px; }
+.fl-pieges h3 {
+  font-family: var(--flp-head); font-size: 16.5px; font-weight: bold; text-transform: uppercase; text-align: center;
+  letter-spacing: .3px; margin: 2px 0 8px; line-height: 1.2;
+}
+.fl-pieges h3::after {
+  content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
+}
+.fl-pieges h4 {
+  font-family: var(--flp-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--flp-g6);
+  margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--flp-g2);
+}
+.fl-pieges p { margin: 4px 0; }
+.fl-pieges a { color: var(--flp-accent); cursor: pointer; text-decoration: none; transition: text-shadow .15s, color .15s; }
+.fl-pieges a:hover { text-shadow: 0 0 6px color-mix(in srgb, var(--flp-accent) 55%, transparent); }
+.fl-pieges ol { margin: 4px 0; padding-left: 22px; }
+.fl-pieges ol li { margin: 7px 0; }
+.fl-pieges code { font-family: var(--flp-ui); background: var(--flp-zebra); padding: 0 4px; border-radius: 3px; }
+.flp-hint { color: var(--flp-g6); font-style: italic; font-size: 13.5px; }
+.flp-sub { color: var(--flp-g6); font-style: italic; text-align: center; margin-top: 0 !important; }
+.flp-center { text-align: center; }
+
+/* ---------------------------------------------------------------- encadrés (cadre encré de la fiche) */
+.flp-card {
+  position: relative; background: var(--flp-paper); padding: 12px 16px; margin-bottom: 14px;
+  border: 6px solid transparent;
+  border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+.flp-aide { max-width: 760px; margin: 0 auto; }
+
+/* ---------------------------------------------------------------- formulaire */
+.flp-form { background: color-mix(in srgb, var(--flp-sand) 14%, var(--flp-paper)); }
+.flp-champs { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 10px 14px; }
+@container (max-width: 700px) { .flp-champs { grid-template-columns: 1fr; } }
+.flp-champs label { display: flex; flex-direction: column; gap: 3px; font-family: var(--flp-text); font-weight: bold; font-size: 14px; }
+.flp-row { display: flex; gap: 6px; align-items: center; }
+.flp-row input { flex: 1; min-width: 0; }
+.flp-check { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; cursor: pointer; font-size: 14.5px; }
+.application.fl-pieges :is(input[type="text"], input[type="search"], select) {
+  font-family: var(--flp-ui); font-size: 14px; color: var(--flp-ink); background: var(--flp-paper);
+  border: 1px solid var(--flp-g4); border-radius: 3px; box-shadow: inset 0 0 6px var(--flp-g2);
+  padding: 4px 8px; height: auto; min-height: 30px; transition: box-shadow .2s, border-color .2s;
+}
+.application.fl-pieges :is(input[type="text"], input[type="search"]:not(.flp-search), select):focus { outline: none; border-color: var(--flp-teal-d); box-shadow: 0 0 10px var(--flp-teal); }
+.application.fl-pieges input[type="text"]::placeholder { color: var(--flp-ink); opacity: .45; }
+.application.fl-pieges input[type="checkbox"] { accent-color: var(--flp-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
+
+/* ---------------------------------------------------------------- boutons (comme la fiche) */
+.application.fl-pieges button {
+  font-family: var(--flp-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flp-ink);
+  background: transparent; border: 1px solid var(--flp-g4); border-radius: 3px; box-shadow: none;
+  padding: 5px 12px; height: auto; min-height: 0; cursor: pointer;
+  transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
+}
+.application.fl-pieges button:hover { background: var(--flp-g2); border-color: var(--flp-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flp-accent) 55%, transparent); }
+.application.fl-pieges button:active { transform: translateY(1px); }
+.application.fl-pieges button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flp-teal); }
+.application.fl-pieges button.flp-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
+.application.fl-pieges button.flp-official { background: var(--flp-g8); color: #fff; border-color: var(--flp-g8); }
+.application.fl-pieges button.flp-official:hover { background: #111; text-shadow: 0 0 8px #fff; }
+.flp-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.flp-buttons button { flex: 1 1 auto; }
+
+/* ---------------------------------------------------------------- la fiche (fenêtre et journal) */
+.flp-fiche { font-family: var(--flp-text); font-size: 15px; line-height: 1.45; color: var(--flp-ink); }
+.flp-tete { text-align: center; padding: 2px 0 6px; }
+.flp-tete::before {
+  content: ""; display: block; height: 64px; max-width: 560px; margin: 0 auto -2px;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/top_border.webp") center / contain no-repeat;
+}
+.flp-fiche .flp-tete h1 { font-family: var(--flp-title); font-size: 34px; line-height: 1.05; text-transform: uppercase; text-align: center; margin: 4px 0 0; border: 0; }
+.flp-fiche .flp-soustitre { font-family: var(--flp-head); text-transform: uppercase; letter-spacing: 3px; color: var(--flp-g6); text-align: center; margin: 2px 0 4px; }
+.flp-fiche .flp-soustitre::after {
+  content: ""; display: block; width: 150px; height: 11px; margin: 6px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
+}
+.flp-fiche .flp-section h2 {
+  font-family: var(--flp-title); font-size: 22px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 18px 0 6px; border: 0;
+}
+.flp-fiche .flp-section h2::after {
+  content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
+}
+.flp-ligne { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 14px; padding: 7px 4px; border-bottom: 1px solid var(--flp-g2); transition: background .25s; }
+.flp-ligne:nth-child(even of .flp-ligne) { background: var(--flp-zebra); }
+.flp-lib { font-family: var(--flp-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--flp-g6); padding-top: 2px; }
+.flp-val { min-width: 0; }
+.flp-res + .flp-res { margin-top: 6px; padding-top: 6px; border-top: 1px dotted var(--flp-g2); }
+.flp-res b { font-weight: bold; }
+.flp-citation { font-style: italic; }
+.flp-col i { font-family: var(--flp-head); font-style: normal; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flp-g6); margin-right: 3px; }
+.flp-sep { color: var(--flp-g4); }
+.flp-txt { color: var(--flp-g6); font-size: 14px; }
+.flp-sous { list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--flp-g2); }
+.flp-sous li { margin: 3px 0; font-size: 14.5px; }
+.flp-sous-lib { font-family: var(--flp-head); font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flp-g6); margin-right: 4px; }
+.flp-malus { font-family: var(--flp-ui); font-size: 12px; color: var(--flp-accent); white-space: nowrap; }
+.flp-pied { text-align: center; font-style: italic; color: var(--flp-g6); margin-top: 16px; }
+@container (max-width: 560px) { .flp-ligne { grid-template-columns: 1fr; } }
+
+/* outils de la fenêtre : jets, dé de relance */
+.flp-jet, .flp-de {
+  display: inline-block; margin-left: 6px; font-family: var(--flp-ui); font-size: 11px; line-height: 1.5; white-space: nowrap; vertical-align: middle;
+  padding: 0 6px; border-radius: 9px; background: #e6e3de; color: #4a4542; text-transform: none; letter-spacing: 0; font-style: normal; font-weight: normal;
+}
+.flp-de { margin-left: 4px; background: transparent; border: 1px solid var(--flp-g4); }
+.fl-pieges a.flp-relancer { margin-left: 6px; color: var(--flp-g6); font-size: 13px; transition: color .15s, transform .25s var(--flp-ease); display: inline-block; }
+.fl-pieges a.flp-relancer:hover { color: var(--flp-accent); transform: rotate(-25deg) scale(1.15); }
+.flp-ligne.flp-flash { animation: flp-flash 1.1s var(--flp-ease); }
+
+/* ---------------------------------------------------------------- lieux tout faits */
+.flp-carte { margin: 8px 0 14px; text-align: center; }
+.flp-carte img {
+  max-width: 100%; height: auto; border: 6px solid transparent; cursor: zoom-in;
+  border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+  transition: filter .2s;
+}
+.flp-carte img:hover { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .25)); }
+.flp-histoire p { text-align: justify; margin: 6px 0; text-indent: 1.2em; }
+.flp-histoire p:first-of-type { text-indent: 0; }
+.flp-histoire p:first-of-type::first-letter { font-family: var(--flp-title); font-size: 2.6em; float: left; line-height: .85; margin: 4px 6px 0 0; }
+.flp-fiche ul.flp-pistes { margin: 4px 0 8px; padding-left: 20px; list-style-type: "✥  "; }
+.flp-fiche ul.flp-pistes li { margin: 4px 0; }
+.flp-fiche ul.flp-pistes li::marker { color: var(--flp-accent); }
+.flp-note {
+  margin: 14px 0 6px; padding: 8px 14px; background: color-mix(in srgb, var(--flp-sand) 16%, var(--flp-paper));
+  border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+.flp-note p { margin: 5px 0; }
+.flp-buttons.flp-haut { margin: 0 0 6px; }
+
+/* ---------------------------------------------------------------- les tables */
+.fl-pieges .flp-liste { list-style: none; margin: 0; padding: 0; }
+.flp-liste li { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 5px 6px; border-bottom: 1px solid var(--flp-g2); cursor: pointer; font-size: 14.5px; transition: background .15s, text-shadow .15s; }
+.flp-liste li span:first-child { flex: 1; min-width: 0; }
+.flp-liste li:hover { background: var(--flp-zebra); text-shadow: 0 0 6px color-mix(in srgb, var(--flp-teal) 60%, transparent); }
+.flp-liste li.sel { background: color-mix(in srgb, var(--flp-accent) 10%, var(--flp-paper)); box-shadow: inset 3px 0 0 var(--flp-accent); }
+.flp-tag {
+  font-family: var(--flp-ui); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; vertical-align: middle;
+  border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; color: var(--flp-g6); white-space: nowrap; font-style: normal;
+}
+.flp-essai {
+  margin: 12px 0; padding: 10px 14px; background: color-mix(in srgb, var(--flp-sand) 18%, var(--flp-paper));
+  border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+  animation: flp-enter .3s var(--flp-ease);
+}
+.fl-pieges table.flp-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 10px 0 0; font-family: var(--flp-text); font-size: 14.5px; }
+.fl-pieges .flp-table :is(thead, tbody, tr) { background: transparent; border: 0; }
+.fl-pieges .flp-table th {
+  position: sticky; top: -14px; z-index: 1; text-align: left; padding: 7px 8px 5px; background: var(--flp-paper); color: var(--flp-ink); text-shadow: none;
+  font-family: var(--flp-ui); font-weight: bold; font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flp-ink);
+}
+.fl-pieges .flp-table td { padding: 6px 8px; vertical-align: top; color: var(--flp-ink); border: 0; border-bottom: 1px solid var(--flp-g2); background: transparent; }
+.fl-pieges .flp-table tbody tr:nth-child(odd) td { background: var(--flp-zebra); }
+.fl-pieges .flp-table td.flp-plage { font-family: var(--flp-ui); font-weight: bold; white-space: nowrap; width: 60px; }
+
+/* ---------------------------------------------------------------- écran vide */
+.flp-empty { margin: auto; text-align: center; max-width: 480px; padding: 30px; }
+.flp-empty .flp-raven { width: 170px; opacity: .9; margin-bottom: 6px; border: 0; animation: flp-enter 1s var(--flp-ease); }
+.flp-empty button { margin-top: 12px; }
+
+/* ---------------------------------------------------------------- message du chat */
+.flp-chat { font-family: var(--flp-text); font-size: 14.5px; line-height: 1.4; }
+.flp-chat h3 { font-family: var(--flp-head); font-size: 14px; text-transform: uppercase; letter-spacing: .4px; text-align: center; margin: 0 0 6px; border: 0; }
+.flp-chat h3::after {
+  content: ""; display: block; width: 100px; height: 9px; margin: 3px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- animations */
+@keyframes flp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flp-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes flp-flash { 0% { background: color-mix(in srgb, var(--flp-accent) 18%, var(--flp-paper)); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .fl-pieges *, .flp-fiche * { animation: none !important; transition: none !important; }
+}
+
+/* ---------------------------------------------------------------- propre aux énigmes */
+.flp-gauche { overflow-y: auto; min-height: 0; padding: 10px 12px 18px; scrollbar-width: thin; scrollbar-color: var(--flp-g4) transparent; }
+.flp-filtres { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 8px; font-family: var(--flp-ui); font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; }
+.fl-pieges a.flp-filtre { color: var(--flp-g6); }
+.fl-pieges a.flp-filtre.active { color: var(--flp-accent); font-weight: bold; }
+.flp-liste li { flex-wrap: wrap; }
+.flp-liste li .flp-res { flex-basis: 100%; color: var(--flp-g6); font-size: 13px; font-style: italic; line-height: 1.3; }
+.flp-liste li.flp-rien { cursor: default; color: var(--flp-g6); font-style: italic; }
+.flp-diff { font-size: 11px; letter-spacing: 1px; color: var(--flp-accent); }
+.flp-vide { color: var(--flp-g4); }
+.flp-resume { text-align: center; font-style: italic; color: var(--flp-g6); margin: 4px 0 10px !important; }
+.flp-scene {
+  margin: 10px 0 12px; padding: 10px 16px; font-style: italic; background: color-mix(in srgb, var(--flp-sand) 16%, var(--flp-paper));
+  border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+.flp-aide-joueurs { margin: 12px auto; max-width: 560px; padding: 10px 18px; text-align: center; border-top: 2px solid var(--flp-ink); border-bottom: 2px solid var(--flp-ink); }
+.flp-aide-joueurs h3 { margin-bottom: 4px; }
+.flp-aide-joueurs p { font-style: italic; text-align: left; white-space: normal; }
+.flp-aide-joueurs p.flp-center { text-align: center; font-style: normal; }
+.flp-schema { margin: 10px auto; text-align: center; max-width: 380px; }
+.flp-schema svg { width: 100%; height: auto; }
+.flp-schema figcaption { font-style: italic; font-size: 13px; color: var(--flp-g6); }
+.fl-pieges table.flp-table, .flp-fiche table.flp-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; background: transparent; border: 0; }
+.flp-fiche .flp-table th { text-align: left; padding: 5px 7px; font-family: var(--flp-ui); font-size: 12px; text-transform: uppercase; border-bottom: 2px solid var(--flp-ink); background: transparent; color: var(--flp-ink); text-shadow: none; }
+.flp-fiche .flp-table td { padding: 5px 7px; vertical-align: top; border-bottom: 1px solid var(--flp-g2); }
+.flp-fiche .flp-table tbody tr:nth-child(odd) td { background: var(--flp-zebra); }
+.flp-fiche .flp-section p { margin: 5px 0; }
+.fl-pieges a.flp-mini { color: var(--flp-g6); margin-left: 4px; font-size: 12px; }
+.fl-pieges a.flp-mini:hover { color: var(--flp-accent); }
+.flp-accueil { max-width: 560px; margin: 40px auto; text-align: center; }
+.flp-devinette { text-align: center; }
+.flp-question { font-size: 18px; font-style: italic; margin: 6px 0 10px !important; }
+.flp-devs li .flp-tag { margin-left: auto; }
+.fl-pieges .flp-pistes li.flp-tire { color: var(--flp-accent); font-weight: bold; }
+.flp-poeme { font-style: italic; }
+.application.fl-pieges button:disabled { opacity: .5; cursor: default; }
