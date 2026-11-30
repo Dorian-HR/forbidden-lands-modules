@@ -223,7 +223,8 @@ function weaponSteps(item) {
     if (el?.linger) steps.push({ kind: "target", fx: el.linger, onHit: true, delay: 200 });
   } else if (ranged) {
     const bolt = el?.bolt ?? match?.ranged ?? DEFAULTS.ranged;
-    steps.push({ kind: el?.boltKind ?? "projectile", fx: bolt, wait: el?.boltKind === "orb" ? -50 : -500 });
+    const kind = el?.boltKind ?? (el ? null : match?.rangedKind) ?? "projectile";
+    steps.push({ kind, fx: bolt, wait: kind === "orb" ? -50 : -500, scale: el ? undefined : match?.rangedScale, speed: el ? undefined : match?.speed });
     steps.push({ kind: "target", fx: impact, onHit: true });
     if (el?.linger) steps.push({ kind: "target", fx: el.linger, onHit: true, delay: 200 });
   } else {
@@ -367,7 +368,7 @@ function addStep(seq, step, { source, targets, hit, isAttack, main, scale }) {
       break;
     case "orb":
       for (const t of targets) {
-        const e = base(seq.effect().file(file).atLocation(source).moveTowards(t, { ease: "easeInOutSine" }).moveSpeed(500)
+        const e = base(seq.effect().file(file).atLocation(source).moveTowards(t, { ease: "easeInOutSine" }).moveSpeed(step.speed ?? 500)
           .scaleToObject(0.8 * s).fadeIn(100).fadeOut(150));
         if (showMiss) e.missed(!hit);
       }

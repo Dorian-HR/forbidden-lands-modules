@@ -207,8 +207,8 @@ fx("Arme", [
   ["poing", "Arme – coup de poing", "jb2a.unarmed_strike.physical.01.blue"],
   ["fleche", "Arme – flèche", "jb2a.arrow.physical.white.01"],
   ["carreau", "Arme – carreau d'arbalète", "jb2a.bolt.physical.orange"],
-  ["bille", "Arme – pierre de fronde", "jb2a.bullet.01.orange"],
-  ["pierre", "Arme – pierre lancée", "jb2a.boulder.toss.02.01.stone.brown"],
+  ["bille", "Arme – pierre de fronde", "fl.pierre.fronde"],
+  ["pierre", "Arme – pierre lancée", "fl.pierre.fronde"],
   ["francisque", "Arme – hache lancée", "jb2a.throwable.throw.bomb.01.black"],
   ["impact", "Arme – impact", "jb2a.impact.005.orange"],
   ["griffe_monstre", "Monstre – griffe", "jb2a.melee_generic.creature_attack.claw.001.red"],
@@ -364,7 +364,9 @@ export const ELEMENTS = [
 /*  Armes (ordre : du plus précis au plus vague) */
 /* -------------------------------------------- */
 
-const W = (re, melee, ranged) => ({ re: new RegExp(re, "i"), melee, ranged });
+/** ranged : effet à distance ; opts.rangedKind / rangedScale / speed : réglage du projectile (ex. pierre qui vole). */
+const W = (re, melee, ranged, opts = {}) => ({ re: new RegExp(re, "i"), melee, ranged, ...opts });
+const CAILLOU = { rangedKind: "orb", rangedScale: 0.35, speed: 900 };
 
 export const WEAPONS = [
   W("deux mains.*(épée|epee)|(épée|epee).*deux mains|two-handed sword|greatsword", "Arme.epee_2m"),
@@ -375,8 +377,8 @@ export const WEAPONS = [
   W("javelot|throwing spear|javelin", "Arme.lance", "Arme.fleche"),
   W("arbal[eè]te|crossbow", null, "Arme.carreau"),
   W("\\barc\\b|bow|fl[eè]che|arrow", null, "Arme.fleche"),
-  W("fronde|sling", null, "Arme.bille"),
-  W("caillou|pierre|rock|stone", null, "Arme.pierre"),
+  W("fronde|sling", null, "Arme.bille", CAILLOU),
+  W("caillou|pierre|rock|stone", null, "Arme.pierre", CAILLOU),
   W("dague|couteau|dagger|knife", "Arme.dague", "Arme.dague_lancee"),
   W("fauchon|falchion", "Arme.fauchon"),
   W("cimeterre|scimitar", "Arme.cimeterre"),
@@ -434,7 +436,8 @@ export const CUSTOM_DB = {
   eclat: Object.fromEntries(["sang", "poison", "ombre", "acide"].map((k) => [k, `modules/fl-effets/assets/eclat_${k}.webm`])),
   nuage: { poison: "modules/fl-effets/assets/nuage_poison.webm" },
   brume: { sang: "modules/fl-effets/assets/brume_sang.webm" },
-  vrilles: { ombre: "modules/fl-effets/assets/vrilles_ombre.webm" }
+  vrilles: { ombre: "modules/fl-effets/assets/vrilles_ombre.webm" },
+  pierre: { fronde: "modules/fl-effets/assets/pierre_fronde.webm" }
 };
 
 /* -------------------------------------------- */
@@ -474,7 +477,7 @@ export const SONS = {
 };
 
 /** Nombre de versions de chaque son (lame.ogg, lame-2.ogg…) : on en tire une au hasard. */
-export const VARIANTES = {"whoosh_leger": 3, "whoosh_lourd": 3, "lame": 5, "chair": 3, "choc": 3, "morsure": 3, "rugissement": 5, "impact_fleche": 2, "parade": 5, "feu": 3, "glace": 3, "foudre": 3, "terre": 2, "vent": 2, "soin": 3, "magie": 2, "ombre": 4, "incantation": 1, "griffes": 1, "corde": 1, "arbalete": 1, "fronde": 1, "poison": 1, "incident": 1, "sang": 1, "brise": 1, "esprit": 1, "peur": 1};
+export const VARIANTES = {"whoosh_leger": 3, "whoosh_lourd": 3, "lame": 5, "chair": 3, "choc": 3, "brise": 1, "morsure": 3, "rugissement": 5, "impact_fleche": 2, "parade": 5, "feu": 2, "glace": 3, "foudre": 3, "terre": 2, "vent": 2, "soin": 3, "magie": 2, "ombre": 4, "incantation": 1, "griffes": 1, "corde": 1, "arbalete": 1, "fronde": 1, "poison": 1, "incident": 1, "sang": 1, "esprit": 1, "peur": 1};
 
 const LOURD = /deux mains|two-handed|great|hache|axe|marteau|hammer|masse|mace|massue|gourdin|club|fl[ée]au|flail|morgenstern|morningstar|hallebarde|halberd|pioche/i;
 const SON_ELEMENT = { feu: "feu", glace: "glace", foudre: "foudre", poison: "poison", acide: "poison", ombre: "ombre" };

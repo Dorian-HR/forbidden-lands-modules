@@ -1,23 +1,25 @@
 Sons du module fl-effets
 ========================
 
-Tous les sons enregistrés viennent de packs sous licence CC0 1.0 (domaine public) :
+Les sons enregistrés viennent de packs sous licence CC0 1.0 (domaine public) :
 https://creativecommons.org/publicdomain/zero/1.0/
 Aucune attribution n'est obligatoire ; merci quand même à leurs auteurs.
 
-- Kenney (www.kenney.nl) – RPG Audio : knifeSlice, chop
-    lame-5, impact_fleche
+- Kenney (www.kenney.nl) – RPG Audio : knifeSlice, knifeSlice2, chop
+    lame-5, chair (déchirure), choc (coup sec), impact_fleche
 - StarNinjas (opengameart.org) – 20 Sword Sound Effects (Attacks and Clashes)
-    lame, lame-2, lame-3, lame-4 ; parade, parade-2 … parade-5
+    lame, lame-2 … lame-4 ; parade, parade-2 … parade-5
 - artisticdude (opengameart.org) – RPG Sound Pack
-    whoosh_leger*, whoosh_lourd* (ralentis), morsure*, rugissement*, ombre*, magie, incantation
+    whoosh_leger*, whoosh_lourd*, morsure*, rugissement*, ombre*, magie, incantation
 - 150 Combat Sound Effects (opengameart.org, compilation CC0) :
-    Kenney – Impact Sounds : chair*, choc*
+    Kenney – Impact Sounds et RPG Audio : chair*, choc*
+    Cosmo Myzrail Gorynych (CoMiGo) – Bleeps and Bloops : brise (fracas)
     lentikula – Basic Spell Impacts : feu*, glace*, foudre*
     lentikula – Druid Spell Impacts : terre*, vent*, magie-2
     lentikula – Healing Spell Impacts : soin*
 
-Sons fabriqués pour le module (synthèse, sans enregistrement) :
-griffes, corde, arbalete, fronde, poison, incident, sang, brise, esprit, peur, impact_fleche-2
+Sons fabriqués pour le module (synthèse, sans enregistrement), seuls ou mêlés aux sons ci-dessus :
+griffes, corde, arbalete, fronde, poison, incident, sang, esprit, peur, brise, souffle des whoosh
 
-Les sons ont été coupés, raccourcis et mis au même volume.
+Les sons ont été coupés, raccourcis, égalisés (pour s'entendre aussi sur les haut-parleurs
+d'un portable) et mis au même volume.
