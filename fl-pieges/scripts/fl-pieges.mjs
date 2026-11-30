@@ -88,6 +88,7 @@ function piegeHTML(p, { outils = false, round = 0 } = {}) {
       ${ligne("Effet", avecBoutons(p.effet))}
       ${ligne("Repérer", esc(p.reperer))}
       ${ligne("Désamorcer", esc(p.desamorcer))}
+      ${p.magie ? ligne("Magie", esc(p.magie)) : ""}
       ${p.ou ? ligne("Où le placer", esc(p.ou)) : ""}
       ${p.note ? ligne("Note", esc(p.note)) : ""}
     </section>${pied}</div>`;
@@ -98,6 +99,7 @@ function piegeHTML(p, { outils = false, round = 0 } = {}) {
   return `<div class="flp-fiche">${tete}
     <section class="flp-section">
       ${ligne("Déclencheur", esc(p.declencheur))}
+      ${p.magie ? ligne("Magie", esc(p.magie)) : ""}
       ${p.ou ? ligne("Où le placer", esc(p.ou)) : ""}
       ${ligne("Quand il agit", `Chaque round, sur ${CARTES(p.cartes)}, avant ou après les personnages selon leurs cartes d'initiative.`)}
     </section>${suivi}
@@ -152,7 +154,7 @@ function remplir(t, G, rang, danger) {
     .replace(/\{MOD\}/g, mod ? ` (${mod > 0 ? "+" : "−"}${Math.abs(mod)})` : "")
     .replace(/\{(ATT|ZONE)(NU)?:([^}]*)\}/g, (_, k, nu, g) => att(k === "ZONE" ? n - 1 : n, g, !!nu))
     .replace(/\{TOX\}/g, G.toxicite[i]).replace(/\{PEUR\}/g, n).replace(/\{DUREE\}/g, G.durees[i])
-    .replace(/\{NB\}/g, G.nombres[i]).replace(/\{PROF\}/g, G.profondeurs[i]);
+    .replace(/\{NB\}/g, G.nombres[i]).replace(/\{PROF\}/g, G.profondeurs[i]).replace(/\{PUI\}/g, G.puissances?.[i] ?? danger + 2);
 }
 /** Un piège complet à partir d'un déclencheur et d'un effet du générateur. */
 function piegeGenere(G, { rang, danger, d, e }) {
@@ -164,7 +166,7 @@ function piegeGenere(G, { rang, danger, d, e }) {
   return { id: `gen-${d}-${e}`, genere: true, titre: `${E.nom} · ${D.nom}`, original: "", type, rang, danger, but: { b: "blesser", g: "gêner", x: "bloquer", c: "capturer" }[E.but] ?? "blesser",
     lieux: [], description: "", declencheur: f(D.texte), effet: f(E.texte),
     reperer: f(D.reperer ?? G.defaut[cote].reperer), desamorcer: f(D.desamorcer ?? G.defaut[cote].desamorcer),
-    ou: (G.ou[type]?.[rang - 1] ?? "").replace(/^./, (c) => c.toUpperCase()) + "." };
+    ou: (G.ou[type]?.[rang - 1] ?? "").replace(/^./, (c) => c.toUpperCase()) + (G.occupants?.length ? `. Aujourd'hui, on y trouve ${G.occupants[(d * 7 + e) % G.occupants.length]}.` : ".") };
 }
 
 async function journalPiege(p) {
