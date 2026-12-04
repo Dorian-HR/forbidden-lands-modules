@@ -1,0 +1,52 @@
+{
+  "id": "reforged-power-sorts-fr",
+  "title": "Reforged Power : sorts (FR)",
+  "description": "Compendium des 245 nouveaux sorts de Reforged Power 3.3 (Johan Ronnlund), traduits en français pour le système Forbidden Lands, avec un guide de la magie.",
+  "version": "1.5.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "DAC 3D"
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "forbidden-lands",
+        "type": "system",
+        "compatibility": {
+          "minimum": "12"
+        }
+      }
+    ]
+  },
+  "packs": [
+    {
+      "name": "sorts-reforged-power",
+      "label": "Reforged Power : Sorts",
+      "path": "packs/sorts-reforged-power",
+      "type": "Item",
+      "system": "forbidden-lands",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "guide-magie",
+      "label": "Reforged Power : Guide de la magie",
+      "path": "packs/guide-magie",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "url": "https://github.com/Dorian-HR/forbidden-lands-modules",
+  "manifest": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/reforged-power-sorts-fr/module.json",
+  "download": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/dist/reforged-power-sorts-fr.zip"
+}

@@ -6,6 +6,7 @@ Modules maison pour le système **Forbidden Lands** (Foundry VTT v13–v14), en 
 |---|---|---|
 | **fl-temps** – Le Temps des Contrées | Calendrier, lune, fêtes, météo avec effets visuels et sons | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-temps/module.json` |
 | **fl-effets** | Animations (JB2A / Sequencer) | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-effets/module.json` |
+| **reforged-power-sorts-fr** | Sorts de Reforged Power 3.3 en français + guide de la magie | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/reforged-power-sorts-fr/module.json` |
 | **fl-lieux** – Ambiances des lieux | Sons d'ambiance des lieux selon l'heure, la météo et la saison ; tavernes ; musiques de combat | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-lieux/module.json` |
 | **fl-actions** – Barre d'actions | Barre d'actions du token sélectionné | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-actions/module.json` |
 | **fl-combat** – Combat automatisé | Actions lentes/rapides, défense, dégâts, armure, soins | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-combat/module.json` |

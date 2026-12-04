@@ -1,0 +1,9 @@
+Reforged Power : sorts (FR)
+
+Traduction française des nouveaux sorts de Reforged Power 3.3, supplément de fan pour Forbidden Lands écrit par Johan Ronnlund. Icônes : game-icons.net (CC BY 3.0).
+
+Installation : dans Foundry, Installer un module, coller l'adresse du manifeste :
+https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/reforged-power-sorts-fr/module.json
+
+Importer les sorts : onglet Compendium, "Reforged Power : Sorts", bouton "Importer tout".
+Guide : compendium "Reforged Power : Guide de la magie".
