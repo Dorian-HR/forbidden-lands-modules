@@ -34,3 +34,7 @@ Toutes les recettes sont dans `scripts/recipes.mjs`.
 ```js
 FLEffets.play(item, true); // joue l'animation de l'objet, du jeton sélectionné vers les cibles
 ```
+
+
+## Sorts de Reforged Power (2.4.0)
+Les 245 nouveaux sorts de Reforged Power 3.3 ont chacun leur animation, reconnue par leur nom français ou anglais. Huit nouvelles écoles s'ajoutent, avec le cercle d'incantation le plus proche : Glace et Oniromancie (bleu), Nature et Essaim (métamorphose), Éléments (magie générale), Chant de magma (démoniaque), Mentalisme (symbolisme), Magnétisme (chant de pierre).

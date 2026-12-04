@@ -2,7 +2,7 @@
   "id": "fl-effets",
   "title": "Forbidden Lands – Effets",
   "description": "Animations et sons automatiques pour Forbidden Lands : attaques d'armes et de monstres selon leur élément (feu, glace, foudre, poison, acide, ombre), les 70 sorts du jeu avec le cercle d'incantation de leur école, le sang quand on prend des dégâts, et des bruitages (coups, parades, sorts, blessures) entendus par toute la table.",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "authors": [
     {
       "name": "DAC 3D"
