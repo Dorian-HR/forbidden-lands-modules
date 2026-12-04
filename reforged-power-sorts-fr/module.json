@@ -2,7 +2,7 @@
   "id": "reforged-power-sorts-fr",
   "title": "Reforged Power : sorts (FR)",
   "description": "Compendium des 245 nouveaux sorts de Reforged Power 3.3 (Johan Ronnlund), traduits en français pour le système Forbidden Lands, avec un guide de la magie.",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
