@@ -774,6 +774,10 @@ const GROUPES_PJ = [
   ["suivi", "Mes affaires", [["commandes", "Commandes"], ["carnet", "Carnet"]]],
   ["aide", "Aide", [["essentiel", "L'essentiel"], ["explications", "Les règles"]]]];
 
+/** Les joueurs voient-ils l'onglet « Prix » (tous les prix du livre) ? Réglage du MJ, non par défaut. */
+const prixPJ = () => { try { return !!game.settings.get(MOD, "prixJoueurs"); } catch { return false; } };
+const groupesUser = () => game.user.isGM ? GROUPES_MJ : GROUPES_PJ.filter(([gid]) => gid !== "prix" || prixPJ());
+
 class MarchandApp extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "fl-marchand", classes: ["fl-marchand"], tag: "div",
@@ -798,7 +802,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
   async _renderHTML() {
     ACHETEUR = game.actors.get(this.acheteur) ?? null;
     if (game.user.isGM) await majStocks();
-    const groupes = game.user.isGM ? GROUPES_MJ : GROUPES_PJ;
+    const groupes = groupesUser();
     let g = groupes.find(([, , p]) => p.some(([id]) => id === this.tab));
     if (!g) { g = groupes[0]; this.tab = g[2][0][0]; }
     const nav = groupes.map(([gid, label, pages]) => `<a class="flm-tab${g[0] === gid ? " active" : ""}" data-tab="${pages[0][0]}" data-groupe="${gid}"><span>${label}</span></a>`).join("");
@@ -895,7 +899,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
     const e = etat(); const lieu = this.lieuBoutique;
     const ouvrir = game.user.isGM ? `<label class="flm-inline">Échoppe ouverte aux joueurs : <select data-path="ouvert"><option value="">— aucune —</option>${e.ordre.map((id) => `<option value="${id}" ${e.ouvert === id ? "selected" : ""}>${esc(e.lieux[id]?.nom)}</option>`).join("")}</select></label>` : "";
     if (!lieu) return `<div class="flm-scroll"><div class="flm-empty"><img class="flm-raven" src="${SYS_ART}/ravens/raven3.webp" alt=""><h2>Aucune échoppe ouverte</h2>
-      ${game.user.isGM ? `<p>Créez un lieu dans l'onglet <a data-tab="lieux">Lieux</a> (ou importez ceux de la campagne, ou faites passer un colporteur), puis ouvrez-le ici : les joueurs le verront chez eux.</p>${ouvrir}` : `<p>Le MJ n'a ouvert aucune échoppe pour le moment. Vous pouvez consulter <a data-tab="tarifs">tous les prix</a>.</p>`}</div></div>`;
+      ${game.user.isGM ? `<p>Créez un lieu dans l'onglet <a data-tab="lieux">Lieux</a> (ou importez ceux de la campagne, ou faites passer un colporteur), puis ouvrez-le ici : les joueurs le verront chez eux.</p>${ouvrir}` : `<p>Le MJ n'a ouvert aucune échoppe pour le moment. ${prixPJ() ? `Vous pouvez consulter <a data-tab="tarifs">tous les prix</a>.` : "Revenez quand vous serez dans un lieu où l'on vend quelque chose."}</p>`}</div></div>`;
     const enVente = TARIFS.filter((t) => t.enBoutique && statut(t, lieu).ok);
     const dispo = this.#chercher(enVente);
     const indispo = TARIFS.filter((t) => t.enBoutique && !statut(t, lieu).ok).length;
@@ -945,7 +949,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
       <div class="flm-head"><h2>${esc(lieu.nom)}</h2>${ouvrir}
         <p class="flm-sub">${esc(lieu.taille || "")}${esc(bourseM)}</p>${marchands ? `<p class="flm-center">${marchands}</p>` : ""}
         ${lieu.notes ? `<p class="flm-hint flm-center">${esc(lieu.notes)}</p>` : ""}${cotesHTML(lieu, game.user.isGM)}
-        ${indispo ? `<p class="flm-hint flm-center">${indispo} objets ne sont pas en vente ici cette semaine : voir <a data-tab="tarifs" data-lieu-voir="${lieu.id}">tous les prix</a> pour savoir pourquoi, ou les commander à un artisan.</p>` : ""}</div>
+        ${indispo ? `<p class="flm-hint flm-center">${indispo} objets ne sont pas en vente ici cette semaine${game.user.isGM || prixPJ() ? ` : voir <a data-tab="tarifs" data-lieu-voir="${lieu.id}">tous les prix</a> pour savoir pourquoi, ou les commander à un artisan` : " : demandez au MJ si un artisan peut vous en fabriquer"}.</p>` : ""}</div>
       ${occ.length ? `<h4>D'occasion</h4><table class="flm-table">${occ.map((o) => `<tr data-k="occ:${o.id}"><td>${esc(o.nom)}${o.qte > 1 ? ` <span class="flm-hint">× ${o.qte}</span>` : ""}</td><td class="flm-price"><b>${prixTxt(o.prix)}</b></td><td><span class="flm-hint">racheté aux aventuriers</span></td><td><button type="button" class="flm-add" data-add-occ="${o.id}" title="Ajouter au panier"><i class="fa-solid fa-plus"></i></button></td></tr>`).join("")}</table>` : ""}
       ${this.#cats(enVente)}${this.#table(dispo, lieu, { achat: true })}</div>
       <div class="flm-side">${panier}</div></div>`;
@@ -1073,7 +1077,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
     const liste = e.commandes.filter(mien).slice().reverse();
     const reste = (c) => { const j = (c.pret - game.time.worldTime) / DAY; return j <= 0 ? "prête" : j < 1 ? "moins d'un jour" : `${Math.ceil(j)} jour${Math.ceil(j) > 1 ? "s" : ""}`; };
     return `<div class="flm-scroll"><div class="flm-head"><h2>Commandes à un artisan</h2>
-      <p class="flm-sub">Pour commander : dans la boutique ou « Tous les prix », cliquez sur un objet puis sur « Commander ». Le délai est le temps de fabrication du livre (deux Quarts de travail par jour, Manuel p. 179), compté sur le calendrier${tempsActif() ? "" : " (sans fl-temps, le MJ remet l'objet quand il le veut)"}.</p></div>
+      <p class="flm-sub">Pour commander : ${game.user.isGM || prixPJ() ? "dans la boutique ou « Tous les prix »" : "dans la boutique (ou demandez au MJ)"}, cliquez sur un objet puis sur « Commander ». Le délai est le temps de fabrication du livre (deux Quarts de travail par jour, Manuel p. 179), compté sur le calendrier${tempsActif() ? "" : " (sans fl-temps, le MJ remet l'objet quand il le veut)"}.</p></div>
       ${liste.length ? `<table class="flm-table"><thead><tr><th>Pour</th><th>Objet</th><th>Où</th><th>Payé</th><th>État</th><th></th></tr></thead><tbody>${liste.map((c) => `<tr data-k="c:${c.id}" class="${c.statut === "livrée" ? "flm-off" : ""}">
         <td>${esc(c.nom)}</td><td>${c.qte > 1 ? `${c.qte} × ` : ""}${esc(T.get(c.tid)?.nom)}</td><td>${esc(c.lieu)}</td><td class="flm-price">${prixTxt(c.prix)}</td>
         <td>${c.statut === "en cours" ? `en cours, ${reste(c)}` : esc(c.statut)}</td>
@@ -1228,7 +1232,8 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
       await saveEtat(e); return this.render();
     }
     if (d.tab === "milice" && game.user.isGM) chercherPortraits().then(appMaj);
-    if (d.groupe) { const gr = (game.user.isGM ? GROUPES_MJ : GROUPES_PJ).find(([id]) => id === d.groupe); if (gr?.[2].some(([id]) => id === this.tab)) return; }
+    if (d.groupe) { const gr = groupesUser().find(([id]) => id === d.groupe); if (gr?.[2].some(([id]) => id === this.tab)) return; }
+    if (d.tab === "tarifs" && !game.user.isGM && !prixPJ()) return;
     if (d.tab) { this.tab = d.tab; if (d.lieuVoir) this.lieuVu = d.lieuVoir; return this.render(); }
     if (d.cat != null) { this.cat = d.cat; return this.render(); }
     if (d.why) { this.ouverts.has(d.why) ? this.ouverts.delete(d.why) : this.ouverts.add(d.why); return this.render(); }
@@ -1544,6 +1549,7 @@ function open() { app ??= new MarchandApp(); app.render({ force: true }); }
 
 Hooks.once("init", () => {
   game.settings.register(MOD, "etat", { scope: "world", config: false, type: Object, default: {}, onChange: () => appMaj() });
+  game.settings.register(MOD, "prixJoueurs", { name: "Les joueurs voient « Tous les prix »", hint: "Décoché : l'onglet Prix (la liste de tous les prix du livre) n'est visible que par le MJ. Les joueurs ne voient que ce qui est en vente là où ils se trouvent.", scope: "world", config: true, type: Boolean, default: false, onChange: () => appMaj() });
   game.settings.register(MOD, "portraits", { name: "Dossier des portraits des gardes", hint: "Les portraits sont fournis avec le module. Pour en mettre d'autres, indiquez ici un dossier de vos données Foundry avec des images nommées comme les gardes (brenna.webp, orvik.png…).", scope: "world", config: true, type: String, default: "fl-portraits/gardes", onChange: () => chercherPortraits().then(appMaj) });
   game.settings.register(MOD, "regles", { scope: "world", config: false, type: Object, default: {}, onChange: () => appMaj() });
   game.keybindings.register(MOD, "open", { name: "Ouvrir le Marchand", editable: [{ key: "KeyM", modifiers: ["Alt"] }], onDown: () => { open(); return true; } });
