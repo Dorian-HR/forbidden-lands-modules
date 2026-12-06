@@ -28,7 +28,7 @@
 .fl-lieux .fll-music-top { display: flex; align-items: center; gap: 8px; }
 .fl-lieux .fll-music-top .fll-now { flex: 1; font-size: 12px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fl-lieux .fll-music-top button { flex: 0 0 28px; height: 24px; margin: 0; padding: 0; line-height: 22px; }
-.fl-lieux .fll-humeurs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.fl-lieux .fll-humeurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .fl-lieux .fll-humeurs button { margin: 0; padding: 0 4px; line-height: 24px; font-size: 12px; white-space: nowrap; overflow: hidden; }
 .fl-lieux .fll-humeurs button.active { background: #7a1f12; color: #fff; border-color: #c9a45c; }
 .fl-lieux .fll-humeurs button.vide { opacity: .45; }

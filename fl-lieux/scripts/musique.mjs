@@ -15,6 +15,7 @@ export const HUMEURS = [
   { id: "exploration", label: "Exploration", icon: "fa-compass" },
   { id: "voyage", label: "Voyage", icon: "fa-person-hiking" },
   { id: "discussion", label: "Discussion", icon: "fa-comments" },
+  { id: "enquete", label: "Enquête", icon: "fa-magnifying-glass" },
   { id: "mystere", label: "Mystère", icon: "fa-eye" },
   { id: "tension", label: "Tension", icon: "fa-heart-pulse" },
   { id: "combat", label: "Combat", icon: "fa-khanda" },
@@ -31,16 +32,24 @@ const DEVINE = [
   [/ravens?.?lament|lament|complainte|deuil|sorrow/i, "tristesse"],
   [/ride.?into.?dawn|ravens?.?flight|journey|voyage|road/i, "voyage"],
   [/dark.?woods|blood.?mist|dread|tension|danger/i, "tension"],
+  [/investigat|detective|enqu[eê]te|enigm|puzzle/i, "enquete"],
   [/stillmist|mist|brume|mystery|myst/i, "mystere"],
   [/druids?.?cove|stonegarden|calm|calme|peace/i, "calme"],
   [/forbb?idden.?lands|theme|explor/i, "exploration"]
 ];
-const devine = (nom) => DEVINE.find(([re]) => re.test(nom))?.[1] ?? "exploration";
+const devine = (nom) => {
+  // musiques libres du module fl-lieux-musique-libre : « humeur--titre.ogg »
+  const pre = nom.split("/").pop().match(/^([a-z]+)--/)?.[1];
+  if (pre && HUMEURS.some((h) => h.id === pre)) return pre;
+  return DEVINE.find(([re]) => re.test(nom))?.[1] ?? "exploration";
+};
+/** Musiques libres de droits (module public fl-lieux-musique-libre). */
+const DOSSIER_LIBRE = "modules/fl-lieux-musique-libre/musique";
 
 /** Musiques de combat libres de droits fournies avec le module. */
 const COMBATS_MODULE = [0, 1, 2, 3, 4].map((i) => `modules/${MOD}/assets/sons/combat_${i}.ogg`);
 
-const titre = (path) => decodeURIComponent(path.split("/").pop()).replace(/\.(ogg|mp3|wav|webm|m4a|flac|opus)$/i, "")
+const titre = (path) => decodeURIComponent(path.split("/").pop()).replace(/\.(ogg|mp3|wav|webm|m4a|flac|opus)$/i, "").replace(/^[a-z]+--/, "")
   .replace(/^\d+[-_ .]*/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 let morceaux = [];     // { path, titre, humeur, officiel }
@@ -64,6 +73,14 @@ export async function indexer() {
   const dossier = dossierMusique();
   const tags = reglage("musiqueTags", {}) ?? {};
   const liste = [];
+  const FPc = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+  if (game.modules?.get("fl-lieux-musique-libre")?.active && reglage("musiqueLibre", true)) {
+    try {
+      const res = await FPc.browse("data", DOSSIER_LIBRE);
+      for (const f of (res.files ?? []).filter((f) => /\.ogg$/i.test(f)).sort())
+        liste.push({ path: f, titre: titre(f), humeur: tags[f] ?? devine(decodeURIComponent(f)), officiel: false });
+    } catch (e) { console.warn("fl-lieux | musiques libres introuvables", e); }
+  }
   if (dossier) {
     try {
       const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
@@ -153,5 +170,6 @@ export function enregistrerReglages(onChange) {
   game.settings.register(MOD, "musiqueDossier", { name: "Dossier de musique", hint: "Dossier de vos données Foundry contenant vos musiques (par exemple la bande originale de Forbidden Lands). Les morceaux sont rangés par humeur d'après leur titre ; vous pouvez changer l'humeur de chacun dans la fenêtre des ambiances.", scope: "world", config: true, type: String, default: "", filePicker: "folder", onChange: () => indexer().then(onChange) });
   game.settings.register(MOD, "musiqueVolume", { name: "Volume de la musique (%)", scope: "client", config: false, type: Number, default: 50, onChange: () => { regleVolume(); onChange(); } });
   game.settings.register(MOD, "musiqueCombatModule", { name: "Ajouter les musiques de combat du module", hint: "Cinq musiques de combat libres de droits, en plus de celles de votre dossier.", scope: "world", config: true, type: Boolean, default: true, onChange: () => indexer().then(onChange) });
+  game.settings.register(MOD, "musiqueLibre", { name: "Ajouter les musiques libres de droits", hint: "Si le module « Forbidden Lands – Musiques libres » est activé : ses 27 morceaux (CC0) s'ajoutent à ceux de votre dossier.", scope: "world", config: true, type: Boolean, default: true, onChange: () => indexer().then(onChange) });
   game.settings.register(MOD, "musiqueTags", { scope: "world", config: false, type: Object, default: {} });
 }

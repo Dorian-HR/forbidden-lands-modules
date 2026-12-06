@@ -2,7 +2,7 @@
   "id": "fl-lieux",
   "title": "Forbidden Lands – Ambiances des lieux",
   "description": "Ambiances sonores des lieux des Contrées Interdites (village, taverne, forge, crypte, mine, antre de dragon, Brume Écarlate…). Placées sur la carte comme des sons d'ambiance de Foundry, elles changent selon le Quart de la journée et la météo du module « Le Temps des Contrées ». Cloches du Matin et du Soir, glas, et couche de tension pour le MJ. Musique d'ambiance par humeur (calme, exploration, voyage, discussion, mystère, tension, combat, tristesse) depuis votre propre dossier de musique. Par défaut, tout ne s'entend que sur l'ordinateur du MJ.",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "authors": [
     {
       "name": "DAC 3D"
