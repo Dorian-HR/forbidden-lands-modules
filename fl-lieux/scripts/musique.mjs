@@ -56,8 +56,12 @@ const volume = () => Math.max(0, Math.min(1, Number(reglage("musiqueVolume", 50)
 const pourTous = () => reglage("ecoute", "mj") === "tous";
 
 /** Lit le dossier de musique choisi par le MJ. */
+/** Module privé du MJ contenant sa musique (jamais publié), utilisé si aucun dossier n'est choisi. */
+const DOSSIER_PRIVE = "modules/fl-lieux-musique/musique";
+const dossierMusique = () => String(reglage("musiqueDossier", "")).trim() || (game.modules?.get("fl-lieux-musique")?.active ? DOSSIER_PRIVE : "");
+
 export async function indexer() {
-  const dossier = String(reglage("musiqueDossier", "")).trim();
+  const dossier = dossierMusique();
   const tags = reglage("musiqueTags", {}) ?? {};
   const liste = [];
   if (dossier) {
@@ -83,7 +87,7 @@ export const etat = () => ({
   titre: courant ? (morceaux.find((m) => m.path === courant.path)?.titre ?? titre(courant.path)) : null,
   morceaux: morceaux.map((m) => ({ ...m, joue: courant?.path === m.path })),
   parHumeur: Object.fromEntries(HUMEURS.map((h) => [h.id, morceaux.filter((m) => m.humeur === h.id).length])),
-  dossier: String(reglage("musiqueDossier", "")).trim()
+  dossier: dossierMusique()
 });
 
 /** Choisit un morceau de l'humeur, sans rejouer les derniers entendus. */
@@ -108,7 +112,7 @@ export async function jouer(humeur, path = null) {
   const m = path ? morceaux.find((x) => x.path === path) : choisir(humeur);
   if (!m) {
     const h = HUMEURS.find((x) => x.id === humeur);
-    if (!String(reglage("musiqueDossier", "")).trim())
+    if (!dossierMusique())
       ui.notifications.warn(`Aucune musique « ${h?.label ?? humeur} » : vous n'avez pas encore choisi de dossier de musique. Cliquez sur « Choisir le dossier de musique… » dans la fenêtre des ambiances.`, { permanent: false });
     else ui.notifications.warn(`Aucune musique « ${h?.label ?? humeur} » dans votre dossier. Ouvrez la liste des morceaux pour donner cette humeur à l'un d'eux.`);
     return;
