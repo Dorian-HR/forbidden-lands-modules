@@ -1,0 +1,26 @@
+{
+  "id": "fl-lieux-musique-libre-2",
+  "title": "Forbidden Lands – Musiques libres 2",
+  "description": "24 musiques libres de droits (CC0) de plus pour le lecteur de musique de « Ambiances des lieux » (fl-lieux) : combat, calme, exploration, voyage.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Dorian"
+    }
+  ],
+  "relationships": {
+    "requires": [
+      {
+        "id": "fl-lieux",
+        "type": "module"
+      }
+    ]
+  },
+  "url": "https://github.com/Dorian-HR/forbidden-lands-modules",
+  "manifest": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-lieux-musique-libre-2/module.json",
+  "download": "https://github.com/Dorian-HR/forbidden-lands-modules/raw/main/dist/fl-lieux-musique-libre-2.zip"
+}

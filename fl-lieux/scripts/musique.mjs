@@ -43,8 +43,6 @@ const devine = (nom) => {
   if (pre && HUMEURS.some((h) => h.id === pre)) return pre;
   return DEVINE.find(([re]) => re.test(nom))?.[1] ?? "exploration";
 };
-/** Musiques libres de droits (module public fl-lieux-musique-libre). */
-const DOSSIER_LIBRE = "modules/fl-lieux-musique-libre/musique";
 
 /** Musiques de combat libres de droits fournies avec le module. */
 const COMBATS_MODULE = [0, 1, 2, 3, 4].map((i) => `modules/${MOD}/assets/sons/combat_${i}.ogg`);
@@ -74,12 +72,14 @@ export async function indexer() {
   const tags = reglage("musiqueTags", {}) ?? {};
   const liste = [];
   const FPc = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
-  if (game.modules?.get("fl-lieux-musique-libre")?.active && reglage("musiqueLibre", true)) {
+  // Tous les modules de musiques libres activés : fl-lieux-musique-libre, fl-lieux-musique-libre-2, -3…
+  const libres = reglage("musiqueLibre", true) ? [...(game.modules?.values?.() ?? [])].filter((m) => /^fl-lieux-musique-libre(-\d+)?$/.test(m.id) && m.active) : [];
+  for (const m of libres) {
     try {
-      const res = await FPc.browse("data", DOSSIER_LIBRE);
+      const res = await FPc.browse("data", `modules/${m.id}/musique`);
       for (const f of (res.files ?? []).filter((f) => /\.ogg$/i.test(f)).sort())
         liste.push({ path: f, titre: titre(f), humeur: tags[f] ?? devine(decodeURIComponent(f)), officiel: false });
-    } catch (e) { console.warn("fl-lieux | musiques libres introuvables", e); }
+    } catch (e) { console.warn(`fl-lieux | musiques libres introuvables (${m.id})`, e); }
   }
   if (dossier) {
     try {
