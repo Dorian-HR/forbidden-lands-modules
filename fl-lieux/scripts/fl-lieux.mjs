@@ -238,7 +238,8 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
       combat: Musique.etat().humeur === "combat" ? (Musique.etat().titre ?? "Combat") : null,
       musique: (() => { const m = Musique.etat(); return { ...m,
         humeurs: Musique.HUMEURS.map((h) => ({ ...h, n: m.parHumeur[h.id] ?? 0, active: m.humeur === h.id })),
-        liste: this.listeOuverte ? m.morceaux.map((x) => ({ ...x, choix: Musique.HUMEURS.map((h) => ({ ...h, sel: h.id === x.humeur })) })) : null,
+        liste: this.listeOuverte ? m.morceaux.map((x) => ({ ...x, ecarte: x.humeur === "aucune",
+          choix: [...Musique.HUMEURS, { id: "aucune", label: "— Écartée —" }].map((h) => ({ ...h, sel: h.id === x.humeur })) })) : null,
         listeOuverte: !!this.listeOuverte, nb: m.morceaux.length, volume: game.settings.get(MOD, "musiqueVolume"), ecoute: ecouteTous() ? "toute la table" : "vous seul" }; })(),
       master: game.settings.get(MOD, "volume"),
       groups: GROUPS.map((g) => ({ ...g, lieux: Object.entries(LIEUX).filter(([, l]) => l.group === g.id).map(([id, l]) => ({ id, ...l })) }))

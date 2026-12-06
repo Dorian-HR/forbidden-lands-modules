@@ -11,20 +11,15 @@ Elles ont été mises au même volume ; les plus courtes ont été répétées p
 - Ditty At The Camp — Eldritch Grim — https://opengameart.org/content/viking-tales
 
 ## Enquête
+- Mysterious — nene — https://opengameart.org/content/mysterious
 - Unsolved Investigation — isaiah658 — https://opengameart.org/content/unsolved-investigation
-- Investigation — wipics — https://opengameart.org/content/investigation
-- Searching — yd — https://opengameart.org/content/searching
 
 ## Mystère
-- Mysterious — nene — https://opengameart.org/content/mysterious
 - Arcanum — vitalezzz — https://opengameart.org/content/arcanum
-- Sirens in Darkness — cynicmusic — https://opengameart.org/content/sirens-in-darkness
 - Cathedral — Umplix — https://opengameart.org/content/cathedral-0
 
 ## Tension
 - Eyes in the Shadows — Tsorthan Grove — https://opengameart.org/content/eyes-in-the-shadows
-- Horror Atmosphere — SubspaceAudio — https://opengameart.org/content/horror-atmosphere
-- Creepy — TokyoGeisha — https://opengameart.org/content/creepy
 - Insistent: background loop — yd — https://opengameart.org/content/insistent-background-loop
 - Medieval Standoff — Umplix — https://opengameart.org/content/medieval-standoff
 - Something Approaches — Eldritch Grim — https://opengameart.org/content/viking-tales
@@ -33,6 +28,4 @@ Elles ont été mises au même volume ; les plus courtes ont été répétées p
 - Long Winter — Indieteur — https://opengameart.org/content/long-winter
 - Medieval: Defeat Theme — RandomMind — https://opengameart.org/content/medieval-defeat-theme
 - Sadness — Kistol — https://opengameart.org/content/sadness
-- Contemplation — Joth — https://opengameart.org/content/contemplation-0
-- Emotional piano loop — extenz — https://opengameart.org/content/emotional-piano-loop
 - Ending Scene — nene — https://opengameart.org/content/ending-scene

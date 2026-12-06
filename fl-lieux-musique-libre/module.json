@@ -1,8 +1,8 @@
 {
   "id": "fl-lieux-musique-libre",
   "title": "Forbidden Lands – Musiques libres",
-  "description": "27 musiques libres de droits (CC0) rangées par humeur — calme, exploration, voyage, discussion, enquête, mystère, tension, tristesse — pour le lecteur de musique de « Ambiances des lieux » (fl-lieux).",
-  "version": "1.0.0",
+  "description": "24 musiques libres de droits (CC0) rangées par humeur — calme, exploration, voyage, discussion, enquête, mystère, tension, tristesse — pour le lecteur de musique de « Ambiances des lieux » (fl-lieux).",
+  "version": "1.1.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"

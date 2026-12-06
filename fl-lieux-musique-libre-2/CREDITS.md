@@ -15,7 +15,6 @@ Elles ont été mises au même volume ; les plus courtes ont été répétées p
 
 ## Calme
 - A New Town (RPG Theme) — cynicmusic — https://opengameart.org/content/a-new-town-rpg-theme
-- Another August — cynicmusic — https://opengameart.org/content/another-august
 - Fantasy: Rising Moon — RandomMind — https://opengameart.org/content/fantasy-rising-moon
 - Meadow Thoughts — Écrivain — https://opengameart.org/content/meadow-thoughts
 - Medieval Theme — Umplix — https://opengameart.org/content/medieval-theme
@@ -33,4 +32,3 @@ Elles ont été mises au même volume ; les plus courtes ont été répétées p
 - Determined to Fly — OwlishMedia — https://opengameart.org/content/determined-to-fly
 - To The Wind — Bobjt — https://opengameart.org/content/to-the-wind
 - Vikings At Shore — Eldritch Grim — https://opengameart.org/content/viking-tales
-- Winter Wind — wipics — https://opengameart.org/content/winter-wind

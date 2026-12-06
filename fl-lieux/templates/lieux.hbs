@@ -44,7 +44,7 @@
     {{#if musique.liste}}
     <div class="fll-music-liste">
       {{#each musique.liste}}
-      <div class="fll-morceau{{#if joue}} joue{{/if}}">
+      <div class="fll-morceau{{#if joue}} joue{{/if}}{{#if ecarte}} ecarte{{/if}}">
         <button type="button" data-action="musiqueMorceau" data-path="{{path}}" data-tooltip="Jouer ce morceau"><i class="fa-solid fa-play"></i></button>
         <span>{{titre}}</span>
         <select class="fll-humeur" data-path="{{path}}">{{#each choix}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select>

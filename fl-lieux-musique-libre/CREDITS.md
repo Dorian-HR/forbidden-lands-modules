@@ -15,7 +15,6 @@ Elles ont été mises au même volume, et les plus courtes (des boucles) répét
 - Town Theme RPG — cynicmusic — https://opengameart.org/content/town-theme-rpg
 
 ## Voyage
-- The Wind — Loyalty Freak Music — https://opengameart.org/content/the-wind
 - Greyarms — Tozan — https://opengameart.org/content/greyarms
 - Celtic Loop — stereoscopic — https://opengameart.org/content/celtic-loop
 
@@ -27,12 +26,10 @@ Elles ont été mises au même volume, et les plus courtes (des boucles) répét
 - Medieval: Minstrel Dance — RandomMind — https://opengameart.org/content/medieval-minstrel-dance
 
 ## Enquête
-- Crystal Cave (song18) — cynicmusic — https://opengameart.org/content/crystal-cave-song18
-- Mystical Enigmatic Background Music — CleytonKauffman — https://opengameart.org/content/mystical-enigmatic-background-music
+- Shrine — yd — https://opengameart.org/content/shrine
 
 ## Mystère
 - Dark Shrine Loop — qubodup — https://opengameart.org/content/dark-shrine-loop
-- Shrine — yd — https://opengameart.org/content/shrine
 
 ## Tension
 - Dark Forest Theme — cynicmusic — https://opengameart.org/content/dark-forest-theme
