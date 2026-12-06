@@ -224,7 +224,7 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const s of list) { if (!byKey.has(s.key)) byKey.set(s.key, []); byKey.get(s.key).push(s); }
     const sounds = [...byKey.entries()].map(([key, items], i) => {
       const vols = items.map((x) => x.vol);
-      return { key, gi: i, label: items[0].label, icon: items[0].icon, whole: items[0].whole, playing: items[0].playing, count: items.length,
+      return { key, gi: i, label: items[0].label, icon: items[0].icon, whole: items[0].whole, playing: items[0].playing, count: items.length, nombre: items.length,
         multi: items.length > 1, ids: items.map((x) => x.id).join(","), id: items[0].id,
         vol: Math.round(vols.reduce((a, b) => a + b, 0) / vols.length), mixed: new Set(vols).size > 1,
         open: this.ouverts.has(key), items: items.map((x, k) => ({ ...x, num: k + 1 })) };

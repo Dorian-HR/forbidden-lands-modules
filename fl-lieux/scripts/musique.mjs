@@ -108,7 +108,9 @@ export async function jouer(humeur, path = null) {
   const m = path ? morceaux.find((x) => x.path === path) : choisir(humeur);
   if (!m) {
     const h = HUMEURS.find((x) => x.id === humeur);
-    ui.notifications.warn(`Aucune musique « ${h?.label ?? humeur} ». Choisissez le dossier de musique dans la fenêtre, ou changez l'humeur d'un morceau.`);
+    if (!String(reglage("musiqueDossier", "")).trim())
+      ui.notifications.warn(`Aucune musique « ${h?.label ?? humeur} » : vous n'avez pas encore choisi de dossier de musique. Cliquez sur « Choisir le dossier de musique… » dans la fenêtre des ambiances.`, { permanent: false });
+    else ui.notifications.warn(`Aucune musique « ${h?.label ?? humeur} » dans votre dossier. Ouvrez la liste des morceaux pour donner cette humeur à l'un d'eux.`);
     return;
   }
   humeurActive = m.humeur;
