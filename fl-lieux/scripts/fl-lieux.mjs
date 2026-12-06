@@ -4,6 +4,7 @@
  * le module change leur fichier selon le Quart de la journée et baisse les lieux en plein air sous la pluie.
  */
 import { LIEUX, GROUPS, BOOK_SCENES, COMBATS } from "./lieux.mjs";
+import * as Musique from "./musique.mjs";
 
 const MOD = "fl-lieux";
 const SRC = (f) => `modules/${MOD}/assets/sons/${f}.ogg`;
@@ -30,6 +31,8 @@ function weatherFactor(lieu, w) {
   return k;
 }
 
+/** Qui entend les ambiances, cloches et musiques : le MJ seul (par défaut) ou toute la table. */
+const ecouteTous = () => { try { return game.settings.get(MOD, "ecoute") === "tous"; } catch { return false; } };
 const master = () => (game.settings.get(MOD, "volume") ?? 100) / 100;
 
 function wanted(doc, t = now()) {
@@ -74,7 +77,7 @@ async function sync(volumeOnly = false) {
 
 function ringBell(kind = "cloche") {
   const data = { src: SRC(kind), volume: Math.min(1, (kind === "glas" ? 0.75 : 0.55) * master()), loop: false, channel: "environment" };
-  foundry.audio.AudioHelper.play(data, true);
+  foundry.audio.AudioHelper.play(data, ecouteTous());
 }
 
 /* -------------------------------------------- */
@@ -148,6 +151,12 @@ async function toggleTension() {
 const combatDoc = () => canvas.scene?.sounds.find((d) => d.getFlag(MOD, "combat"));
 /** Lance une musique de combat (au hasard, ou la n°idx) ; si une joue déjà et qu'on ne demande rien, l'arrête. */
 async function toggleCombat(idx = null, { quiet = false } = {}) {
+  // La musique de combat passe désormais par le lecteur de musique (humeur « Combat »).
+  const old = combatDoc(); if (old) await old.delete();
+  if (Musique.etat().humeur === "combat" && idx === null) { await Musique.arreter(); if (!quiet) ui.notifications.info("La musique de combat s'arrête."); return; }
+  return Musique.jouer("combat");
+}
+async function toggleCombatAncien(idx = null, { quiet = false } = {}) {
   if (!canvas.scene) return;
   const doc = combatDoc();
   if (doc && idx === null) { await doc.delete(); if (!quiet) ui.notifications.info("La musique de combat s'arrête."); return; }
@@ -164,7 +173,7 @@ async function toggleCombat(idx = null, { quiet = false } = {}) {
   }
   if (!quiet) ui.notifications.info(`Musique de combat : ${COMBATS[idx]}`);
 }
-async function stopCombat() { const doc = combatDoc(); if (doc) await doc.delete(); }
+async function stopCombat() { const doc = combatDoc(); if (doc) await doc.delete(); if (Musique.etat().humeur === "combat") await Musique.arreter(); }
 
 /* -------------------------------------------- */
 /*  La fenêtre                                  */
@@ -187,7 +196,13 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
       pan: LieuxApp.#pan,
       tension: () => toggleTension().then(() => app?.render()),
       combat: () => toggleCombat().then(() => app?.render()),
-      combatNext: () => toggleCombat((((combatDoc()?.getFlag(MOD, "combat")?.idx ?? -1) + 1) % COMBATS.length)).then(() => app?.render()),
+      combatNext: () => Musique.suivant(),
+      musique: (e, t) => Musique.etat().humeur === t.dataset.humeur ? Musique.arreter() : Musique.jouer(t.dataset.humeur),
+      musiqueSuivant: () => Musique.suivant(),
+      musiqueStop: () => Musique.arreter(),
+      musiqueDossier: LieuxApp.#choisirDossier,
+      musiqueListe: function () { this.listeOuverte = !this.listeOuverte; this.render(); },
+      musiqueMorceau: (e, t) => Musique.jouer(null, t.dataset.path),
       cloche: () => ringBell("cloche"),
       glas: () => ringBell("glas")
     }
@@ -220,7 +235,11 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
       scene: canvas.scene?.name ?? "—",
       sounds,
       tension: !!tensionDoc(),
-      combat: combatDoc() ? COMBATS[combatDoc().getFlag(MOD, "combat")?.idx ?? 0] : null,
+      combat: Musique.etat().humeur === "combat" ? (Musique.etat().titre ?? "Combat") : null,
+      musique: (() => { const m = Musique.etat(); return { ...m,
+        humeurs: Musique.HUMEURS.map((h) => ({ ...h, n: m.parHumeur[h.id] ?? 0, active: m.humeur === h.id })),
+        liste: this.listeOuverte ? m.morceaux.map((x) => ({ ...x, choix: Musique.HUMEURS.map((h) => ({ ...h, sel: h.id === x.humeur })) })) : null,
+        listeOuverte: !!this.listeOuverte, nb: m.morceaux.length, volume: game.settings.get(MOD, "musiqueVolume"), ecoute: ecouteTous() ? "toute la table" : "vous seul" }; })(),
       master: game.settings.get(MOD, "volume"),
       groups: GROUPS.map((g) => ({ ...g, lieux: Object.entries(LIEUX).filter(([, l]) => l.group === g.id).map(([id, l]) => ({ id, ...l })) }))
     };
@@ -236,6 +255,13 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
       m.addEventListener("input", () => { if (lab) lab.textContent = `${m.value} %`; });
       m.addEventListener("change", async () => { await game.settings.set(MOD, "volume", Number(m.value)); await sync(true); });
     }
+    const mv = el.querySelector(".fll-music-vol");
+    if (mv) {
+      const lab = el.querySelector(".fll-music-vol-val");
+      mv.addEventListener("input", () => { if (lab) lab.textContent = `${mv.value} %`; });
+      mv.addEventListener("change", () => game.settings.set(MOD, "musiqueVolume", Number(mv.value)));
+    }
+    for (const sel of el.querySelectorAll(".fll-humeur")) sel.addEventListener("change", () => Musique.changerHumeur(sel.dataset.path, sel.value));
     // volume d'une ambiance, ou de tout un groupe d'ambiances identiques (data-ids)
     for (const r of el.querySelectorAll(".fll-vol")) {
       const lab = r.parentElement.querySelector(".fll-vol-val");
@@ -266,6 +292,11 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const doc = canvas.scene.sounds.get(target.dataset.id);
     if (doc) await doc.delete();
     this.render();
+  }
+  static async #choisirDossier() {
+    const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+    new FP({ type: "folder", current: game.settings.get(MOD, "musiqueDossier") || "",
+      callback: async (path) => { await game.settings.set(MOD, "musiqueDossier", path); } }).render(true);
   }
   static async #removeGroup(event, target) {
     const ids = target.dataset.ids.split(",");
@@ -346,14 +377,45 @@ Hooks.once("init", () => {
   game.settings.register(MOD, "volume", { name: "Volume des ambiances de lieux (%)", hint: "Volume général de toutes les ambiances de lieux, pour toute la table. Chaque joueur peut aussi régler son propre niveau avec le curseur « Environnement » de Foundry.", scope: "world", config: true, type: Number, default: 100, range: { min: 0, max: 150, step: 5 }, onChange: () => { sync(true); app?.rendered && app.render(); } });
   game.settings.register(MOD, "bells", { name: "Cloches du Matin et du Soir", hint: "Quand une scène contient un village, une chapelle ou un château, la cloche sonne au début du Matin et du Soir, pour tout le monde.", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MOD, "suggest", { name: "Proposer l'ambiance des scènes des livres", hint: "À l'ouverture d'une scène des livres (Les Fossés, Âprepierre, Pélagie…), le MJ reçoit un message pour lui donner son ambiance.", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MOD, "ecoute", { name: "Qui entend les ambiances et la musique", hint: "« Seulement le MJ » : les ambiances des lieux, la tension, les cloches et la musique ne sortent que sur l'ordinateur du MJ (pratique si vous jouez autour d'une table ou partagez votre son). « Toute la table » : chaque joueur les entend chez lui.", scope: "world", config: true, type: String, choices: { mj: "Seulement le MJ", tous: "Toute la table" }, default: "mj", requiresReload: true });
+  Musique.enregistrerReglages(() => app?.rendered && app.render());
+  patchEcoute();
   game.settings.register(MOD, "combatAuto", { name: "Musique de combat automatique", hint: "Quand le MJ lance un combat (Commencer le combat), une musique de combat démarre au hasard ; elle s'arrête quand le combat est terminé.", scope: "world", config: true, type: Boolean, default: true });
 });
 
-Hooks.on("combatStart", (combat) => { if (isActiveGM() && game.settings.get(MOD, "combatAuto") && combat.scene?.id === canvas.scene?.id) (combatDoc() ? Promise.resolve() : toggleCombat(null, { quiet: true })).then(() => app?.rendered && app.render()); });
-Hooks.on("deleteCombat", (combat) => { if (isActiveGM() && game.settings.get(MOD, "combatAuto")) stopCombat().then(() => app?.rendered && app.render()); });
+let avantCombat = null; // humeur à reprendre après le combat
+Hooks.on("combatStart", (combat) => {
+  if (!isActiveGM() || !game.settings.get(MOD, "combatAuto") || combat.scene?.id !== canvas.scene?.id) return;
+  const h = Musique.etat().humeur; if (h === "combat") return;
+  avantCombat = h; Musique.jouer("combat");
+});
+Hooks.on("deleteCombat", () => {
+  if (!isActiveGM() || !game.settings.get(MOD, "combatAuto") || Musique.etat().humeur !== "combat") return;
+  const h = avantCombat; avantCombat = null;
+  h ? Musique.jouer(h) : Musique.arreter();
+});
+
+/**
+ * « Seulement le MJ » : chez les joueurs, les sons posés par ce module (ambiances, tension, ancienne musique de combat)
+ * ne sont jamais audibles. Les autres sons d'ambiance de Foundry ne changent pas.
+ */
+function patchEcoute() {
+  if (game.user?.isGM || ecouteTous()) return;
+  const cls = foundry.canvas?.placeables?.AmbientSound ?? CONFIG.AmbientSound?.objectClass;
+  if (!cls) return;
+  let proto = cls.prototype, desc = null;
+  while (proto && !(desc = Object.getOwnPropertyDescriptor(proto, "isAudible"))) proto = Object.getPrototypeOf(proto);
+  if (!desc?.get) return console.warn("fl-lieux | impossible de réserver les ambiances au MJ (isAudible introuvable)");
+  Object.defineProperty(cls.prototype, "isAudible", {
+    configurable: true,
+    get() { return this.document?.flags?.[MOD] ? false : desc.get.call(this); }
+  });
+}
 
 Hooks.once("ready", () => {
-  globalThis.flLieux = { open, ringBell, toggleTension, toggleCombat, stopCombat, sync, LIEUX };
+  if (game.user.isGM) Musique.indexer();
+  Musique.onMusique(() => app?.rendered && app.render());
+  globalThis.flLieux = { open, ringBell, toggleTension, toggleCombat, stopCombat, sync, LIEUX, musique: Musique };
   sync(); suggestForBookScene();
 });
 

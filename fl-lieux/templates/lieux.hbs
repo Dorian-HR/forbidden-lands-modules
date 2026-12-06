@@ -8,12 +8,46 @@
     </div>
     <div class="fll-buttons">
       <button type="button" data-action="tension" class="{{#if tension}}active{{/if}}" data-tooltip="Couche de tension sur toute la scène (battements, bourdon grave)"><i class="fa-solid fa-heart-pulse"></i> Tension</button>
-      <button type="button" data-action="combat" class="{{#if combat}}active{{/if}}" data-tooltip="{{#if combat}}En cours : {{combat}} — cliquer pour arrêter{{else}}Musique de combat (au hasard){{/if}}"><i class="fa-solid fa-khanda"></i> Combat</button>
-      {{#if combat}}<button type="button" data-action="combatNext" data-tooltip="Autre musique de combat"><i class="fa-solid fa-forward"></i></button>{{/if}}
       <button type="button" data-action="cloche" data-tooltip="Faire sonner la cloche pour tout le monde"><i class="fa-solid fa-bell"></i></button>
       <button type="button" data-action="glas" data-tooltip="Sonner le glas (une mort, un enterrement)"><i class="fa-solid fa-bell-slash"></i> Glas</button>
     </div>
   </header>
+
+  <section class="fll-music">
+    <div class="fll-music-top">
+      <b><i class="fa-solid fa-music"></i> Musique</b>
+      <span class="fll-now">{{#if musique.titre}}<i class="fa-solid fa-play"></i> {{musique.titre}}{{else}}<em>silence</em>{{/if}}</span>
+      {{#if musique.humeur}}
+      <button type="button" data-action="musiqueSuivant" data-tooltip="Autre morceau de la même humeur"><i class="fa-solid fa-forward"></i></button>
+      <button type="button" data-action="musiqueStop" data-tooltip="Arrêter la musique (fondu)"><i class="fa-solid fa-stop"></i></button>
+      {{/if}}
+    </div>
+    <div class="fll-humeurs">
+      {{#each musique.humeurs}}
+      <button type="button" data-action="musique" data-humeur="{{id}}" class="{{#if active}}active{{/if}}{{#unless n}} vide{{/unless}}" data-tooltip="{{label}} : {{n}} morceau(x){{#if active}} — cliquer pour arrêter{{/if}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>
+      {{/each}}
+    </div>
+    <div class="fll-volume" data-tooltip="Volume de la musique (entendue par {{musique.ecoute}})">
+      <i class="fa-solid fa-music"></i>
+      <input type="range" class="fll-music-vol" min="0" max="100" step="5" value="{{musique.volume}}">
+      <span class="fll-music-vol-val">{{musique.volume}} %</span>
+    </div>
+    <div class="fll-music-bas">
+      <a data-action="musiqueDossier"><i class="fa-solid fa-folder-open"></i> {{#if musique.dossier}}{{musique.dossier}}{{else}}Choisir le dossier de musique…{{/if}}</a>
+      <a data-action="musiqueListe"><i class="fa-solid fa-list"></i> {{musique.nb}} morceaux {{#if musique.listeOuverte}}▴{{else}}▾{{/if}}</a>
+    </div>
+    {{#if musique.liste}}
+    <div class="fll-music-liste">
+      {{#each musique.liste}}
+      <div class="fll-morceau{{#if joue}} joue{{/if}}">
+        <button type="button" data-action="musiqueMorceau" data-path="{{path}}" data-tooltip="Jouer ce morceau"><i class="fa-solid fa-play"></i></button>
+        <span>{{titre}}</span>
+        <select class="fll-humeur" data-path="{{path}}">{{#each choix}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+  </section>
 
   <div class="fll-scroll">
     {{#if sounds.length}}

@@ -36,7 +36,8 @@ Merci à leurs auteurs. Mixés, bouclés et égalisés pour ce module.
 - mouettes : https://freesound.org/s/317676/
 - moulin : https://freesound.org/s/263583/
 - murmures : https://freesound.org/s/175944/
-- paturages : https://freesound.org/s/136248/
+- paturages (nuit, rivières) : https://freesound.org/s/136248/
+- paturages_jour : troupeau https://freesound.org/s/759900/ (Sacha.Julien), vaches https://freesound.org/s/646637/ (lascia), vent https://freesound.org/s/397091/
 - port : https://freesound.org/s/208074/
 - prison : https://freesound.org/s/72851/
 - scie : https://freesound.org/s/383725/
