@@ -1,0 +1,47 @@
+/* Forbidden Lands – Cornechamps : mise en page des journaux, reprise du système Forbidden Lands
+   (papier, encre noire, rouge sang, polices IM Fell, cadres encrés du système installé). */
+.flc-page {
+  --flc-ink: var(--color-theme-text, #222020);
+  --flc-paper: var(--color-theme-background, #fff);
+  --flc-accent: var(--color-theme-accent, #a00404);
+  --flc-g2: var(--color-theme-gray-200, #dddddd);
+  --flc-g6: var(--color-theme-gray-600, #707070);
+  --flc-sand: var(--color-theme-alt-1000, #bcb192);
+  --flc-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --flc-title: "IM Fell Three Line Pica", "IM Fell DW Pica", Georgia, serif;
+  --flc-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  --flc-ui: Author, Signika, "Helvetica Neue", sans-serif;
+  font-family: var(--flc-text); font-size: 15px; line-height: 1.45; color: var(--flc-ink);
+}
+.flc-page h2 { font-family: var(--flc-title); font-size: 20px; text-transform: uppercase; text-align: center; border: 0; margin: 16px 0 6px; color: var(--flc-ink); }
+.flc-page h2::after {
+  content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
+}
+.flc-page h3 { font-family: var(--flc-head); font-size: 16px; text-transform: uppercase; letter-spacing: .4px; color: var(--flc-accent); border: 0; margin: 4px 0; }
+.flc-page h4 { font-family: var(--flc-ui); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--flc-g6); border: 0; margin: 0 0 4px; }
+.flc-page p { text-align: justify; margin: 6px 0; }
+.flc-page .flc-petit { font-size: 13.5px; color: var(--flc-g6); }
+.flc-page ul { margin: 4px 0 8px; padding-left: 20px; list-style-type: "✥  "; }
+.flc-page ul li { margin: 4px 0; }
+.flc-page ul li::marker { color: var(--flc-accent); }
+.flc-encart {
+  margin: 12px 0; padding: 8px 14px; background: color-mix(in srgb, var(--flc-sand) 14%, var(--flc-paper));
+  border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+.flc-encart.flc-read { background: color-mix(in srgb, var(--flc-sand) 24%, var(--flc-paper)); }
+.flc-encart.flc-read p { font-size: 16px; }
+.flc-encart.flc-read h4 { color: var(--flc-accent); }
+.flc-encart.flc-tuto { background: color-mix(in srgb, var(--flc-sand) 6%, var(--flc-paper)); border-left: 3px solid var(--flc-ink); }
+.flc-encart.flc-quete h4 { color: var(--flc-accent); }
+.flc-encart.flc-stat { background: transparent; }
+.flc-page table.flc-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 8px 0; font-size: 14px; }
+.flc-page .flc-table :is(thead, tbody, tr) { background: transparent; border: 0; }
+.flc-page .flc-table th { text-align: left; padding: 5px 8px; font-family: var(--flc-ui); font-size: 12px; text-transform: uppercase; color: var(--flc-ink); background: transparent; border: 0; border-bottom: 2px solid var(--flc-ink); text-shadow: none; }
+.flc-page .flc-table td { padding: 5px 8px; vertical-align: top; border: 0; border-bottom: 1px solid var(--flc-g2); color: var(--flc-ink); }
+.flc-page .flc-table.flc-legende td:first-child { width: 2em; font-family: var(--flc-head); color: var(--flc-accent); }
+.flc-page .flc-carte { text-align: center; }
+.flc-page .flc-carte img {
+  max-width: 100%; height: auto; border: 6px solid transparent;
+  border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}

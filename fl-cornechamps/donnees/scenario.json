@@ -1,0 +1,335 @@
+{
+ "format": "fl-cornechamps",
+ "version": 1,
+ "journal": "Cornechamps : la nuit des loups",
+ "pages": [
+  {
+   "name": "En bref",
+   "html": "<p>La journée se joue avec les scènes 1 à 6. La soirée et la nuit se jouent avec les scènes 7 à 9 (prévenir le village, la nuit des loups, la fuite vers les Fossés). On passe de 1 h 40 de préparation à près de <b>deux heures</b> de vie de village, avec <b>une mini-quête par personnage</b>. Chacune prépare une conséquence pendant l'attaque.</p><p>Naëlor et Aërin commencent à la <b>ferme du druide</b>. Orya arrive à Cornechamps par le marché, à midi, et se fait embaucher par un fermier dont les moutons disparaissent. Tout le monde se retrouve le soir : Orya revient blessé chez le guérisseur, au moment où la nuit tombe.</p><h2>Le déroulé</h2><table class=\"flc-table\"><thead><tr><th>Moment</th><th>Scène</th><th>Qui</th><th>Durée</th></tr></thead><tbody><tr><td>Matin</td><td>1. La ferme du druide : la routine, les plantes</td><td>Naëlor, Aërin</td><td>15 min</td></tr><tr><td>Midi</td><td>2. Le marché : commissions, rumeurs, un étranger</td><td>Aërin, Orya</td><td>20 min</td></tr><tr><td>Début d'après-midi</td><td>3. L'atelier de Hulda : l'arc, le bâton, Ysolt</td><td>Aërin</td><td>20 min</td></tr><tr><td>Après-midi</td><td>4. Les moutons d'Ottar : la traque</td><td>Orya</td><td>40 min</td></tr><tr><td>Fin d'après-midi</td><td>5. Bertil revient blessé : le moment de Naëlor</td><td>Naëlor</td><td>20 min</td></tr><tr><td>Crépuscule</td><td>6. Orya, blessé, frappe à la porte : la rencontre</td><td>Tous</td><td>20 min</td></tr><tr><td>Nuit</td><td>7. Prévenir, l'attaque, la fuite (scènes 7 à 9)</td><td>Tous</td><td>1 h 45</td></tr></tbody></table><h2>Conseils de jeu</h2><ul><li><b>Alternez</b> : 3 à 5 minutes par personnage, puis coupez sur un moment de tension. Les scènes 2, 3 et 4 se jouent en parallèle : un joueur attend, les autres écoutent, et rien n'est perdu.</li><li><b>Aucune mini-quête n'est obligatoire.</b> Si une scène traîne, passez à la suivante : les conséquences de l'attaque s'adaptent à ce qui a été fait.</li><li><b>Plantez les graines</b> : l'étrange silence des chiens, la flèche à plumes noires, les loups qui hurlent trop près. Tout le monde les entend, personne ne les relie.</li><li><b>Le village doit être aimable.</b> Plus les joueurs s'attachent à Hulda, Ysolt, Ottar et les autres, plus la nuit fera mal.</li></ul>"
+  },
+  {
+   "name": "Les habitants (la journée)",
+   "html": "<p class=\"flc-petit\">Les nouveaux visages de cette partie. Bertil, Hulda, Gorm, Mila et Skrat sont décrits dans la page « Les habitants (la nuit) ».</p><h2>Ottar Barbe-Courte, fermier</h2><p>Cinquante ans, râleur, jamais sans son chapeau de feutre. Dix-sept moutons disparus en trois semaines, il perd la tête et dort à moitié dehors. Il ne croit pas aux loups : « Un loup, ça ne ramasse pas la corde. »</p><ul><li><i>« Un étranger ? Tu sais courir derrière un mouton, au moins ? »</i></li><li><i>« Pas de sang, pas de laine, rien. Ils partent, voilà tout. Comme si on les appelait. »</i></li><li><i>« Trouve-moi la bête, et tu dors au chaud et tu manges. Marché conclu ? »</i></li></ul><h2>Ysolt, l'apprentie de Hulda</h2><p>Vingt-trois ans, rieuse, un tablier couvert de sciure et des boucles qui s'en échappent. Elle s'ennuie à Cornechamps et a décidé que le disciple du guérisseur est la seule chose intéressante du coin.</p><ul><li><i>« Oh ! On m'avait dit que tu étais discret. On m'a menti, ça se voit à tes yeux. »</i></li><li><i>« Tu sais te servir de ça ? Un bâton, c'est comme un arc, ça se tient avec douceur. »</i></li><li><i>« Ma mère disait qu'une broche perdue porte malheur. Et moi, je suis très superstitieuse. »</i></li></ul><h2>Astrid, la marchande de baies</h2><p>Ronde, rouge de joues, la langue la plus rapide du marché. Elle vend des baies, de la confiture et surtout des rumeurs. Tout ce qui s'est passé à Cornechamps depuis dix ans passe par son étal.</p><ul><li><i>« Goûte, goûte ! C'est pour rien, tu me raconteras d'où tu viens. »</i></li><li><i>« Ton maître ne sort plus de ses herbes ? Il va finir par prendre racine, lui aussi. »</i></li><li><i>« Hier soir, tous les chiens se sont tus d'un coup. Ça, c'est pas normal. »</i></li></ul><h2>Jorun, le passeur</h2><p>Un vieux bonhomme taiseux qui pêche depuis sa barque, les mains tordues par le froid. Il a vu la forêt de l'autre côté de la rivière, la nuit : des feux, très loin, qui bougent.</p><ul><li><i>« Du poisson ? Non. J'ai repêché ça. »</i></li><li><i>« Des feux sur l'autre rive, trois nuits d'affilée. Pas des bûcherons. Les bûcherons ne chantent pas. »</i></li><li><i>« La barque tient quatre. Cinq, si on ne bouge pas. »</i></li></ul><h2>Récapitulatif des mini-quêtes</h2><table class=\"flc-table\"><thead><tr><th>Personnage</th><th>Mini-quête</th><th>Jets clés</th><th>Conséquence pendant l'attaque</th></tr></thead><tbody><tr><td>Naëlor</td><td>Le remède de nuit-noire</td><td>Survie, Érudition, Soigner</td><td>Bertil guéri ou mourant. Naëlor pleinement combatif ou épuisé.</td></tr><tr><td>Aërin</td><td>La broche d'Ysolt</td><td>Manipulation, Perception</td><td>Ysolt piégée dans la ruine. Un bonus s'il a gagné sa confiance.</td></tr><tr><td>Orya</td><td>Les moutons d'Ottar</td><td>Survie, Furtivité, Combat</td><td>Le Borgne est tué ou en fuite. Orya arrive blessé, mais il connaît déjà les traces.</td></tr></tbody></table>"
+  },
+  {
+   "name": "Les habitants (la nuit)",
+   "html": "<p class=\"flc-petit\">Petites descriptions et répliques prêtes à l'emploi. Le profil des combattants est dans la page « Profils ».</p><h2>Bertil, le bûcheron blessé</h2><p>La cinquantaine, large comme une porte, une barbe rousse grisonnante. Il a peur et le cache sous des jurons. Il doit beaucoup à Naëlor, qui a soigné sa femme autrefois.</p><ul><li><i>« Guérisseur ! Ouvre, par le Corbeau, ouvre ! »</i></li><li><i>« Des petits… des dizaines… sur des loups. Ils m'ont laissé partir. Ils <u>riaient</u>. »</i></li><li><i>« J'ai prévenu Gorm, il m'a ri au nez. Il dit que j'avais bu. »</i></li><li><i>« En aval, les Fossés. À un jour, peut-être deux. Ils ont des murs, là-bas. »</i></li></ul><h2>Hulda, la tourneuse</h2><p>Petite, sèche, les mains couvertes de copeaux. Elle fabrique arcs, bâtons et manches d'outils. Elle aime Naëlor mais n'aime pas qu'on la paie en retard. Bavarde : elle sait tout ce qui se dit au village.</p><ul><li><i>« Ah, le petit du guérisseur. Ton maître te laisse sortir seul, maintenant ? »</i></li><li><i>« L'arc m'a pris deux jours de plus. Deux jours, ça se paie. »</i></li><li><i>« Les loups hurlent toutes les nuits, et chaque nuit un peu plus près. Gorm dit que c'est la saison. »</i></li><li><i>« Ce vieux livre ? Il cale ma table depuis dix ans. Personne ne sait le lire. »</i></li></ul><h2>Gorm, le chef de la milice</h2><p>Grand, sûr de lui, une vieille cotte de cuir et une lance qu'il n'a jamais vraiment utilisée. Il méprise les étrangers et se méfie du guérisseur, ce demi-elfe qui « fait pousser des choses bizarres ».</p><ul><li><i>« Des gobelins ? Ici ? Ils n'oseraient pas. »</i></li><li><i>« Un elfe qui arrive le soir même où Bertil se fait attaquer… Drôle de hasard. »</i></li><li><i>« (pendant l'attaque) Aux ponts ! Tenez les ponts ! … Par tous les dieux, ils sont combien ? »</i></li><li><i>« (à la fin) C'est vous qui les avez amenés ! Toi, l'elfe, et ton ami le sorcier ! »</i></li></ul><h2>Mila, la fille de Bertil</h2><p>Douze ans, curieuse, intrépide. Elle a suivi son père à la maison aux plantes et observe Orya avec fascination : elle n'a jamais vu d'elfe. Pendant l'attaque, elle peut se perdre et devenir une personne à sauver.</p><ul><li><i>« T'as des oreilles comme les renards. C'est vrai que vous vivez mille ans ? »</i></li><li><i>« Ton loup, il mord ? Je peux le caresser ? »</i></li><li><i>« (pendant l'attaque) Papa ! Où est papa ? »</i></li></ul><h2>Skrat, le chef gobelin</h2><p>Petit, couturé de cicatrices, monté sur un énorme loup gris aux yeux jaunes. Un collier de dents humaines. Il rit tout le temps. Il veut le bétail, le grain et tout ce qui brille.</p><ul><li><i>« Hi hi… Les grandes-oreilles ! Ça vaut cher, les grandes-oreilles… »</i></li><li><i>« Prenez les bêtes ! Brûlez le reste ! »</i></li><li><i>« Cours, l'elfe, cours ! Skrat aime quand ça court ! »</i></li></ul>"
+  },
+  {
+   "name": "La carte annotée",
+   "html": "<p class=\"flc-petit\">Les repères rouges suivent les lieux du scénario. Les emplacements sont indicatifs : si une maison ou un étal vous convient mieux ailleurs, déplacez-le sans scrupule.</p><p class=\"flc-carte\"><img src=\"modules/fl-cornechamps/assets/cartes/ov.webp\"></p><table class=\"flc-table flc-legende\"><tbody><tr><td><b>A</b></td><td>Ferme du druide : la maison aux plantes (carte 1)</td></tr><tr><td><b>B</b></td><td>Le marché, sur la rive ouest (carte 2)</td></tr><tr><td><b>C</b></td><td>Le grand pont</td></tr><tr><td><b>D</b></td><td>Le cœur du village : milice et chaumières (carte 3)</td></tr><tr><td><b>E</b></td><td>La vieille ruine : la broche d'Ysolt</td></tr></tbody></table><table class=\"flc-table flc-legende\"><tbody><tr><td><b>F</b></td><td>Ferme d'Ottar, maison nord du hameau (carte 4)</td></tr><tr><td><b>G</b></td><td>Atelier de Hulda, maison sud du hameau</td></tr><tr><td><b>H</b></td><td>Les enclos clôturés : les moutons d'Ottar</td></tr><tr><td><b>I</b></td><td>Le pont est, vers la ferme du druide</td></tr></tbody></table><h2>Au sud : la piste d'Orya</h2><p class=\"flc-carte\"><img src=\"modules/fl-cornechamps/assets/cartes/south.webp\"></p><table class=\"flc-table flc-legende\"><tbody><tr><td><b>J</b></td><td>La mare : un cerf dévoré, des traces de loups et de petits pieds nus</td></tr><tr><td><b>K</b></td><td>Le défilé rocheux : la route du sud, par où Orya arrive</td></tr></tbody></table>"
+  },
+  {
+   "name": "Les quatre cartes en détail",
+   "html": "<h2>Carte 1 : la ferme du druide</h2><p class=\"flc-carte\"><img src=\"modules/fl-cornechamps/assets/cartes/m1.webp\"></p><table class=\"flc-table flc-legende\"><tbody><tr><td><b>1</b></td><td>Maison aux plantes : Naëlor, Aërin, la salle de soins</td></tr><tr><td><b>2</b></td><td>Jardin médicinal nord : racine amère</td></tr><tr><td><b>3</b></td><td>Jardin médicinal sud</td></tr><tr><td><b>4</b></td><td>Puits et charrette : l'eau pour le remède</td></tr><tr><td><b>5</b></td><td>Séchoir : mousse de séchoir</td></tr><tr><td><b>6</b></td><td>Arche de bois, le coin de méditation de Naëlor</td></tr><tr><td><b>7</b></td><td>Remise d'outils : de quoi se défendre</td></tr></tbody></table><h2>Carte 2 : le marché et le pont</h2><p class=\"flc-carte\"><img src=\"modules/fl-cornechamps/assets/cartes/m2.webp\"></p><table class=\"flc-table flc-legende\"><tbody><tr><td><b>1</b></td><td>Arrivée d'Orya, côté est du pont</td></tr><tr><td><b>2</b></td><td>Étal d'Astrid : baies et rumeurs</td></tr><tr><td><b>3</b></td><td>Le grand pont : première vague de l'attaque</td></tr><tr><td><b>4</b></td><td>Barque de Jorun : l'issue de secours</td></tr><tr><td><b>5</b></td><td>Étal du marchand méfiant</td></tr><tr><td><b>6</b></td><td>Tente où Ottar harangue le marché</td></tr><tr><td><b>7</b></td><td>Place du marché : Aërin et Orya peuvent s'y croiser</td></tr></tbody></table><h2>Carte 3 : le cœur du village</h2><p class=\"flc-carte\"><img src=\"modules/fl-cornechamps/assets/cartes/m3.webp\"></p><table class=\"flc-table flc-legende\"><tbody><tr><td><b>1</b></td><td>La vieille ruine : la broche d'Ysolt, la flèche noire</td></tr><tr><td><b>2</b></td><td>Maison de Gorm et poste de la milice</td></tr><tr><td><b>3</b></td><td>Puits du village : lieu de rendez-vous à l'alerte</td></tr><tr><td><b>4</b></td><td>Chaumière de Bertil et Mila</td></tr><tr><td><b>5</b></td><td>Grande chaumière sud : le grain, incendiée à la deuxième vague</td></tr><tr><td><b>6</b></td><td>Chaumières de l'ouest : les villageois</td></tr></tbody></table><h2>Carte 4 : le hameau</h2><p class=\"flc-carte\"><img src=\"modules/fl-cornechamps/assets/cartes/m4.webp\"></p><table class=\"flc-table flc-legende\"><tbody><tr><td><b>1</b></td><td>Ferme d'Ottar (maison nord)</td></tr><tr><td><b>2</b></td><td>Enclos clôturé : les moutons disparus</td></tr><tr><td><b>3</b></td><td>Atelier de Hulda (maison sud) : arcs, bâtons</td></tr><tr><td><b>4</b></td><td>Puits</td></tr><tr><td><b>5</b></td><td>Table de travail : Ysolt y travaille par beau temps</td></tr><tr><td><b>6</b></td><td>Planches de frêne empilées</td></tr></tbody></table>"
+  },
+  {
+   "name": "Scène 1 : la ferme du druide",
+   "html": "<p><b>Qui :</b> Naëlor, Aërin. <b>Lieu :</b> carte 1. <b>Moment :</b> le matin, la journée de travail commence.</p><div class=\"flc-encart flc-read\"><h4>À lire aux joueurs</h4><p><i>Le soleil dépasse à peine la forêt. La rosée tient encore sur les planches du jardin, entre les rangs de racines pâles et de feuilles amères. La grande maison respire, les volets ouverts, la fumée monte droit. Dans l'appentis, les herbes sèchent par bottes entières. Tout est calme. Trop calme, diraient plus tard certains.</i></p></div><p><b>Naëlor</b> est à son plan de travail, au milieu des fioles. <b>Aërin</b> arrose les rangs et range la réserve. C'est une routine, jouée comme un petit tutoriel du quotidien :</p><ul><li><b>Le jardin médicinal</b> : le joueur d'Aërin choisit une tâche (arroser, cueillir, désherber). Un jet de <b>Survie</b> ou d'<b>Artisanat</b> pour bien la faire. Un échec : une plante abîmée, que Naëlor réprimande en soupirant.</li><li><b>Le cahier de Naëlor</b> : une liste de plantes, de remèdes, de patients du village. Elle pose le cadre : ce druide soigne tout le monde, et on lui doit tous quelque chose.</li><li><b>La commande de Hulda</b> : Naëlor a fait réparer l'arc d'Aërin et commandé un bâton à Hulda. À aller chercher cet après-midi. D'ici là, Aërin doit aussi passer au marché pour acheter de la racine amère et du miel.</li><li><b>Un silence étrange</b> : jet de <b>Perception</b> (facultatif). Réussite : aucun chien n'aboie, aucun oiseau ne chante dans la forêt. Un détail, rien de plus.</li></ul><div class=\"flc-encart flc-repliques\"><h4>RÉPLIQUES POSSIBLES</h4><ul><li><b>Naëlor :</b> <i>« Le panier est là. Racine amère, miel de bruyère, et ne reviens pas avec des promesses à la place. »</i></li><li><b>Naëlor :</b> <i>« Hulda prétend que l'arc sera prêt. Hulda prétend beaucoup de choses. »</i></li><li><b>Naëlor :</b> <i>« (s'il est interrogé sur le silence) Les bêtes savent. Je n'en dis pas plus. »</i></li><li><b>Aërin :</b> <i>« (à jouer) Tu peux me parler de ce que tu as vu cette nuit ? Tu as mal dormi. »</i></li></ul></div><div class=\"flc-encart flc-quete\"><h4>MINI-QUÊTE</h4><h3>Mini-quête de Naëlor : le remède de nuit-noire</h3><ul><li><b>Le départ</b> : Naëlor s'inquiète d'un remède qu'il prépare depuis des jours, un antidote contre les poisons des vermines. Il lui manque trois choses, qu'il peut chercher lui-même cet après-midi : de la <b>racine amère</b> (le jardin ou le marché), de l'<b>eau du puits</b> bénie par un bon matin, et de la <b>mousse de séchoir</b> au fond de l'appentis.</li><li><b>Les jets</b> : <b>Survie</b> pour cueillir sans abîmer, <b>Érudition</b> pour doser. Une réussite : un remède complet. Un échec : un remède à moitié efficace.</li><li><b>La conséquence</b> : Bertil arrive plus tard, empoisonné par les armes gobelines (scène 5). Un remède complet le sauve en quelques minutes. Un remède faible, et Naëlor doit se battre toute la nuit contre la fièvre.</li></ul></div><div class=\"flc-encart flc-tuto\"><h4>TUTO · RÈGLE À ENSEIGNER</h4><h3>Soigner et préparer</h3><ul><li><b>Soigner</b> se joue avec Empathie + la compétence Soigner. Un 6 suffit, et le nombre de 6 compte.</li><li>Les ingrédients sont de l'<b>équipement</b> : plus ils sont bons, plus on lance de dés bonus.</li></ul></div>"
+  },
+  {
+   "name": "Scène 2 : le marché",
+   "html": "<p><b>Qui :</b> Aërin, Orya. <b>Lieu :</b> carte 2. <b>Moment :</b> midi.</p><div class=\"flc-encart flc-read\"><h4>À lire aux joueurs</h4><p><i>Le pont de bois craque sous les charrettes. Sur la rive ouest, les étals ont poussé comme des champignons : tentes rapiécées, caisses de poisson, grands paniers de baies. Des vaches paissent entre les pieds des marchands. Une barque flotte, immobile, contre la rive. Ça sent le pain chaud et la rivière.</i></p></div><h2><b>Aërin au marché</b></h2><ul><li><b>Les courses</b> : acheter la racine amère et le miel. Marchander, c'est un jet de <b>Manipulation</b> contre l'<b>Intuition</b> de la marchande. Réussite : un prix correct, ou un bon rabais. Échec : on paie plein tarif.</li><li><b>Astrid</b> connaît Aërin depuis des années. Elle offre des baies et réclame des nouvelles de la maison aux plantes : qui Naëlor a soigné cette semaine, ce qu'il prépare. En échange, elle donne une rumeur (voir le tableau).</li><li><b>Jorun le passeur</b> montre une flèche à plumes noires, repêchée dans la rivière. Une flèche courte, mal taillée : gobeline. Quelqu'un qui connaît les armes peut la reconnaître (Érudition).</li></ul><h2><b>Orya arrive</b></h2><ul><li>Orya traverse le pont à pied, sa cicatrice le brûle. Un étranger, un elfe, aux oreilles pointues. Des regards se tournent, des enfants pointent le doigt. Il n'a pas mangé, il n'a pas dormi.</li><li><b>Ottar</b>, le fermier, harangue le marché : encore trois moutons partis cette nuit. Il cherche quelqu'un qui sait pister. Il aborde Orya directement, sans se poser de questions.</li><li>Si les joueurs veulent croiser Orya et Aërin ici, faites-le, un regard, un échange de mots. Sinon, gardez leur rencontre pour le soir.</li></ul><div class=\"flc-encart flc-repliques\"><h4>RÉPLIQUES POSSIBLES</h4><ul><li><b>Astrid :</b> <i>« Un elfe, tiens ! Mon arrière-grand-mère en a connu un. Tu le connais, peut-être ? »</i></li><li><b>Ottar :</b> <i>« Toi, là ! Oui, toi, l'oreille pointue. Tu sais lire les traces ? »</i></li><li><b>Jorun :</b> <i>« (en tendant la flèche) Elle n'est pas d'ici. Tu vois la plume ? Noire. Même teinte que le ciel de nuit. »</i></li><li><b>Un marchand :</b> <i>« (à voix basse) Faut pas les écouter, ces elfes. Quand ils viennent, c'est qu'il y a un malheur. »</i></li></ul></div><h2>Rumeurs du marché (d6)</h2><table class=\"flc-table\"><thead><tr><th>d6</th><th>Rumeur</th><th>Vraie ?</th></tr></thead><tbody><tr><td>1</td><td>En aval, les Fossés ne sont qu'à un jour de marche, et leurs murs tiennent encore.</td><td>Vrai : la future route de fuite</td></tr><tr><td>2</td><td>Des feux brûlent dans la forêt, sur l'autre rive.</td><td>Vrai</td></tr><tr><td>3</td><td>Gorm refuse de doubler les gardes : « C'est la saison des loups. »</td><td>Vrai</td></tr><tr><td>4</td><td>Bertil le bûcheron est parti seul vers le défilé ce matin.</td><td>Vrai</td></tr><tr><td>5</td><td>Les moutons d'Ottar sont partis tout seuls, comme appelés.</td><td>Faux : un loup solitaire</td></tr><tr><td>6</td><td>Des gobelins ont été vus au sud, il y a une semaine.</td><td>Vrai, mais personne ne veut le croire</td></tr></tbody></table><div class=\"flc-encart flc-quete\"><h4>MINI-QUÊTE</h4><h3>Mini-quête d'Orya : les moutons d'Ottar</h3><ul><li><b>Le marché</b> : Ottar propose un toit chaud, un repas et trois pièces d'argent si Orya retrouve la bête. Il peut refuser, mais sa faim et sa cicatrice parlent pour lui.</li><li><b>La suite</b> : la scène 4, dans la ferme d'Ottar et dans la forêt.</li></ul></div>"
+  },
+  {
+   "name": "Scène 3 : l'atelier de Hulda",
+   "html": "<p><b>Qui :</b> Aërin. <b>Lieu :</b> carte 4, la maison du sud. <b>Moment :</b> début d'après-midi.</p><div class=\"flc-encart flc-read\"><h4>À lire aux joueurs</h4><p><i>La maison de Hulda sent le bois frais et la sciure. Des arcs à moitié terminés pendent aux poutres, des manches de pioche s'alignent le long du mur. Au fond, quelqu'un fredonne en raclant une pièce de frêne. Quand il entre, une silhouette relève la tête : ce n'est pas Hulda.</i></p></div><h2><b>Ce qui se passe</b></h2><ul><li><b>Hulda</b> est absente, partie livrer un chargement de manches. <b>Ysolt</b>, son apprentie, remet la commande : l'arc réparé et le bâton. Elle prend tout son temps.</li><li><b>Ysolt flirte</b> ouvertement. Elle propose à Aërin d'essayer le bâton, de lui apprendre à tenir un arc, de rester un peu. Elle rit trop fort et se rapproche.</li><li><b>Le joueur choisit</b> : se laisser faire, jouer le timide, garder ses distances, la mener en bateau. Il n'y a pas de bonne réponse, juste des conséquences.</li><li><b>L'objet caché d'Aërin</b> : si l'artefact qu'il cache est près de lui, un jet de <b>Perception</b> d'Ysolt peut le surprendre. Elle ne dit rien, mais elle a vu.</li></ul><div class=\"flc-encart flc-repliques\"><h4>RÉPLIQUES POSSIBLES</h4><ul><li><b>Ysolt :</b> <i>« Ton maître ne t'a jamais appris à te détendre ? Les yeux baissés, ça te donne l'air d'un chat qui a peur. »</i></li><li><b>Ysolt :</b> <i>« Je n'avais jamais vu quelqu'un de si sérieux. Ça me donne envie de te faire rire. »</i></li><li><b>Ysolt :</b> <i>« (si Aërin est froid) Oh. Alors c'est que tu es déjà pris. Elle a de la chance. »</i></li><li><b>Ysolt :</b> <i>« (si Aërin joue le jeu) Ce soir, il y a un feu près de la vieille ruine. Tu viens ? Dis oui. »</i></li></ul></div><div class=\"flc-encart flc-quete\"><h4>MINI-QUÊTE</h4><h3>Mini-quête d'Aërin : la broche de Ysolt</h3><ul><li><b>Le départ</b> : Ysolt a perdu la broche de sa mère près de la vieille ruine, dans le cœur du village. Elle demande à Aërin de l'aider à la retrouver avant la nuit.</li><li><b>La recherche</b> : jet de <b>Perception</b> parmi les gravats. Réussite : la broche, et une trace de pas nus près d'une poutre. Une flèche noire est plantée dans le bois. <b>Les gobelins sont déjà venus la nuit dernière.</b></li><li><b>La conséquence</b> : pendant l'attaque (scène 8), Ysolt est prise au piège dans la ruine. Un joueur qui a gagné sa confiance a un bonus pour la sauver. Sinon, elle reste un souvenir amer.</li><li><b>Option</b> : si Aërin veut garder la broche, il peut dire à Ysolt qu'il ne l'a pas trouvée. Elle ne le saura peut-être jamais.</li></ul></div><div class=\"flc-encart flc-tuto\"><h4>TUTO · RÈGLE À ENSEIGNER</h4><h3>Manipuler et séduire</h3><ul><li><b>Manipulation</b> : Empathie + Manipulation, jet <b>en opposition</b> contre Intuition ou Manipulation.</li><li>Le joueur annonce ce qu'il veut. Un jet réussi change l'attitude du PNJ, il ne contrôle pas ses sentiments.</li><li><b>Une relation se construit</b> : une victoire laisse une marque durable, qui compte au moment de l'attaque.</li></ul></div>"
+  },
+  {
+   "name": "Scène 4 : les moutons d'Ottar",
+   "html": "<p><b>Qui :</b> Orya. <b>Lieu :</b> carte 4 (la maison du nord), puis la forêt. <b>Moment :</b> l'après-midi.</p><div class=\"flc-encart flc-read\"><h4>À lire aux joueurs</h4><p><i>L'enclos est vide. Une barrière a été ouverte de l'intérieur, proprement, sans fracas. Dans l'herbe, un mouton à moitié dévoré, la gorge ouverte. Les mouches bourdonnent. Ton loup renifle le sol, puis lève la tête vers la forêt. Ta cicatrice te brûle.</i></p></div><h2><b>La piste</b></h2><ul><li><b>L'enclos</b> : un jet de <b>Survie</b> pour lire le sol. Réussite : quatre griffes, un appui plus lourd à gauche, comme une patte blessée. Un loup, seul, grand, qui a longtemps boité. Le <b>Borgne</b>, pense Orya.</li><li><b>Pas de sang sur la barrière</b> : le loup a sauté sans toucher. Il ne tue pas par faim. Il tue pour la peur, ou pour chasser quelqu'un d'autre.</li><li><b>La forêt</b> : la piste monte vers un fourré. Un jet de <b>Furtivité</b> pour s'approcher sans bruit, ou un jet de <b>Survie</b> pour lire le vent et rester sous le vent.</li><li><b>Chasser</b> (facultatif) : Orya n'a pas mangé depuis hier. Survie pour lever une proie, Tir pour la tuer.</li></ul><h2><b>Le combat</b></h2><p>Le loup est <b>seul</b>, au creux d'un fourré. Un œil mort, une cicatrice qui court sur le museau. Il attaque en priorité Orya. C'est une scène de combat tutoriel : une seule créature, une action rapide et lente à expliquer, l'initiative à piocher.</p><ul><li><b>Profil</b> : le loup du Livre des Bêtes. Il ne fuit pas.</li><li><b>Attaque en embuscade</b> : si Orya rate sa Furtivité, le loup attaque le premier.</li><li><b>Orya est blessé</b> : même s'il gagne, il garde au moins une blessure sérieuse (griffures, morsure). Il perd des points d'Agilité et subit un malus tant qu'il n'est pas soigné.</li><li><b>Le Borgne</b> : s'il est abattu, il ne se relève pas. S'il s'enfuit, la cicatrice d'Orya brûle encore : le fil personnel reste ouvert.</li></ul><div class=\"flc-encart flc-note\"><h4>DÉCOUVERTE</h4><p><b>Ce qu'Orya découvre au passage</b> : près du fourré, de l'herbe aplatie sur une centaine de pas, des empreintes de loups multiples et de petits pieds nus. <b>Des dizaines de gobelins.</b> Une flèche noire est plantée dans un tronc. Le loup solitaire n'est qu'un éclaireur curieux : ce sont eux qui s'approchent.</p><p>Orya doit retourner au village, mais blessé. Ottar lui indique le seul qui puisse le soigner : « Le guérisseur, la grande maison près du pont. »</p></div><div class=\"flc-encart flc-tuto\"><h4>TUTO · RÈGLE À ENSEIGNER</h4><h3>Pister, chasser et se battre</h3><ul><li><b>Pister</b> : Survie. Une réussite donne un indice, deux 6 donnent un indice de plus.</li><li><b>Combat</b> : on pioche une carte d'initiative. Chacun a une action rapide (bouger, dégainer, parer) et une action lente (attaquer).</li><li><b>Parer ou esquiver</b> : un jet en opposition. Réussir, c'est empêcher les dégâts.</li><li><b>Dégâts</b> : chaque 6 de l'attaque inflige un point. L'armure retire des dés aux dégâts.</li></ul></div>"
+  },
+  {
+   "name": "Scène 5 : Bertil revient blessé",
+   "html": "<p><b>Qui :</b> Naëlor, Aërin. <b>Lieu :</b> carte 1, la maison aux plantes. <b>Moment :</b> fin d'après-midi.</p><div class=\"flc-encart flc-read\"><h4>À lire aux joueurs</h4><p><i>Des coups à la porte, frénétiques. On n'avait jamais frappé ainsi. Quand Naëlor ouvre, un grand bonhomme s'effondre dans ses bras : Bertil, le bûcheron, son flanc ouvert, la chemise noire de sang. Derrière lui, une petite silhouette tremblante, sa fille Mila, qui tient sa main à deux doigts de la sienne. Les bords de la plaie sont violacés, et des veines sombres rampent vers son cœur.</i></p></div><h2><b>Le moment de Naëlor</b></h2><ul><li><b>Évaluer la blessure</b> : jet de <b>Soigner</b>. Réussite : des lames empoisonnées, une plante des marais. Un poison gobelin, connu des vieux druides.</li><li><b>Soigner</b> : étancher le sang, nettoyer, appliquer le remède de la scène 1. Chaque 6 réduit la gravité.</li><li><b>Aërin assiste</b> : il peut tenir Bertil, préparer des bandes, rassurer Mila (<b>Empathie</b>).</li><li><b>La question qui pique</b> : Bertil, à demi inconscient, murmure : « Ton maître n'aurait pas eu peur d'aller voir, lui. » Une phrase au hasard, qui fait écho à la peur secrète de Naëlor. À lui de décider de la relever.</li><li><b>Ce que Bertil raconte</b> : des petits, des dizaines, montés sur des loups, qui l'ont laissé partir en riant. Il a prévenu Gorm, qui lui a ri au nez.</li></ul><div class=\"flc-encart flc-repliques\"><h4>RÉPLIQUES POSSIBLES</h4><ul><li><b>Bertil :</b> <i>« Ils étaient là-bas, dans le défilé... Ils m'ont laissé partir. Ils riaient, guérisseur, ils riaient. »</i></li><li><b>Mila :</b> <i>« Il va mourir ? Dis-moi qu'il va pas mourir. »</i></li><li><b>Naëlor :</b> <i>« (à soi-même) J'ai déjà vu cette veine noire. Une seule fois. Et je n'ai pas été assez vite. »</i></li><li><b>Bertil :</b> <i>« Les Fossés. S'il arrive quelque chose, emmène la petite aux Fossés. »</i></li></ul></div><p><b>Si le remède est complet</b> : Bertil se redresse en quelques minutes, pâle mais vivant. <b>S'il est faible</b> : il sombre dans la fièvre. Naëlor reste à son chevet, et ne pourra pas se battre pleinement pendant l'attaque. Dans les deux cas, Bertil dort dans la maison quand la nuit tombe.</p><div class=\"flc-encart flc-tuto\"><h4>TUTO · RÈGLE À ENSEIGNER</h4><h3>Les blessures et les soins</h3><ul><li>Un personnage <b>Brisé</b> (à 0 dans un attribut) est hors de combat, mais pas mort.</li><li><b>Soigner</b> un blessé lui permet de reprendre des points ; sans soin, il ne récupère rien.</li><li><b>Les poisons</b> : un poison fait perdre des points à chaque quart de jour, jusqu'à guérison.</li></ul></div>"
+  },
+  {
+   "name": "Scène 6 : Orya frappe à la porte",
+   "html": "<p><b>Qui :</b> tous. <b>Lieu :</b> carte 1. <b>Moment :</b> le crépuscule.</p><div class=\"flc-encart flc-read\"><h4>À lire aux joueurs</h4><p><i>Le soleil touche la crête. Des coups à la porte, deux, maladroits : un étranger, un elfe aux vêtements déchirés, le bras en sang, un loup gris sur les talons. Il tient debout par miracle. « On m'a dit... que le guérisseur... » Puis ses genoux cèdent.</i></p></div><h2><b>Ce qui se passe</b></h2><ul><li><b>Les trois se rencontrent</b> : Naëlor soigne Orya (Soigner). Aërin aide, curieux de cet elfe que tout le village regardait. Orya, méfiant, ne parle pas tout de suite.</li><li><b>La réaction de Naëlor</b> : un demi-elfe qui voit un elfe. Il hésite, puis le soigne comme les autres.</li><li><b>Le regard d'Aërin</b> : il remarque ce qu'Orya porte : une cicatrice qui brille faiblement, ou une bête qui ne le quitte pas. À son tour, Orya remarque l'objet qu'Aërin cache, d'un coup d'œil. Chacun a un secret.</li><li><b>Ce qu'Orya partage</b> : les traces, les gobelins dans la forêt, les petits pieds nus. S'il le dit, Aërin se souvient de la flèche, de la ruine, de ce que Jorun a vu. <b>Tous les indices se rejoignent.</b></li><li><b>Mila et Bertil</b> dorment dans la pièce voisine. Mila est fascinée par l'elfe et par son loup.</li></ul><div class=\"flc-encart flc-repliques\"><h4>RÉPLIQUES POSSIBLES</h4><ul><li><b>Orya :</b> <i>« (en reprenant son souffle) Ils sont des dizaines, au bord de la forêt. Ils attendent la nuit. »</i></li><li><b>Naëlor :</b> <i>« Reste tranquille. Une griffe à un doigt de l'artère. Tu as de la chance, ou tu as des amis. »</i></li><li><b>Aërin :</b> <i>« Les feux sur l'autre rive, la flèche noire, la ruine... Tout concorde, maître. »</i></li><li><b>Mila :</b> <i>« Il a un loup ! Il a un vrai loup, papa ! Il s'appelle comment ? »</i></li></ul></div><div class=\"flc-encart flc-note\"><h4>Enchaîner avec la nuit</h4><p><b>Une dernière décision avant la nuit</b> : que font-ils ? Prévenir Gorm, partir tout de suite, ou se préparer à défendre la maison ? Quel que soit leur choix, passez à la scène 7 (« Prévenir le village »), puis à la scène 8, la nuit des loups, dès que le soleil disparaît. Les mini-quêtes décident qui est prêt, qui est blessé, et qui il y a à sauver : Ysolt, Mila, Bertil, Ottar, Hulda.</p></div>"
+  },
+  {
+   "name": "Scène 7 : prévenir le village",
+   "html": "<p>Il reste quelques minutes de jour. Les personnages peuvent tenter d'alerter Cornechamps.</p><ul><li><b>Gorm</b> ne croit pas un elfe étranger : <i>« Un elfe qui arrive le soir même où Bertil se fait attaquer… Drôle de hasard. »</i> Le convaincre : Manipulation contre son Intuition, à -1 (il n'a rien à y gagner, et il se méfie). Même en cas de réussite, il ne poste que deux gardes sur chaque pont.</li><li><b>Les villageois</b> haussent les épaules. Seuls quelques-uns, Hulda en tête si Aërin l'a bien traitée, rentrent leurs bêtes et barricadent leurs portes.</li><li><b>Se préparer</b> : allumer des torches, rassembler ses affaires, mettre Bertil et Mila à l'abri. Tout ce qui est préparé maintenant comptera dans la scène suivante.</li></ul>"
+  },
+  {
+   "name": "Scène 8 : la nuit des loups",
+   "html": "<div class=\"flc-encart flc-read\"><h4>À lire aux joueurs</h4><p><i>Le dernier rayon de soleil disparaît derrière la forêt. Un silence. Puis un hurlement, au nord. Un autre, au sud. Dix, vingt, cinquante. Les loups chantent de tous les côtés à la fois. Et sous les hurlements, un autre son monte : des rires aigus, par dizaines.</i></p></div><p><b>Déroulé de l'attaque</b>, par vagues :</p><ul><li><b>Vague 1, les ponts</b> : une dizaine de gobelins à dos de loup déboulent sur le pont ouest. Les gardes de Gorm tombent en quelques instants.</li><li><b>Vague 2, le feu</b> : des flèches enflammées tombent sur les toits de chaume. Les granges s'embrasent. Le village devient un piège de lumière et de fumée.</li><li><b>Vague 3, la maison aux plantes</b> : trois ou quatre gobelins approchent des jardins. Ils veulent les bêtes et ce qui brille. C'est le premier vrai combat du groupe.</li><li><b>Vague 4, Skrat</b> : le chef apparaît sur son grand loup gris, au bout du pont est. Il voit les « grandes-oreilles » et ses yeux s'allument. <i>« Ça vaut cher, les grandes-oreilles… »</i></li></ul><p><b>Les choix personnels :</b></p><ul><li><b>Naëlor</b> : Bertil ne peut pas courir seul. Le porter ralentit tout le monde. Et quand Skrat charge, son vieux réflexe revient : fuir.</li><li><b>Aërin</b> : les livres de la maison, ses copies, l'artefact caché. La maison brûle. Il ne pourra pas tout emporter.</li><li><b>Orya</b> : son loup se bat contre ceux des gobelins. Le rappeler, ou le laisser couvrir la fuite ?</li><li><b>Tous</b> : Mila a disparu dans la fumée. On la cherche ?</li></ul><div class=\"flc-encart flc-tuto\"><h4>TUTO · RÈGLE À ENSEIGNER</h4><h3>Combat et obscurité</h3><ul><li><b>Initiative</b> : chacun tire une carte. <b>À son tour</b> : une action lente et une rapide, ou deux rapides.</li><li><b>Attaque</b> : Force + Mêlée + arme (ou Agilité + Tir + arme). <b>Parer ou esquiver</b> coûte une action rapide.</li><li><b>Dégâts</b> : un 6 inflige les dégâts de l'arme, chaque 6 en plus ajoute +1. L'armure annule 1 dégât par 6.</li><li><b>Dans le noir</b> : un jet de Perception avant d'attaquer ; au corps à corps, la cible doit être Au contact ; à distance, -2. Courir demande un jet de Souplesse. Les <b>gobelins ne sont pas gênés</b>.</li><li><b>Ne lancez jamais plus de 2 ou 3 gobelins à la fois</b> sur le groupe. Les autres sont « ailleurs », dans le chaos.</li></ul></div>"
+  },
+  {
+   "name": "Scène 9 : la fuite",
+   "html": "<div class=\"flc-encart flc-read\"><h4>À lire aux joueurs</h4><p><i>Les ponts sont tombés. La maison aux plantes flambe comme une torche. Au milieu des cris, la voix de Gorm domine le tumulte : « C'est eux ! C'est l'elfe et le sorcier qui les ont amenés ! » Des villageois se tournent vers vous, fourche à la main, les yeux pleins de terreur et de haine.</i></p></div><ul><li><b>Les issues</b> : la <b>rivière</b> (gué ou nage, jet d'<b>Endurance</b> pour ne pas couler) ou la <b>forêt</b>, à travers les champs, sous le nez des gobelins.</li><li><b>Fuir le combat</b> : jet de <b>Souplesse</b>. Portée Proche : -1, Courte : 0, Longue : +1 ; terrain accidenté : +1, dégagé : -1. Impossible si un ennemi est Au contact.</li><li><b>Bertil</b>, s'il est avec eux : <i>« En aval, les Fossés. À un jour, peut-être deux. Ils ont des murs, là-bas. »</i> Naëlor reconnaît le nom : le village dont son maître parlait, « bâti sur le sang et la mort ».</li><li><b>Marcher de nuit</b> : jet de Perception pour ne pas se perdre ni chuter. Quelques loups suivent peut-être la piste.</li></ul><div class=\"flc-encart flc-note\"><h4>FIN DE SÉANCE</h4><p>À l'aube, sur une colline, ils se retournent. Une colonne de fumée noire monte de Cornechamps. Devant eux, la rivière descend vers la vallée. Quelque part en aval, des murs, et un village de morts qui marchent. Fin de la séance.</p></div><p><b>La séance suivante</b> commence en voyage vers les Fossés, avec le tableau de voyage de Foundry : ouvrir la marche, monter la garde, chercher des provisions, préparer le camp. Puis l'arrivée aux Fossés.</p>"
+  },
+  {
+   "name": "Profils",
+   "html": "<p class=\"flc-petit\">Profils simplifiés. Utilisez les profils d'armes du Manuel du joueur.</p><div class=\"flc-encart flc-stat\"><h3>Gobelin pillard (des dizaines)</h3><p>Force 2, Agilité 4, Esprit 4, Empathie 2 · Mêlée 1, Furtivité 2, Souplesse 1, Tir 1, Intuition 2, Manipulation 2</p><p>Épée courte ou lance courte, fronde, arc court pour certains</p><p><b>Nocturne</b> : l'obscurité n'a aucun effet sur eux. Ils fuient quand la moitié du groupe tombe.</p></div><div class=\"flc-encart flc-stat\"><h3>Skrat, chef gobelin</h3><p>Force 4, Agilité 4, Esprit 4, Empathie 2 · Mêlée 3, Tir 2, Manipulation 3</p><p>Épée courte, armure de cuir, grand loup gris pour monture</p><p>Il ne combat pas jusqu'à la mort : blessé, il siffle la retraite. Il pourra revenir plus tard.</p></div><div class=\"flc-encart flc-stat\"><h3>Loups des gobelins</h3><p>Utilisez le profil du loup du Livre des Bêtes. Monture et combattant : un gobelin monté attaque, puis son loup mord.</p></div><div class=\"flc-encart flc-stat\"><h3>Bertil, Gorm, Hulda, villageois</h3><p>Bertil : Force 4, Agilité 2, Esprit 2, Empathie 3 · Artisanat 2, Mêlée 1 · hache. Blessé : Force à 1.</p><p>Gorm : Force 4, Agilité 3, Esprit 2, Empathie 2 · Mêlée 2, Intuition 1 · lance, armure de cuir.</p><p>Hulda : Force 2, Agilité 3, Esprit 3, Empathie 3 · Artisanat 4, Intuition 2.</p><p>Villageois : Force 3, Agilité 2, Esprit 2, Empathie 2 · Mêlée 1 · fourche ou gourdin.</p></div><h2>Repères sur la carte</h2><ul><li><b>Le défilé rocheux et la mare</b> (sud) : arrivée d'Orya, cerf dévoré, traces des gobelins.</li><li><b>La maison isolée et les champs</b> (centre) : lieu de l'embuscade de Bertil.</li><li><b>La maison aux plantes</b> (est, près du pont) : la demeure de Naëlor et Aërin.</li><li><b>Le pont ouest et l'autre rive</b> : l'atelier de Hulda, le cœur du village, la place.</li><li><b>La rivière</b> : l'issue de secours. En aval, les Fossés.</li></ul>"
+  }
+ ],
+ "notes": [
+  {
+   "lettre": "A",
+   "nom": "Ferme du druide",
+   "x": 7075,
+   "y": 2106,
+   "page": "Scène 1 : la ferme du druide"
+  },
+  {
+   "lettre": "B",
+   "nom": "Le marché",
+   "x": 2949,
+   "y": 1812,
+   "page": "Scène 2 : le marché"
+  },
+  {
+   "lettre": "C",
+   "nom": "Le grand pont",
+   "x": 3873,
+   "y": 1812,
+   "page": "Scène 8 : la nuit des loups"
+  },
+  {
+   "lettre": "D",
+   "nom": "Cœur du village, la milice",
+   "x": 4658,
+   "y": 1370,
+   "page": "Scène 7 : prévenir le village"
+  },
+  {
+   "lettre": "E",
+   "nom": "La vieille ruine",
+   "x": 4743,
+   "y": 839,
+   "page": "Scène 3 : l'atelier de Hulda"
+  },
+  {
+   "lettre": "F",
+   "nom": "Ferme d'Ottar",
+   "x": 3644,
+   "y": 3411,
+   "page": "Scène 4 : les moutons d'Ottar"
+  },
+  {
+   "lettre": "G",
+   "nom": "Atelier de Hulda",
+   "x": 3497,
+   "y": 3706,
+   "page": "Scène 3 : l'atelier de Hulda"
+  },
+  {
+   "lettre": "H",
+   "nom": "Les enclos aux moutons",
+   "x": 3202,
+   "y": 2863,
+   "page": "Scène 4 : les moutons d'Ottar"
+  },
+  {
+   "lettre": "I",
+   "nom": "Le pont est",
+   "x": 5390,
+   "y": 2106,
+   "page": "Scène 6 : Orya frappe à la porte"
+  },
+  {
+   "lettre": "J",
+   "nom": "La mare",
+   "x": 3209,
+   "y": 4928,
+   "page": "Scène 4 : les moutons d'Ottar"
+  },
+  {
+   "lettre": "K",
+   "nom": "Le défilé rocheux",
+   "x": 2654,
+   "y": 7161,
+   "page": "En bref"
+  }
+ ],
+ "acteurs": [
+  {
+   "nom": "Bertil",
+   "metier": "Bûcheron",
+   "peuple": "Humain",
+   "attributs": [
+    4,
+    2,
+    2,
+    3
+   ],
+   "competences": {
+    "crafting": 2,
+    "melee": 1
+   },
+   "note": "<p>La cinquantaine, large comme une porte, une barbe rousse grisonnante. Il a peur et le cache sous des jurons. Blessé par une lame gobeline empoisonnée : Force à 1 tant qu'il n'est pas soigné.</p><p><i>« Ils m'ont laissé partir. Ils riaient, guérisseur, ils riaient. »</i></p><p><i>« Les Fossés. S'il arrive quelque chose, emmène la petite aux Fossés. »</i></p><p><b>Équipement :</b> hache</p>"
+  },
+  {
+   "nom": "Mila",
+   "metier": "Fille de Bertil",
+   "peuple": "Humaine",
+   "attributs": [
+    1,
+    3,
+    3,
+    3
+   ],
+   "competences": {
+    "stealth": 2,
+    "move": 1
+   },
+   "note": "<p>Douze ans, curieuse, intrépide. Fascinée par Orya et son loup. Pendant l'attaque, elle peut se perdre et devenir une personne à sauver.</p><p><i>« Il a un loup ! Il a un vrai loup, papa ! »</i></p><p><i>« Papa ! Où est papa ? »</i></p>"
+  },
+  {
+   "nom": "Hulda",
+   "metier": "Tourneuse (arcs, bâtons, manches d'outils)",
+   "peuple": "Humaine",
+   "attributs": [
+    2,
+    3,
+    3,
+    3
+   ],
+   "competences": {
+    "crafting": 4,
+    "insight": 2
+   },
+   "note": "<p>Petite, sèche, les mains couvertes de copeaux. Bavarde : elle sait tout ce qui se dit au village.</p><p><i>« L'arc m'a pris deux jours de plus. Deux jours, ça se paie. »</i></p>"
+  },
+  {
+   "nom": "Ysolt",
+   "metier": "Apprentie de Hulda",
+   "peuple": "Humaine",
+   "attributs": [
+    2,
+    3,
+    3,
+    4
+   ],
+   "competences": {
+    "crafting": 2,
+    "manipulation": 2,
+    "scouting": 1
+   },
+   "note": "<p>Vingt-trois ans, rieuse, un tablier couvert de sciure. Elle a décidé que le disciple du guérisseur est la seule chose intéressante du coin. A perdu la broche de sa mère près de la vieille ruine.</p><p><i>« Ton maître ne t'a jamais appris à te détendre ? »</i></p><p><i>« Ce soir, il y a un feu près de la vieille ruine. Tu viens ? Dis oui. »</i></p>"
+  },
+  {
+   "nom": "Gorm",
+   "metier": "Chef de la milice",
+   "peuple": "Humain",
+   "attributs": [
+    4,
+    3,
+    2,
+    2
+   ],
+   "competences": {
+    "melee": 2,
+    "insight": 1
+   },
+   "note": "<p>Grand, sûr de lui, une vieille cotte de cuir et une lance qu'il n'a jamais vraiment utilisée. Méprise les étrangers.</p><p><i>« Des gobelins ? Ici ? Ils n'oseraient pas. »</i></p><p><i>« C'est vous qui les avez amenés ! »</i></p><p><b>Équipement :</b> lance, armure de cuir</p>"
+  },
+  {
+   "nom": "Ottar Barbe-Courte",
+   "metier": "Fermier, éleveur de moutons",
+   "peuple": "Humain",
+   "attributs": [
+    3,
+    2,
+    3,
+    2
+   ],
+   "competences": {
+    "animal-handling": 2,
+    "survival": 1
+   },
+   "note": "<p>Cinquante ans, râleur, jamais sans son chapeau de feutre. Dix-sept moutons disparus en trois semaines.</p><p><i>« Tu sais lire les traces ? »</i></p><p><i>« Trouve-moi la bête, et tu dors au chaud et tu manges. »</i></p><p><b>Équipement :</b> bâton de berger</p>"
+  },
+  {
+   "nom": "Astrid",
+   "metier": "Marchande de baies",
+   "peuple": "Humaine",
+   "attributs": [
+    2,
+    2,
+    3,
+    4
+   ],
+   "competences": {
+    "manipulation": 2,
+    "insight": 2
+   },
+   "note": "<p>Ronde, rouge de joues, la langue la plus rapide du marché. Elle échange des rumeurs contre des nouvelles.</p><p><i>« Goûte, goûte ! C'est pour rien. »</i></p><p><i>« Hier soir, tous les chiens se sont tus d'un coup. »</i></p>"
+  },
+  {
+   "nom": "Jorun",
+   "metier": "Passeur, pêcheur",
+   "peuple": "Humain",
+   "attributs": [
+    3,
+    2,
+    3,
+    2
+   ],
+   "competences": {
+    "survival": 2,
+    "scouting": 2
+   },
+   "note": "<p>Un vieux bonhomme taiseux, les mains tordues par le froid. Il a vu des feux bouger dans la forêt, sur l'autre rive. Sa barque tient quatre personnes, cinq si on ne bouge pas.</p><p><i>« Des feux sur l'autre rive, trois nuits d'affilée. »</i></p>"
+  },
+  {
+   "nom": "Skrat",
+   "metier": "Chef gobelin",
+   "peuple": "Gobelin",
+   "attributs": [
+    4,
+    4,
+    4,
+    2
+   ],
+   "competences": {
+    "melee": 3,
+    "marksmanship": 2,
+    "manipulation": 3
+   },
+   "note": "<p>Petit, couturé de cicatrices, monté sur un énorme loup gris aux yeux jaunes. Un collier de dents humaines. Il rit tout le temps. Blessé, il siffle la retraite.</p><p><i>« Les grandes-oreilles ! Ça vaut cher, les grandes-oreilles… »</i></p><p><i>« Prenez les bêtes ! Brûlez le reste ! »</i></p><p><b>Équipement :</b> épée courte, armure de cuir, grand loup gris</p>"
+  },
+  {
+   "nom": "Gobelin pillard",
+   "metier": "Pillard",
+   "peuple": "Gobelin",
+   "attributs": [
+    2,
+    4,
+    4,
+    2
+   ],
+   "competences": {
+    "melee": 1,
+    "stealth": 2,
+    "move": 1,
+    "marksmanship": 1,
+    "insight": 2,
+    "manipulation": 2
+   },
+   "note": "<p>Des dizaines. Nocturne : l'obscurité n'a aucun effet sur eux. Ils fuient quand la moitié du groupe tombe. Leurs loups : profil du loup du Livre des Bêtes.</p><p><b>Équipement :</b> épée courte ou lance courte, fronde, arc court pour certains</p>"
+  },
+  {
+   "nom": "Villageois",
+   "metier": "Villageois de Cornechamps",
+   "peuple": "Humain",
+   "attributs": [
+    3,
+    2,
+    2,
+    2
+   ],
+   "competences": {
+    "melee": 1
+   },
+   "note": "<p>Profil générique pour les habitants qui défendent le village.</p><p><b>Équipement :</b> fourche ou gourdin</p>"
+  }
+ ],
+ "scene": {
+  "nom": "Cornechamps",
+  "src": "modules/fl-cornechamps/assets/cornechamps.webp",
+  "largeur": 8000,
+  "hauteur": 8219
+ }
+}
