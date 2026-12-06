@@ -104,7 +104,8 @@ export const etat = () => ({
   titre: courant ? (morceaux.find((m) => m.path === courant.path)?.titre ?? titre(courant.path)) : null,
   morceaux: morceaux.map((m) => ({ ...m, joue: courant?.path === m.path })),
   parHumeur: Object.fromEntries(HUMEURS.map((h) => [h.id, morceaux.filter((m) => m.humeur === h.id).length])),
-  dossier: dossierMusique()
+  dossier: dossierMusique(),
+  libre: game.modules?.get("fl-lieux-musique-libre") ? (game.modules.get("fl-lieux-musique-libre").active ? "actif" : "inactif") : "absent"
 });
 
 /** Choisit un morceau de l'humeur, sans rejouer les derniers entendus. */

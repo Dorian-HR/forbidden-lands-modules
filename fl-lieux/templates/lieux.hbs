@@ -36,6 +36,11 @@
       <a data-action="musiqueDossier" class="{{#unless musique.dossier}}fll-a-faire{{/unless}}"><i class="fa-solid fa-folder-open"></i> {{#if musique.dossier}}{{musique.dossier}}{{else}}Choisir le dossier de musique…{{/if}}</a>
       <a data-action="musiqueListe"><i class="fa-solid fa-list"></i> {{musique.nb}} morceaux {{#if musique.listeOuverte}}▴{{else}}▾{{/if}}</a>
     </div>
+    {{#unless (eq musique.libre "actif")}}
+    <p class="fll-music-aide"><i class="fa-solid fa-circle-info"></i>
+      {{#if (eq musique.libre "inactif")}}Le module <b>« Forbidden Lands – Musiques libres »</b> est installé mais pas activé : activez-le dans <i>Gérer les modules</i> pour avoir 27 musiques en plus.
+      {{else}}Pour avoir 27 musiques libres de droits dans tous les styles, installez le module <b>« Forbidden Lands – Musiques libres »</b> (lien du manifeste dans le README du dépôt), puis activez-le.{{/if}}</p>
+    {{/unless}}
     {{#if musique.liste}}
     <div class="fll-music-liste">
       {{#each musique.liste}}

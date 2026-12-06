@@ -322,6 +322,7 @@ function open() {
   if (!game.user.isGM) return ui.notifications.warn("Seul le MJ place les ambiances des lieux.");
   if (!canvas.scene) return ui.notifications.warn("Ouvrez d'abord une scène.");
   app ??= new LieuxApp();
+  Musique.indexer(); // relit les musiques (module de musiques libres activé entre-temps, nouveau dossier…)
   app.render({ force: true });
 }
 
