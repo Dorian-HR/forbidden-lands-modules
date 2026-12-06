@@ -45,3 +45,19 @@
   max-width: 100%; height: auto; border: 6px solid transparent;
   border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
 }
+
+/* 1.0.1 : le système met les listes et l'italique des journaux en majuscules sur une ligne ;
+   on rend au texte du scénario un aspect normal, et un fond papier lisible en thème sombre comme clair. */
+.flc-page { background: #f7f4ee; color: #222020 !important; padding: 6px 14px; border-radius: 2px; }
+.flc-page :is(p, li, td, th, i, em, b, strong, u) {
+  white-space: normal !important; text-transform: none !important; overflow-wrap: break-word !important;
+  text-overflow: clip !important; overflow: visible !important; max-width: none !important;
+}
+.flc-page :is(p, li, td) { font-family: var(--flc-text) !important; font-size: 15px !important; color: #222020 !important; letter-spacing: normal !important; }
+.flc-page :is(i, em) { font-family: inherit !important; font-style: italic !important; color: inherit !important; text-decoration: none !important; }
+.flc-page u { text-decoration: underline; }
+.flc-page :is(h2) { color: #222020 !important; }
+.flc-page h3 { color: #a00404 !important; }
+.flc-page h4 { color: #707070 !important; }
+.flc-page .flc-table th { color: #222020 !important; font-family: var(--flc-ui) !important; text-transform: uppercase !important; }
+.flc-page .flc-petit { color: #707070 !important; font-size: 13.5px !important; }
