@@ -20,13 +20,26 @@
     <section class="fll-current">
       <h3><i class="fa-solid fa-volume-high"></i> Sur cette scène</h3>
       {{#each sounds}}
-      <div class="fll-row">
+      <div class="fll-row{{#if multi}} fll-grp{{/if}}">
         <i class="fa-solid {{icon}}"></i>
-        <span class="fll-name">{{label}}{{#if whole}} <em>(toute la scène)</em>{{/if}}<small>{{playing}}</small>
-          <span class="fll-vol-line"><input type="range" class="fll-vol" data-id="{{id}}" min="0" max="100" step="5" value="{{vol}}" data-tooltip="Volume de cette ambiance"><span class="fll-vol-val">{{vol}} %</span></span></span>
+        <span class="fll-name">{{label}}{{#if multi}} <b class="fll-count">× {{count}}</b>{{/if}}{{#if whole}} <em>(toute la scène)</em>{{/if}}<small>{{playing}}{{#if mixed}} · volumes différents{{/if}}</small>
+          <span class="fll-vol-line"><input type="range" class="fll-vol" {{#if multi}}data-ids="{{ids}}"{{else}}data-id="{{id}}"{{/if}} min="0" max="100" step="5" value="{{vol}}" data-tooltip="{{#if multi}}Volume des {{count}} ambiances d'un coup{{else}}Volume de cette ambiance{{/if}}"><span class="fll-vol-val">{{vol}} %</span></span></span>
+        {{#if multi}}
+        <button type="button" data-action="toggleGroup" data-key="{{key}}" data-tooltip="{{#if open}}Replier{{else}}Régler une par une{{/if}}"><i class="fa-solid fa-chevron-{{#if open}}up{{else}}down{{/if}}"></i></button>
+        <button type="button" data-action="removeGroup" data-ids="{{ids}}" data-label="{{label}}" data-tooltip="Retirer les {{count}}"><i class="fa-solid fa-trash"></i></button>
+        {{else}}
+        {{#unless whole}}<button type="button" data-action="pan" data-id="{{id}}" data-tooltip="Montrer sur la carte"><i class="fa-solid fa-location-crosshairs"></i></button>{{/unless}}
+        <button type="button" data-action="remove" data-id="{{id}}" data-tooltip="Retirer"><i class="fa-solid fa-trash"></i></button>
+        {{/if}}
+      </div>
+      {{#if open}}{{#each items}}
+      <div class="fll-row fll-sub">
+        <span class="fll-name">n° {{num}}
+          <span class="fll-vol-line"><input type="range" class="fll-vol" data-id="{{id}}" data-in-group="1" min="0" max="100" step="5" value="{{vol}}"><span class="fll-vol-val">{{vol}} %</span></span></span>
         {{#unless whole}}<button type="button" data-action="pan" data-id="{{id}}" data-tooltip="Montrer sur la carte"><i class="fa-solid fa-location-crosshairs"></i></button>{{/unless}}
         <button type="button" data-action="remove" data-id="{{id}}" data-tooltip="Retirer"><i class="fa-solid fa-trash"></i></button>
       </div>
+      {{/each}}{{/if}}
       {{/each}}
     </section>
     {{/if}}

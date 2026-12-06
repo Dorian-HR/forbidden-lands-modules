@@ -182,6 +182,8 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
       place: LieuxApp.#place,
       whole: LieuxApp.#whole,
       remove: LieuxApp.#remove,
+      removeGroup: LieuxApp.#removeGroup,
+      toggleGroup: LieuxApp.#toggleGroup,
       pan: LieuxApp.#pan,
       tension: () => toggleTension().then(() => app?.render()),
       combat: () => toggleCombat().then(() => app?.render()),
@@ -190,15 +192,27 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
       glas: () => ringBell("glas")
     }
   };
+  ouverts = new Set();
   static PARTS = { main: { template: `modules/${MOD}/templates/lieux.hbs`, scrollable: [".fll-scroll"] } };
 
   async _prepareContext() {
     const t = now();
     const QN = ["Matin", "Journée", "Soir", "Nuit"];
-    const sounds = (canvas.scene?.sounds ?? []).filter((d) => d.getFlag(MOD, "lieu")).map((d) => {
+    const list = (canvas.scene?.sounds ?? []).filter((d) => d.getFlag(MOD, "lieu")).map((d) => {
       const f = d.getFlag(MOD, "lieu"); const l = LIEUX[f.id];
-      return { id: d.id, label: l?.label ?? f.id, icon: l?.icon ?? "fa-music", whole: f.whole, vol: Math.round((f.volume ?? 0.6) * 100),
+      return { id: d.id, key: `${f.id}|${f.whole ? 1 : 0}`, label: l?.label ?? f.id, icon: l?.icon ?? "fa-music", whole: f.whole, vol: Math.round((f.volume ?? 0.6) * 100),
         playing: d.path?.split("/").pop().replace(".ogg", "").replace(/_/g, " ") };
+    });
+    // Les ambiances identiques (ex. 12 « Rivière, gué » le long d'un cours d'eau) sont regroupées sur une ligne :
+    // un seul curseur règle tout le groupe ; on peut déplier pour régler chacune.
+    const byKey = new Map();
+    for (const s of list) { if (!byKey.has(s.key)) byKey.set(s.key, []); byKey.get(s.key).push(s); }
+    const sounds = [...byKey.entries()].map(([key, items], i) => {
+      const vols = items.map((x) => x.vol);
+      return { key, gi: i, label: items[0].label, icon: items[0].icon, whole: items[0].whole, playing: items[0].playing, count: items.length,
+        multi: items.length > 1, ids: items.map((x) => x.id).join(","), id: items[0].id,
+        vol: Math.round(vols.reduce((a, b) => a + b, 0) / vols.length), mixed: new Set(vols).size > 1,
+        open: this.ouverts.has(key), items: items.map((x, k) => ({ ...x, num: k + 1 })) };
     });
     return {
       quarter: QN[t.quarter] ?? "",
@@ -222,15 +236,17 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
       m.addEventListener("input", () => { if (lab) lab.textContent = `${m.value} %`; });
       m.addEventListener("change", async () => { await game.settings.set(MOD, "volume", Number(m.value)); await sync(true); });
     }
-    // volume de chaque ambiance placée
+    // volume d'une ambiance, ou de tout un groupe d'ambiances identiques (data-ids)
     for (const r of el.querySelectorAll(".fll-vol")) {
       const lab = r.parentElement.querySelector(".fll-vol-val");
       r.addEventListener("input", () => { if (lab) lab.textContent = `${r.value} %`; });
       r.addEventListener("change", async () => {
-        const doc = canvas.scene.sounds.get(r.dataset.id);
-        if (!doc) return;
-        await doc.setFlag(MOD, "lieu", { ...doc.getFlag(MOD, "lieu"), volume: Number(r.value) / 100 });
+        const ids = (r.dataset.ids ?? r.dataset.id ?? "").split(",").filter(Boolean);
+        const updates = ids.map((id) => canvas.scene.sounds.get(id)).filter(Boolean)
+          .map((doc) => ({ _id: doc.id, [`flags.${MOD}.lieu.volume`]: Number(r.value) / 100 }));
+        if (updates.length) await canvas.scene.updateEmbeddedDocuments("AmbientSound", updates);
         await sync(true);
+        if (ids.length > 1 || r.dataset.inGroup) this.render();
       });
     }
   }
@@ -249,6 +265,19 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #remove(event, target) {
     const doc = canvas.scene.sounds.get(target.dataset.id);
     if (doc) await doc.delete();
+    this.render();
+  }
+  static async #removeGroup(event, target) {
+    const ids = target.dataset.ids.split(",");
+    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: "Retirer le groupe" },
+      content: `<p>Retirer les <b>${ids.length}</b> ambiances « ${target.dataset.label} » de cette scène ?</p>` });
+    if (!ok) return;
+    await canvas.scene.deleteEmbeddedDocuments("AmbientSound", ids.filter((id) => canvas.scene.sounds.has(id)));
+    this.render();
+  }
+  static #toggleGroup(event, target) {
+    const k = target.dataset.key;
+    this.ouverts.has(k) ? this.ouverts.delete(k) : this.ouverts.add(k);
     this.render();
   }
   static #pan(event, target) {
