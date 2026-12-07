@@ -16,8 +16,6 @@ const OUTILS = [
   ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true],
   ["fl-actions", "Barre d'actions", "fa-solid fa-hand-fist", () => globalThis.flActions?.render?.()],
   ["fl-effets", "Écouter les sons des effets", "fa-solid fa-volume-high", () => menu("fl-effets.ecouter")],
-  ["reforged-power-sorts-fr", "Sorts Reforged Power", "fa-solid fa-hat-wizard", () => game.packs.find((p) => p.metadata.packageName === "reforged-power-sorts-fr")?.render(true)],
-  ["fl-cornechamps", "Cornechamps : installer le scénario", "fa-solid fa-paw", () => globalThis.FLCornechamps?.installer?.(), true],
   [null, "Réglages des modules", "fa-solid fa-gears", () => (game.settings.sheet ?? new foundry.applications.settings.SettingsConfig()).render(true), true]
 ];
 function menu(cle) { const m = game.settings.menus.get(cle); if (m) new m.type().render(true); }
