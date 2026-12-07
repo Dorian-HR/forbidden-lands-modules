@@ -339,20 +339,52 @@ function accueilPour(regle, actor) {
   return c[1](kin, met);
 }
 
+/* ------------------------------------------------------------------ prix et menus donnés par les livres */
+/**
+ * Lieux dont le livre donne des prix ou un menu. `prixFixe` : prix pratiqué sur place (remplace le prix moyen) ;
+ * `menu` : ce qu'on y sert, rattaché à un objet du livre (même effet : NOURRITURE, EAU…). Prix non donnés = prix moyen du Manuel.
+ */
+const LIEUX_LIVRE = [
+  { re: /fosses/, src: "Le Châtiment du Corbeau, Les Fossés",
+    notes: "La Main du Cadavre (auberge d'Olm) : trois chambres doubles, un dortoir et une chambre pour six. Les Trois Crânes (taverne de Yawim) : les nains et leurs descendants sont chassés, les lycans et les grandes barbes très mal reçus.",
+    prixFixe: { "Chambre d'auberge, dortoir": 2, "Chambre d'auberge individuelle": 5 },
+    menu: [
+      { tarif: "Chope de bière", nom: "Hydromel coupé à l'eau (Main du Cadavre)", note: "Insipide." },
+      { tarif: "Coupe de vin", nom: "Vin du tonneau d'Olm (Main du Cadavre)", note: "Excellent, acheté à un marchand itinérant. Il faut le demander." },
+      { tarif: "Chope de bière", nom: "Bière de Yawim, en cachette (Main du Cadavre)", note: "Olm ne la sort que quand Mme Pollmor n'est pas là." },
+      { tarif: "Repas copieux", nom: "Sanglier, mouton ou gibier grillés (Main du Cadavre)", note: "Au feu de bois, avec navets et carottes." },
+      { tarif: "Bol de ragoût", nom: "Ragoût de navets au lard (Main du Cadavre)", note: "Pour les bourses légères." },
+      { tarif: "Chope de bière", nom: "Bière naine de Yawim (Trois Crânes)", note: "La bière qui fait la réputation du village." }
+    ] }
+];
+const livreDe = (lieu) => lieu ? LIEUX_LIVRE.find((x) => x.re.test(norm(lieu.nom ?? ""))) : null;
+/** Ajoute au lieu les prix et le menu du livre (une seule fois). Renvoie true si quelque chose a changé. */
+function appliquerLivre(lieu) {
+  const L = livreDe(lieu); if (!L || lieu.livre) return false;
+  lieu.prixFixe ??= {};
+  for (const [nom, c] of Object.entries(L.prixFixe ?? {})) { const t = TARIFS.find((x) => x.nom === nom); if (t && lieu.prixFixe[t.id] == null) lieu.prixFixe[t.id] = { c, src: L.src }; }
+  lieu.menu ??= [];
+  for (const m of L.menu ?? []) { const t = TARIFS.find((x) => x.nom === m.tarif); if (t && !lieu.menu.some((y) => y.nom === m.nom)) lieu.menu.push({ id: rid(), tid: t.id, nom: m.nom, note: m.note, src: L.src }); }
+  if (L.notes && !(lieu.notes ?? "").includes(L.notes)) lieu.notes = [lieu.notes, L.notes].filter(Boolean).join(" ");
+  lieu.livre = true;
+  return true;
+}
+
 /* ------------------------------------------------------------------ prix */
 /** Prix d'un objet dans un lieu, avec chaque étape expliquée. */
 function prix(t, lieu, vol = 0) {
   const R = regles();
-  const lignes = [{ txt: `Prix du livre : ${prixTxt(t.prix, true)}`, src: `Manuel p. ${t.page}` }];
+  const fixe = lieu?.prixFixe?.[t.id];
+  const lignes = fixe ? [{ txt: `Prix pratiqué ici : ${prixTxt(fixe.c, true)}`, src: fixe.src ?? "fixé par le MJ" }] : [{ txt: `Prix du livre : ${prixTxt(t.prix, true)}`, src: `Manuel p. ${t.page}` }];
   let pct = 0;
-  if (lieu) for (const f of lieu.facteurs ?? []) {
+  if (lieu && !fixe) for (const f of lieu.facteurs ?? []) {
     if (f.id === "specialite" && f.cat !== t.cat) continue;
     const p = Number(f.pct) || 0; if (!p) continue;
     pct += p;
     const nom = f.id === "perso" ? (f.texte || "Autre raison") : f.id === "specialite" ? `Spécialité locale : ${CAT[f.cat] ?? ""}` : FACT[f.id]?.label;
     lignes.push({ txt: `${nom} : ${p > 0 ? "+" : ""}${p} %`, src: "réglage maison du lieu" });
   }
-  if (lieu && R.rarete && (t.dispo === "I" || t.dispo === "R")) {
+  if (lieu && !fixe && R.rarete && (t.dispo === "I" || t.dispo === "R")) {
     const p = Number(R[t.dispo]) || 0;
     if (p) { pct += p; lignes.push({ txt: `${DISPO[t.dispo]} : ${p > 0 ? "+" : ""}${p} %`, src: "réglage maison (le livre dit que le prix varie selon la disponibilité, p. 104)" }); }
   }
@@ -366,7 +398,7 @@ function prix(t, lieu, vol = 0) {
     pct += niv[1]; lignes.push({ txt: `${niv[0]} envers ${r.cible.toLowerCase()} (${ACHETEUR.name}) : +${niv[1]} %`, src: "réglage maison, accueil de l'auberge" });
     break;
   }
-  let c = t.prix * Math.max(0.1, 1 + pct / 100);
+  let c = (fixe ? fixe.c : t.prix) * Math.max(0.1, 1 + pct / 100);
   if (vol > 0) { c *= Math.max(0.2, 1 - 0.2 * vol); lignes.push({ txt: `Voie de l'or : ${vol} VOL, −${20 * vol} %`, src: "Manuel p. 66" }); }
   c = Math.max(1, Math.round(c));
   return { c, lignes };
@@ -910,7 +942,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
     this.panier = this.panier.filter((l) => (l.occ ? occ.some((o) => o.id === l.occ) || (lieu.occasion ?? []).some((o) => o.id === l.occ) : T.has(l.tid)));
     const lignes = this.panier.map((l) => {
       if (l.occ) { const o = (lieu.occasion ?? []).find((x) => x.id === l.occ); return { ...l, nom: o?.nom, pu: o?.prix ?? 0, max: o?.qte ?? 1 }; }
-      const t = T.get(l.tid); return { ...l, nom: t.nom, pu: prix(t, lieu, vo ? l.vol || 0 : 0).c, max: statut(t, lieu).qte ?? 99 };
+      const t = T.get(l.tid); return { ...l, nom: l.nom ?? t.nom, pu: prix(t, lieu, vo ? l.vol || 0 : 0).c, max: statut(t, lieu).qte ?? 99 };
     });
     const brut = lignes.reduce((s, l) => s + l.pu * l.qte, 0);
     // troc : les matières premières de l'acheteur
@@ -950,6 +982,8 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
         <p class="flm-sub">${esc(lieu.taille || "")}${esc(bourseM)}</p>${marchands ? `<p class="flm-center">${marchands}</p>` : ""}
         ${lieu.notes ? `<p class="flm-hint flm-center">${esc(lieu.notes)}</p>` : ""}${cotesHTML(lieu, game.user.isGM)}
         ${indispo ? `<p class="flm-hint flm-center">${indispo} objets ne sont pas en vente ici cette semaine${game.user.isGM || prixPJ() ? ` : voir <a data-tab="tarifs" data-lieu-voir="${lieu.id}">tous les prix</a> pour savoir pourquoi, ou les commander à un artisan` : " : demandez au MJ si un artisan peut vous en fabriquer"}.</p>` : ""}</div>
+      ${(() => { const menu = (lieu.menu ?? []).map((m) => ({ m, t: T.get(m.tid) })).filter(({ t }) => t && statut(t, lieu).ok);
+        return menu.length ? `<h4>On sert ici</h4><table class="flm-table">${menu.map(({ m, t }) => `<tr data-k="menu:${m.id}"><td>${esc(m.nom)}${m.note ? `<br><span class="flm-hint">${esc(m.note)}</span>` : ""}</td><td class="flm-price"><b>${prixTxt(prix(t, lieu).c)}</b></td><td><span class="flm-hint">${esc(t.note ?? "")}</span></td><td><button type="button" class="flm-add" data-add-menu="${m.id}" title="Ajouter au panier"><i class="fa-solid fa-plus"></i></button></td></tr>`).join("")}</table>` : ""; })()}
       ${occ.length ? `<h4>D'occasion</h4><table class="flm-table">${occ.map((o) => `<tr data-k="occ:${o.id}"><td>${esc(o.nom)}${o.qte > 1 ? ` <span class="flm-hint">× ${o.qte}</span>` : ""}</td><td class="flm-price"><b>${prixTxt(o.prix)}</b></td><td><span class="flm-hint">racheté aux aventuriers</span></td><td><button type="button" class="flm-add" data-add-occ="${o.id}" title="Ajouter au panier"><i class="fa-solid fa-plus"></i></button></td></tr>`).join("")}</table>` : ""}
       ${this.#cats(enVente)}${this.#table(dispo, lieu, { achat: true })}</div>
       <div class="flm-side">${panier}</div></div>`;
@@ -1223,7 +1257,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
 
   /* ---------------- actions */
   async #click(ev) {
-    const t = ev.target.closest("[data-ovr],[data-tab],[data-cat],[data-why],[data-add],[data-add-occ],[data-cart-del],[data-act],[data-lieu],[data-fact-del],[data-mch-del],[data-mch-fiche],[data-vendre],[data-commander],[data-remettre],[data-annuler],[data-engager],[data-renvoyer],[data-garde],[data-fiche-garde],[data-prompt-garde],[data-mort]");
+    const t = ev.target.closest("[data-ovr],[data-tab],[data-cat],[data-why],[data-add],[data-add-occ],[data-add-menu],[data-cart-del],[data-act],[data-lieu],[data-fact-del],[data-mch-del],[data-mch-fiche],[data-vendre],[data-commander],[data-remettre],[data-annuler],[data-engager],[data-renvoyer],[data-garde],[data-fiche-garde],[data-prompt-garde],[data-mort]");
     if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.ovr != null) {
@@ -1238,9 +1272,15 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
     if (d.cat != null) { this.cat = d.cat; return this.render(); }
     if (d.why) { this.ouverts.has(d.why) ? this.ouverts.delete(d.why) : this.ouverts.add(d.why); return this.render(); }
     if (d.add) {
-      const ex = this.panier.find((l) => l.tid === d.add);
+      const ex = this.panier.find((l) => l.tid === d.add && !l.menu);
       const max = statut(T.get(d.add), this.lieuBoutique).qte ?? 99;
       if (ex) ex.qte = Math.min(max, ex.qte + 1); else this.panier.push({ tid: d.add, qte: 1, vol: 0 });
+      replay(t, "flm-pop"); return this.render();
+    }
+    if (d.addMenu) {
+      const m = this.lieuBoutique?.menu?.find((x) => x.id === d.addMenu); if (!m) return;
+      const ex = this.panier.find((l) => l.menu === m.id);
+      if (ex) ex.qte += 1; else this.panier.push({ tid: m.tid, menu: m.id, nom: m.nom, qte: 1, vol: 0 });
       replay(t, "flm-pop"); return this.render();
     }
     if (d.addOcc) {
@@ -1380,6 +1420,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
       }
       const id = rid();
       e.lieux[id] = { id, nom: si.nom, taille: si.categorie === "village" ? "Village" : "Château ou forteresse", etabs, facteurs: [], marchands, notes: "", ovr: {}, occasion: [], campagne: si.id, suggere: true };
+      appliquerLivre(e.lieux[id]);
       tirerStock(e.lieux[id], cle); e.ordre.push(id); assignerGardes(e, e.lieux[id]); n++;
     }
     await saveEtat(e);
@@ -1388,6 +1429,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
   }
   async #ouvrir(id) {
     const e = etat(); e.ouvert = id || null;
+    if (id && e.lieux[id]) appliquerLivre(e.lieux[id]);
     if (id && e.lieux[id]?.stock?.cle !== semaine().cle) tirerStock(e.lieux[id], semaine().cle);
     await saveEtat(e);
     if (id) ChatMessage.create({ content: `<div class="flm-chat"><h3><i class="fa-solid fa-store"></i> ${esc(e.lieux[id].nom)} : l'échoppe est ouverte</h3><p><button type="button" data-flm="voir"><i class="fa-solid fa-scale-balanced"></i> Voir la boutique</button> <span class="flm-hint">(ou Alt+M)</span></p></div>` });
@@ -1406,7 +1448,7 @@ class MarchandApp extends foundry.applications.api.ApplicationV2 {
       const t = T.get(l.tid); const st = statut(t, lieu);
       if (!st.ok || (st.qte != null && l.qte > st.qte)) return ui.notifications.warn(`${t.nom} : ${st.why ?? "plus assez en stock"}`);
       const v = vo ? l.vol || 0 : 0;
-      lignes.push({ tid: l.tid, nom: t.nom, qte: l.qte, vol: v, prix: prix(t, lieu, v).c });
+      lignes.push({ tid: l.tid, nom: l.nom ?? t.nom, qte: l.qte, vol: v, prix: prix(t, lieu, v).c });
     }
     const R = regles();
     const troc = Object.entries(this.troc).filter(([, q]) => q > 0).map(([itemId, qte]) => { const it = actor.items.get(itemId); const t = it && matiereDe(it); return t ? { itemId, qte, nom: it.name, val: Math.round(qte * t.prix * R.troc / 100) } : null; }).filter(Boolean);
@@ -1555,6 +1597,11 @@ Hooks.once("init", () => {
   game.keybindings.register(MOD, "open", { name: "Ouvrir le Marchand", editable: [{ key: "KeyM", modifiers: ["Alt"] }], onDown: () => { open(); return true; } });
 });
 Hooks.once("ready", () => {
+  if (game.user.isGM && game.users.activeGM?.id === game.user.id) {
+    const e = etat(); let maj = false;
+    for (const id of e.ordre ?? []) if (e.lieux[id] && appliquerLivre(e.lieux[id])) maj = true;
+    if (maj) saveEtat(e).then(() => ui.notifications.info("Le Marchand : prix et menu du livre ajoutés aux Fossés."));
+  }
   globalThis.FLMarchand = {
     open, prix: (nom) => TARIFS.find((t) => norm(t.nom) === norm(nom)),
     // Pour les autres modules (fl-villages) : mêmes facteurs, même calcul de prix, même création de lieu.
