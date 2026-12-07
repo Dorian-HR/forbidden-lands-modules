@@ -13,17 +13,26 @@ const OUTILS = [
   ["fl-marchand", "Le Marchand", "fa-solid fa-scale-balanced", () => globalThis.FLMarchand?.open?.()],
   ["fl-villages", "Villages et comptoirs", "fa-solid fa-house-chimney", () => globalThis.FLVillages?.open?.(), true],
   ["fl-pieges", "Pièges et énigmes", "fa-solid fa-puzzle-piece", () => globalThis.FLPieges?.open?.(), true],
-  ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true]
+  ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true],
+  ["fl-actions", "Barre d'actions", "fa-solid fa-hand-fist", () => globalThis.flActions?.render?.()],
+  ["fl-effets", "Écouter les sons des effets", "fa-solid fa-volume-high", () => menu("fl-effets.ecouter")],
+  ["reforged-power-sorts-fr", "Sorts Reforged Power", "fa-solid fa-hat-wizard", () => game.packs.find((p) => p.metadata.packageName === "reforged-power-sorts-fr")?.render(true)],
+  ["fl-cornechamps", "Cornechamps : installer le scénario", "fa-solid fa-paw", () => globalThis.FLCornechamps?.installer?.(), true],
+  [null, "Réglages des modules", "fa-solid fa-gears", () => (game.settings.sheet ?? new foundry.applications.settings.SettingsConfig()).render(true), true]
 ];
+function menu(cle) { const m = game.settings.menus.get(cle); if (m) new m.type().render(true); }
 
 Hooks.on("getSceneControlButtons", (controls) => {
   const tools = {
     selection: { name: "selection", order: 0, title: "Sélectionner les jetons", icon: "fa-solid fa-expand" }
   };
   OUTILS.forEach(([id, title, icon, action, mj], i) => {
-    if (!actif(id) || (mj && !game.user.isGM)) return;
-    const name = `${id}-${i}`;
-    tools[name] = { name, order: i + 1, title, icon, button: true, onChange: () => action() };
+    if (mj && !game.user.isGM) return;
+    if (id && !game.modules.get(id)) return;                    // module pas installé : pas de bouton
+    const on = !id || actif(id);
+    const name = `outil-${i}`;
+    tools[name] = { name, order: i + 1, title: on ? title : `${title} (module non activé)`, icon: on ? icon : `${icon} fl-maison-off`, button: true,
+      onChange: () => on ? action() : ui.notifications.warn(`« ${game.modules.get(id).title} » n'est pas activé : Paramètres › Gérer les modules.`) };
   });
   controls.maison = {
     name: "maison", order: 99, title: "Maison : nos modules Forbidden Lands", icon: "fa-solid fa-house",
