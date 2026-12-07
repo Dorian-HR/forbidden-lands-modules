@@ -41,9 +41,9 @@ export const LIENS = [
   { id: "encourager", degre: "errants", nom: "Un mot qui relève", texte: "Par une action rapide, vous redonnez courage à un compagnon : il gagne 1 point de Volonté.", effet: "volonte" },
   { id: "coups", degre: "errants", nom: "Prendre le coup", texte: "Quand un compagnon de votre zone va être Brisé par des dégâts, vous en prenez la moitié pour vous (arrondie au supérieur)." },
   { id: "fardeau", degre: "errants", nom: "Porter le fardeau", texte: "Vous prenez sur vous l'un des états d'un compagnon : Affamé, Assoiffé, Épuisé ou Gelé. Il en est délivré, vous le subissez." },
-  { id: "soin", degre: "errants", nom: "Soins désespérés", texte: "Pour sauver un compagnon mourant, vous acceptez de devenir Épuisé : votre jet de SOIGNER reçoit +2." },
+  { id: "soin", degre: "errants", nom: "Soins désespérés", texte: "Pour sauver un compagnon mourant, vous acceptez de devenir Épuisé : votre jet de SOINS reçoit +2." },
   // Compagnons
-  { id: "camp", degre: "compagnons", nom: "Le camp de tous", texte: "Au moment de PRÉPARER LE CAMP, tout le groupe aide celui qui fait le jet : +1 par compagnon qui aide, +3 au plus." },
+  { id: "camp", degre: "compagnons", nom: "La veillée", texte: "Autour du feu, on parle, on rit, on panse les plaies : pendant un Quart de jour de repos ou de sommeil au camp, chaque compagnon récupère 1 point d'attribut de plus." },
   { id: "appris", degre: "compagnons", nom: "Je l'ai appris de toi", texte: "Après un jet de compétence raté, au lieu de pousser, relancez-le avec le niveau de compétence d'un compagnon présent. Pas pour la magie." },
   { id: "souvenir", degre: "compagnons", nom: "Comme au bon vieux temps", texte: "En plein combat, un souvenir partagé vous fait tenir : deux compagnons récupèrent chacun 1 point d'Esprit ou d'Empathie perdu.", effet: "souvenir" },
   { id: "passe", degre: "compagnons", nom: "Passe-moi ça", texte: "Vous utilisez un objet porté par un compagnon de votre zone comme si vous l'aviez déjà en main." },

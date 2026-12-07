@@ -7,7 +7,7 @@ import { DEGRES, ETAPES, LIENS, CONTES, MAX_PAR_JOUR } from "./donnees.mjs";
 
 const MOD = "fl-compagnons";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const DEF = { etapes: {}, contes: {}, jour: null, utilises: [], journal: [] };
+const DEF = { etapes: {}, contes: {}, jour: null, utilises: [], journal: [], seance: 0 };
 const etat = () => foundry.utils.mergeObject(foundry.utils.deepClone(DEF), game.settings.get(MOD, "etat") ?? {});
 const gmIds = () => game.users.filter((u) => u.isGM).map((u) => u.id);
 const isActiveGM = () => game.user.isGM && game.users.activeGM?.id === game.user.id;
@@ -15,7 +15,10 @@ const DV = () => foundry.applications.api.DialogV2;
 
 /* ------------------------------------------------------------------ temps */
 const temps = () => !!(globalThis.FLTemps?.getState && game.modules.get("fl-temps")?.active);
-const jourCle = () => Math.floor((game.time.worldTime ?? 0) / 86400);
+const parSeance = () => { try { return game.settings.get(MOD, "periode") === "seance"; } catch { return false; } };
+const jourCle = () => parSeance() ? `s${etatBrut().seance ?? 0}` : Math.floor((game.time.worldTime ?? 0) / 86400);
+const etatBrut = () => game.settings.get(MOD, "etat") ?? {};
+const periodeTxt = () => parSeance() ? "cette séance" : "aujourd'hui";
 function dateTxt() {
   if (temps()) { try { return globalThis.FLTemps.getState().date.label; } catch { /* */ } }
   return `jour ${jourCle() + 1}`;
@@ -62,8 +65,8 @@ async function utiliserLien(id, qui, cible = null) {
   const e = etat();
   if (!degreOk(l, e)) return ui.notifications.warn(`${l.nom} : le groupe n'a pas encore le degré requis.`);
   const deja = utilisesAujourdhui(e);
-  if (deja.includes(id)) return ui.notifications.warn(`${l.nom} a déjà servi aujourd'hui.`);
-  if (deja.length >= MAX_PAR_JOUR) return ui.notifications.warn(`Le groupe a déjà utilisé ${MAX_PAR_JOUR} Liens héroïques aujourd'hui.`);
+  if (deja.includes(id)) return ui.notifications.warn(`${l.nom} a déjà servi ${periodeTxt()}.`);
+  if (deja.length >= MAX_PAR_JOUR) return ui.notifications.warn(`Le groupe a déjà utilisé ${MAX_PAR_JOUR} Liens héroïques ${periodeTxt()}.`);
   let detail = "";
   // effets appliqués aux fiches
   if (l.effet === "volonte" && cible) {
@@ -81,7 +84,7 @@ async function utiliserLien(id, qui, cible = null) {
     detail = lignes.join(" · ");
   }
   await sauver((s) => { if (s.jour !== jourCle()) { s.jour = jourCle(); s.utilises = []; } s.utilises.push(id); noter(s, `Lien héroïque : ${l.nom} (${qui})${detail ? ` — ${detail}` : ""}`); });
-  ChatMessage.create({ content: carteChat("fa-solid fa-hands-holding-circle", l.nom, `<p><b>${esc(qui)}</b> fait appel au lien qui unit le groupe.</p><p>${esc(l.texte)}</p>${detail ? `<p class="flk-res">${esc(detail)}</p>` : ""}<p class="flk-hint">Liens héroïques aujourd'hui : ${utilisesAujourdhui().length}/${MAX_PAR_JOUR}</p>`) });
+  ChatMessage.create({ content: carteChat("fa-solid fa-hands-holding-circle", l.nom, `<p><b>${esc(qui)}</b> fait appel au lien qui unit le groupe.</p><p>${esc(l.texte)}</p>${detail ? `<p class="flk-res">${esc(detail)}</p>` : ""}<p class="flk-hint">Liens héroïques ${periodeTxt()} : ${utilisesAujourdhui().length}/${MAX_PAR_JOUR}</p>`) });
 }
 
 async function ajouterConte(actorId, theme, texte) {
@@ -156,10 +159,12 @@ class CompagnonsApp extends foundry.applications.api.ApplicationV2 {
       const ouvert = degreOk({ degre: d.id }, e);
       const cartes = LIENS.filter((l) => l.degre === d.id).map((l) => { const pris = deja.includes(l.id);
         return `<div class="flk-card${ouvert ? "" : " off"}${pris ? " pris" : ""}"><h4>${esc(l.nom)}</h4><p>${esc(l.texte)}</p>
-          ${ouvert ? (pris ? `<p class="flk-hint">Déjà utilisé aujourd'hui.</p>` : reste > 0 ? `<button type="button" data-lien="${l.id}"><i class="fa-solid fa-hands-holding-circle"></i> ${game.user.isGM ? "Utiliser" : "Demander"}</button>` : "") : `<p class="flk-hint"><i class="fa-solid fa-lock"></i> ${d.min} étapes</p>`}</div>`; }).join("");
+          ${ouvert ? (pris ? `<p class="flk-hint">Déjà utilisé ${periodeTxt()}.</p>` : reste > 0 ? `<button type="button" data-lien="${l.id}"><i class="fa-solid fa-hands-holding-circle"></i> ${game.user.isGM ? "Utiliser" : "Demander"}</button>` : "") : `<p class="flk-hint"><i class="fa-solid fa-lock"></i> ${d.min} étapes</p>`}</div>`; }).join("");
       return `<h3>${esc(d.nom)} <span class="flk-hint">(${d.min} étapes)</span></h3><div class="flk-cards">${cartes}</div>`;
     }).join("");
-    return `${this.#entete()}<p class="flk-lead flk-center">Aujourd'hui (${esc(dateTxt())}) : <b>${deja.length}/${MAX_PAR_JOUR}</b> Liens héroïques utilisés. Jamais deux fois le même dans la journée.</p>${blocs}`;
+    const per = parSeance() ? "Cette séance" : `Aujourd'hui (${esc(dateTxt())})`;
+    return `${this.#entete()}<p class="flk-lead flk-center">${per} : <b>${deja.length}/${MAX_PAR_JOUR}</b> Liens héroïques utilisés. Jamais deux fois le même ${parSeance() ? "dans la séance" : "dans la journée"}.
+      ${parSeance() && game.user.isGM ? `<button type="button" class="flk-small" data-seance><i class="fa-solid fa-rotate"></i> Nouvelle séance</button>` : ""}</p>${blocs}`;
   }
 
   #contes() {
@@ -179,16 +184,17 @@ class CompagnonsApp extends foundry.applications.api.ApplicationV2 {
   #aide() {
     return `<div class="flk-hero"><h2>Comment ça marche</h2><p class="flk-sub">Réglage maison, inspiré du supplément « Compagnons de voyage » (Dragonbane) de Cătălin Zima-Zegreanu, adapté à Forbidden Lands.</p></div>
       <div class="flk-card"><h4>Le lien</h4><p>Chaque épreuve vécue ensemble est une <b>étape du lien</b>. On coche chacune une seule fois, au moment où elle arrive. Avec 4 étapes, le groupe devient <b>Errants</b> ; avec 8, <b>Compagnons</b> ; avec 12, <b>Frères d'armes</b>.</p></div>
-      <div class="flk-card"><h4>Les Liens héroïques</h4><p>Chaque degré débloque des Liens héroïques : des gestes que seul un groupe soudé peut faire. Tout membre du groupe peut en déclencher un. Le groupe en utilise <b>${MAX_PAR_JOUR} au plus par jour</b>, jamais deux fois le même dans la journée. « Un mot qui relève » et « Comme au bon vieux temps » s'appliquent tout seuls aux fiches.</p></div>
+      <div class="flk-card"><h4>Les Liens héroïques</h4><p>Chaque degré débloque des Liens héroïques : des gestes que seul un groupe soudé peut faire. Tout membre du groupe peut en déclencher un. Le groupe en utilise <b>${MAX_PAR_JOUR} au plus par ${parSeance() ? "séance" : "jour de jeu"}</b>, jamais deux fois le même (réglage du module : par jour ou par séance). « Un mot qui relève » et « Comme au bon vieux temps » s'appliquent tout seuls aux fiches.</p></div>
       <div class="flk-card"><h4>Les Contes du sentier</h4><p>Quand un personnage partage un souvenir ou un secret de son passé, notez-le. Quand chacun en a partagé un, puis deux, puis trois, une étape du lien se coche toute seule.</p></div>
       <div class="flk-card"><h4>Joueurs et MJ</h4><p>Les joueurs ouvrent la fenêtre (Alt+K, ou le bouton <i class="fa-solid fa-people-group"></i> des jetons). Ils <b>proposent</b> une étape ou <b>demandent</b> un Lien héroïque : la demande arrive au MJ dans le tchat, qui l'accepte ou la refuse d'un clic. Les Contes du sentier sont ajoutés directement.</p></div>`;
   }
 
   async #click(ev) {
-    const t = ev.target.closest("[data-tab],[data-etape],[data-decocher],[data-lien],[data-conte],[data-retirer-conte],[data-tirer]"); if (!t) return;
+    const t = ev.target.closest("[data-seance],[data-tab],[data-etape],[data-decocher],[data-lien],[data-conte],[data-retirer-conte],[data-tirer]"); if (!t) return;
     ev.preventDefault();
     const qui = game.user.isGM ? (monPerso()?.name ?? "Le MJ") : (monPerso()?.name ?? game.user.name);
     if (t.dataset.tab) { this.tab = t.dataset.tab; return this.render(); }
+    if (t.dataset.seance !== undefined) return sauver((e) => { e.seance = (e.seance ?? 0) + 1; e.jour = null; e.utilises = []; noter(e, "Nouvelle séance : les Liens héroïques sont de nouveau disponibles."); });
     if (t.dataset.etape) {
       const x = ETAPES.find((y) => y.id === t.dataset.etape);
       const note = await DV().prompt({ window: { title: x.nom }, content: `<p>${esc(x.texte)}</p><label>Ce qui s'est passé (facultatif)<input type="text" name="note" placeholder="Ex. la crypte du comte Népola"></label>`, ok: { label: game.user.isGM ? "Cocher" : "Proposer", callback: (e, b) => b.form.elements.note.value.trim() } }).catch(() => null);
@@ -235,6 +241,7 @@ const rafraichir = () => app?.rendered && app.render();
 /* ------------------------------------------------------------------ hooks */
 Hooks.once("init", () => {
   game.settings.register(MOD, "etat", { scope: "world", config: false, type: Object, default: DEF, onChange: rafraichir });
+  game.settings.register(MOD, "periode", { name: "Liens héroïques : 2 par…", hint: "Par jour de jeu (suit le calendrier) ou par séance (le MJ clique sur « Nouvelle séance » dans l'onglet Liens héroïques).", scope: "world", config: true, type: String, choices: { jour: "Jour de jeu", seance: "Séance" }, default: "jour", onChange: rafraichir });
   game.keybindings.register(MOD, "open", { name: "Ouvrir Compagnons de route", editable: [{ key: "KeyK", modifiers: ["Alt"] }], onDown: () => { open(); return true; } });
 });
 Hooks.once("ready", () => { globalThis.FLCompagnons = { open, cocherEtape, utiliserLien, etat, degre }; });

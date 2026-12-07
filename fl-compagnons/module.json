@@ -1,7 +1,7 @@
 {
   "id": "fl-compagnons",
   "title": "Forbidden Lands – Compagnons de route",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Le lien qui se forge entre les personnages au fil de la route : 20 étapes du lien, trois degrés (Errants, Compagnons, Frères d'armes), 13 Liens héroïques à utiliser en jeu (2 par jour), Contes du sentier. Les joueurs proposent, le MJ valide dans le tchat. Réglage maison inspiré de « Compagnons de voyage » (Dragonbane) de Cătălin Zima-Zegreanu.",
   "authors": [{ "name": "DAC 3D" }],
   "compatibility": { "minimum": "13", "verified": "14" },
