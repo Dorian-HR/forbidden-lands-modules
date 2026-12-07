@@ -604,3 +604,4 @@
 .flk-chat .flk-buttons { display: flex; gap: 6px; margin-top: 6px; }
 .flk-chat .flk-ok { color: #2a7a2a; font-weight: bold; margin: 4px 0 0; }
 .flk-chat .flk-no { color: #a00404; font-weight: bold; margin: 4px 0 0; }
+.flk-conte { white-space: pre-wrap; }

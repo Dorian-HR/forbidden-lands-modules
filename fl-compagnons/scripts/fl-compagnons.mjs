@@ -90,6 +90,18 @@ async function utiliserLien(id, qui, cible = null) {
 async function ajouterConte(actorId, theme, texte) {
   const a = game.actors.get(actorId); if (!a) return;
   await sauver((e) => { (e.contes[actorId] ??= []).push({ date: dateTxt(), theme, texte }); noter(e, `Conte du sentier : ${a.name}${theme ? ` — ${theme}` : ""}`); });
+  journalContes();
+}
+async function modifierConte(actorId, i, texte) { await sauver((e) => { const c = e.contes[actorId]?.[i]; if (c) c.texte = texte; }); }
+/** Copie de sécurité lisible : un journal « Contes du sentier » (une page par personnage), mis à jour à chaque conte. */
+async function journalContes() {
+  if (!isActiveGM()) return;
+  const e = etat(); const nom = "Contes du sentier";
+  const pages = groupe().map((a) => ({ name: a.name, type: "text", text: { content: (e.contes[a.id] ?? []).map((c) => `<p><b>${esc(c.date)}</b>${c.theme ? ` — <i>${esc(c.theme)}</i>` : ""}<br>${esc(c.texte).replace(/\n/g, "<br>")}</p>`).join("") || "<p><i>Pas encore de conte.</i></p>" } }));
+  let j = game.journal.getName(nom);
+  if (!j) j = await JournalEntry.create({ name: nom, ownership: { default: 2 } });
+  await j.deleteEmbeddedDocuments("JournalEntryPage", j.pages.map((p) => p.id));
+  await j.createEmbeddedDocuments("JournalEntryPage", pages);
 }
 async function retirerConte(actorId, i) { await sauver((e) => { e.contes[actorId]?.splice(i, 1); }); }
 
@@ -99,12 +111,13 @@ async function demander(type, data, texte) {
   if (game.user.isGM) return traiter(type, data);
   await ChatMessage.create({ whisper: [...gmIds(), game.user.id], speaker: ChatMessage.getSpeaker({ actor: monPerso() }),
     content: carteChat("fa-solid fa-hand", "Demande au MJ", texte), flags: { [MOD]: { type, data, statut: "attente", user: game.user.id } } });
-  ui.notifications.info(type === "conte" ? "Votre Conte du sentier est ajouté." : "Demande envoyée au MJ.");
+  ui.notifications.info(type.startsWith("conte") ? "Votre Conte du sentier est enregistré." : "Demande envoyée au MJ.");
 }
 async function traiter(type, d) {
   if (type === "etape") return cocherEtape(d.id, d.note, d.qui);
   if (type === "lien") return utiliserLien(d.id, d.qui, d.cible);
   if (type === "conte") return ajouterConte(d.actorId, d.theme, d.texte);
+  if (type === "conte-modif") { await modifierConte(d.actorId, d.i, d.texte); return journalContes(); }
 }
 
 /* ------------------------------------------------------------------ fenêtre */
@@ -172,10 +185,10 @@ class CompagnonsApp extends foundry.applications.api.ApplicationV2 {
     const moi = monPerso();
     const blocs = g.map((a) => { const l = e.contes[a.id] ?? [];
       return `<div class="flk-card"><h4>${esc(a.name)} <span class="flk-hint">(${l.length})</span></h4>
-        ${l.length ? `<ol>${l.map((c, i) => `<li>${c.theme ? `<b>${esc(c.theme)}</b> ` : ""}${esc(c.texte)} <span class="flk-hint">— ${esc(c.date)}</span>${game.user.isGM ? ` <a data-retirer-conte="${a.id}:${i}" title="Retirer"><i class="fa-solid fa-xmark"></i></a>` : ""}</li>`).join("")}</ol>` : `<p class="flk-hint">Pas encore de conte.</p>`}
+        ${l.length ? `<ol>${l.map((c, i) => `<li>${c.theme ? `<b>${esc(c.theme)}</b> ` : ""}<span class="flk-conte">${esc(c.texte)}</span> <span class="flk-hint">— ${esc(c.date)}</span>${game.user.isGM || a.isOwner ? ` <a data-modif-conte="${a.id}:${i}" title="Compléter ou corriger"><i class="fa-solid fa-pen"></i></a>` : ""}${game.user.isGM ? ` <a data-retirer-conte="${a.id}:${i}" title="Retirer"><i class="fa-solid fa-xmark"></i></a>` : ""}</li>`).join("")}</ol>` : `<p class="flk-hint">Pas encore de conte.</p>`}
         ${game.user.isGM || a.isOwner ? `<button type="button" class="flk-small" data-conte="${a.id}"><i class="fa-solid fa-fire"></i> Raconter un conte</button>` : ""}</div>`; }).join("");
     return `<div class="flk-hero"><h2>Contes du sentier</h2><p class="flk-sub">Autour du feu ou sur la route, chacun livre un morceau de son passé. Le MJ peut s'en servir pour la suite de la campagne.</p></div>
-      <p class="flk-center"><button type="button" class="flk-small" data-tirer><i class="fa-solid fa-dice-d10"></i> Une idée au hasard (d10)</button></p>
+      <p class="flk-center">${game.user.isGM ? `<button type="button" class="flk-small" data-journal><i class="fa-solid fa-book"></i> Copier dans un journal</button> ` : ""}<button type="button" class="flk-small" data-tirer><i class="fa-solid fa-dice-d10"></i> Une idée au hasard (d10)</button></p>
       <ol class="flk-idees">${CONTES.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
       <div class="flk-cards">${blocs || `<p class="flk-hint">Aucun personnage joueur trouvé.</p>`}</div>
       ${moi || game.user.isGM ? "" : `<p class="flk-hint flk-center">Vous n'avez pas de personnage attribué.</p>`}`;
@@ -190,7 +203,7 @@ class CompagnonsApp extends foundry.applications.api.ApplicationV2 {
   }
 
   async #click(ev) {
-    const t = ev.target.closest("[data-seance],[data-tab],[data-etape],[data-decocher],[data-lien],[data-conte],[data-retirer-conte],[data-tirer]"); if (!t) return;
+    const t = ev.target.closest("[data-modif-conte],[data-journal],[data-seance],[data-tab],[data-etape],[data-decocher],[data-lien],[data-conte],[data-retirer-conte],[data-tirer]"); if (!t) return;
     ev.preventDefault();
     const qui = game.user.isGM ? (monPerso()?.name ?? "Le MJ") : (monPerso()?.name ?? game.user.name);
     if (t.dataset.tab) { this.tab = t.dataset.tab; return this.render(); }
@@ -221,11 +234,19 @@ class CompagnonsApp extends foundry.applications.api.ApplicationV2 {
     if (t.dataset.conte) {
       const a = game.actors.get(t.dataset.conte);
       const res = await DV().prompt({ window: { title: `Conte du sentier — ${a.name}` },
-        content: `<label>Thème<select name="theme"><option value="">—</option>${CONTES.map((c) => `<option>${esc(c)}</option>`).join("")}</select></label><label>Le conte, en quelques mots<textarea name="texte" rows="4"></textarea></label>`,
+        content: `<label>Thème<select name="theme"><option value="">—</option>${CONTES.map((c) => `<option>${esc(c)}</option>`).join("")}</select></label><label>Ce qu'il raconte (notez autant que vous voulez)<textarea name="texte" rows="8"></textarea></label>`,
         ok: { label: "Ajouter", callback: (e, b) => ({ theme: b.form.elements.theme.value, texte: b.form.elements.texte.value.trim() }) } }).catch(() => null);
       if (!res || (!res.texte && !res.theme)) return;
       return demander("conte", { actorId: a.id, ...res }, `<p><b>${esc(a.name)}</b> raconte un Conte du sentier${res.theme ? ` : ${esc(res.theme)}` : ""}.</p>${res.texte ? `<p><i>${esc(res.texte)}</i></p>` : ""}`);
     }
+    if (t.dataset.modifConte) {
+      const [aid, i] = t.dataset.modifConte.split(":"); const c = etat().contes[aid]?.[Number(i)]; if (!c) return;
+      const texte = await DV().prompt({ window: { title: "Conte du sentier" }, content: `${c.theme ? `<p><b>${esc(c.theme)}</b></p>` : ""}<textarea name="texte" rows="8" style="width:100%">${esc(c.texte)}</textarea>`,
+        ok: { label: "Enregistrer", callback: (e, b) => b.form.elements.texte.value.trim() } }).catch(() => null);
+      if (texte === null) return;
+      return demander("conte-modif", { actorId: aid, i: Number(i), texte }, `<p>Conte du sentier complété.</p>`);
+    }
+    if (t.dataset.journal !== undefined) { await journalContes(); return ui.notifications.info("Journal « Contes du sentier » mis à jour."); }
     if (t.dataset.retirerConte) { const [aid, i] = t.dataset.retirerConte.split(":"); return retirerConte(aid, Number(i)); }
     if (t.dataset.tirer !== undefined) {
       const r = await new Roll("1d10").evaluate();
@@ -254,7 +275,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
 // Contes : ajoutés tout de suite par le MJ actif ; étapes et Liens : boutons Accepter / Refuser pour le MJ.
 Hooks.on("createChatMessage", async (msg) => {
   const f = msg.flags?.[MOD]; if (!f || f.statut !== "attente" || !isActiveGM()) return;
-  if (f.type === "conte") { await traiter("conte", f.data); await msg.update({ [`flags.${MOD}.statut`]: "accepte" }); }
+  if (f.type === "conte" || f.type === "conte-modif") { await traiter(f.type, f.data); await msg.update({ [`flags.${MOD}.statut`]: "accepte" }); }
 });
 Hooks.on("renderChatMessageHTML", (msg, html) => {
   const f = msg.flags?.[MOD]; if (!f?.type) return;
