@@ -26,12 +26,12 @@ Hooks.on("getSceneControlButtons", (controls) => {
   };
   OUTILS.forEach(([id, title, icon, action, mj], i) => {
     if (mj && !game.user.isGM) return;
-    if (id && !game.modules.get(id)) return;                    // module pas installé : pas de bouton
     const on = !id || actif(id);
     const name = `outil-${i}`;
-    tools[name] = { name, order: i + 1, title: on ? title : `${title} (module non activé)`, icon: on ? icon : `${icon} fl-maison-off`, button: true,
-      onChange: () => on ? action() : ui.notifications.warn(`« ${game.modules.get(id).title} » n'est pas activé : Paramètres › Gérer les modules.`) };
+    tools[name] = { name, order: i + 1, title: on ? title : `${title} (${game.modules.get(id) ? "module non activé" : "module non installé"})`, icon: on ? icon : `${icon} fl-maison-off`, button: true,
+      onChange: () => on ? action() : ui.notifications.warn(game.modules.get(id) ? `« ${game.modules.get(id).title} » n'est pas activé : Paramètres › Gérer les modules.` : `Le module ${id} n'est pas installé.`) };
   });
+  console.log("fl-maison | boutons :", OUTILS.map(([id]) => `${id ?? "réglages"}=${id ? (actif(id) ? "actif" : game.modules.get(id) ? "inactif" : "absent") : "ok"}`).join(", "));
   controls.maison = {
     name: "maison", order: 99, title: "Maison : nos modules Forbidden Lands", icon: "fa-solid fa-house",
     activeTool: "selection", tools,
