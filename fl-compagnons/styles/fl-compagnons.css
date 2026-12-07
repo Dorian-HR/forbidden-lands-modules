@@ -1,0 +1,606 @@
+/* =====================================================================================
+   Forbidden Lands – Le Marchand
+   Direction artistique reprise du système Forbidden Lands (fiche de personnage et journaux) :
+   papier blanc, encre noire, rouge sang, bandeau d'onglets sombre avec l'épée et le crâne,
+   cadres encrés, polices IM Fell. Les ornements et polices viennent du système installé.
+   ===================================================================================== */
+
+/* Glyphes de l'onglet actif (polices du système) */
+@font-face { font-family: "flk-swords"; src: url("../../../systems/forbidden-lands/fonts/swordlings.ttf"); }
+@font-face { font-family: "flk-skulls"; src: url("../../../systems/forbidden-lands/fonts/skullz.ttf"); }
+
+.fl-compagnons {
+  --flk-ink: var(--color-theme-text, #222020);
+  --flk-paper: var(--color-theme-background, #fff);
+  --flk-accent: var(--color-theme-accent, #a00404);
+  --flk-g2: var(--color-theme-gray-200, #dddddd);
+  --flk-g4: var(--color-theme-gray-400, #999999);
+  --flk-g6: var(--color-theme-gray-600, #707070);
+  --flk-g8: var(--color-theme-gray-800, #333333);
+  --flk-teal: var(--color-theme-alt-600, #36b5a7);
+  --flk-teal-d: var(--color-theme-alt-800, #005d67);
+  --flk-sand: var(--color-theme-alt-1000, #bcb192);
+  --flk-zebra: color-mix(in srgb, var(--flk-g2) 50%, transparent);
+  --flk-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --flk-title: "IM Fell Three Line Pica", "IM Fell DW Pica", Georgia, serif;
+  --flk-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  --flk-ui: Author, Signika, "Helvetica Neue", sans-serif;
+  --flk-ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ---------------------------------------------------------------- fenêtre */
+.application.fl-compagnons { background: var(--flk-paper); }
+.application.fl-compagnons > .window-header { background: var(--flk-g8); color: #fff; border-bottom: 0; }
+.application.fl-compagnons > .window-header .window-title {
+  font-family: var(--flk-head); font-size: 15px; letter-spacing: .6px; color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, .6);
+}
+.application.fl-compagnons > .window-header :is(button, a) { color: #fff; }
+.fl-compagnons .window-content {
+  padding: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--flk-paper); color: var(--flk-ink);
+  font-family: var(--flk-text); font-size: 15px; line-height: 1.42;
+}
+
+/* ---------------------------------------------------------------- onglets (bandeau du système) */
+.flk-nav {
+  display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: wrap;
+  background: var(--flk-g8); padding: 0 12px; min-height: 44px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25); position: relative; z-index: 2;
+}
+.fl-compagnons .flk-tab {
+  position: relative; padding: 12px 18px 10px; color: #fff; text-decoration: none; cursor: pointer;
+  font-family: var(--flk-text); font-size: 16px; line-height: 1; text-transform: uppercase; white-space: nowrap;
+  transition: text-shadow .2s, filter .2s;
+}
+.fl-compagnons .flk-tab:hover { color: #fff; text-shadow: 0 0 6px #fff; }
+.fl-compagnons .flk-tab.active { filter: drop-shadow(0 0 2px #999); text-shadow: 0 0 10px #fff; }
+.fl-compagnons .flk-tab.active::before,
+.fl-compagnons .flk-tab.active::after { position: absolute; top: 50%; text-transform: lowercase; animation: flk-fade .3s var(--flk-ease); }
+.fl-compagnons .flk-tab.active::before { content: "x"; font-family: "flk-swords", "Swordlings"; font-size: 16px; left: 0; transform: translateY(-55%); }
+.fl-compagnons .flk-tab.active::after { content: "l"; font-family: "flk-skulls", "skullz"; font-size: 24px; right: -3px; transform: translateY(-52%); }
+
+.application.fl-compagnons .flk-nav input.flk-search {
+  margin-left: auto; width: 220px; height: 28px; padding: 0 10px;
+  font-family: var(--flk-ui); font-size: 13px; color: #fff;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .35); border-radius: 3px; box-shadow: none;
+  transition: background .2s, color .2s, box-shadow .2s, width .25s var(--flk-ease);
+}
+.application.fl-compagnons .flk-nav input.flk-search::placeholder { color: rgba(255, 255, 255, .6); }
+.application.fl-compagnons .flk-nav input.flk-search:focus { width: 260px; background: #fff; color: var(--flk-ink); border-color: var(--flk-teal-d); box-shadow: 0 0 10px var(--flk-teal); outline: none; }
+.application.fl-compagnons .flk-nav input.flk-search:focus::placeholder { color: var(--flk-g6); }
+
+/* sous-onglets : petites capitales, fleuron qui se déploie sous l'onglet actif */
+.flk-sub-nav {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; flex: none;
+  padding: 9px 14px 2px; background: var(--flk-paper); border-bottom: 1px solid var(--flk-g2);
+}
+.flk-sub-nav a {
+  position: relative; padding: 2px 2px 12px; cursor: pointer; text-decoration: none;
+  font-family: var(--flk-head); font-size: 14.5px; text-transform: uppercase; letter-spacing: .4px;
+  color: var(--flk-g6) !important; transition: color .2s;
+}
+.flk-sub-nav a::after {
+  content: ""; position: absolute; left: 50%; bottom: 0; width: 70px; height: 11px;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
+  transform: translateX(-50%) scaleX(0); opacity: 0; transition: transform .3s var(--flk-ease), opacity .3s;
+}
+.flk-sub-nav a:hover { color: var(--flk-ink) !important; text-shadow: none; }
+.flk-sub-nav a.active { color: var(--flk-ink) !important; }
+.flk-sub-nav a.active::after { transform: translateX(-50%) scaleX(1); opacity: 1; }
+
+/* ---------------------------------------------------------------- mise en page */
+.flk-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.flk-scroll {
+  overflow-y: auto; padding: 14px 18px 22px; flex: 1; min-height: 0; container-type: inline-size;
+  scrollbar-width: thin; scrollbar-color: var(--flk-g4) transparent;
+}
+.flk-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.flk-split-even { grid-template-columns: 1fr 1fr; }
+.flk-detail {
+  overflow-y: auto; min-height: 0; padding: 14px 20px 22px; background: var(--flk-paper);
+  border-left: 1px solid var(--flk-g2); box-shadow: inset 8px 0 10px -10px rgba(0, 0, 0, .35);
+  scrollbar-width: thin; scrollbar-color: var(--flk-g4) transparent;
+}
+.flk-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-content: start; }
+.flk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; align-content: start; }
+.flk-wide { grid-column: 1 / -1; }
+.flk-wide2 { grid-column: span 2; }
+.flk-now { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr); gap: 14px; align-items: start; }
+.flk-now-main, .flk-now-side { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------------------------------------------------------------- textes */
+.fl-compagnons h1, .fl-compagnons h2, .fl-compagnons h3, .fl-compagnons h4 { color: var(--flk-ink); border: 0; font-weight: normal; }
+.fl-compagnons h2 { font-family: var(--flk-title); font-size: 24px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 4px 0 2px; }
+.fl-compagnons h3 {
+  font-family: var(--flk-head); font-size: 16.5px; font-weight: bold; text-transform: uppercase; text-align: center;
+  letter-spacing: .3px; margin: 2px 0 8px; line-height: 1.2;
+}
+.fl-compagnons h3::after,
+.fl-compagnons .flk-fiche h2::after {
+  content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
+}
+.fl-compagnons h4 {
+  font-family: var(--flk-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--flk-g6);
+  margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--flk-g2);
+}
+.fl-compagnons p { margin: 4px 0; }
+.fl-compagnons a { color: var(--flk-accent); cursor: pointer; text-decoration: none; transition: text-shadow .15s, color .15s; }
+.fl-compagnons a:hover { text-shadow: 0 0 6px color-mix(in srgb, var(--flk-accent) 55%, transparent); }
+.fl-compagnons ul { margin: 4px 0 6px; padding-left: 20px; list-style-type: "✥  "; }
+.fl-compagnons ul li::marker { color: var(--flk-g6); font-size: 12px; }
+.fl-compagnons li { margin: 3px 0; }
+.fl-compagnons ol { margin: 4px 0; padding-left: 22px; }
+.fl-compagnons ol li { margin: 6px 0; }
+.fl-compagnons code { font-family: var(--flk-ui); background: var(--flk-zebra); padding: 0 4px; border-radius: 3px; }
+.flk-hint { color: var(--flk-g6); font-style: italic; font-size: 13.5px; }
+.flk-sub { color: var(--flk-g6); font-style: italic; text-align: center; margin-top: 0 !important; }
+.flk-lead { font-size: 16px; }
+.flk-date { font-family: var(--flk-head); font-size: 15px; text-transform: uppercase; letter-spacing: .4px; color: var(--flk-g6); }
+.flk-alert { color: var(--flk-accent); font-weight: bold; }
+.flk-nowrap { white-space: nowrap; }
+
+/* ---------------------------------------------------------------- encadrés (cadre encré de la fiche) */
+.flk-card {
+  position: relative; background: var(--flk-paper); padding: 12px 16px;
+  border: 6px solid transparent;
+  border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+  transition: transform .18s var(--flk-ease), filter .18s;
+}
+.flk-board > .flk-card:hover, .flk-now .flk-card:hover, .flk-card.flk-click:hover { transform: translateY(-1px); filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .12)); }
+.flk-click { cursor: pointer; }
+.flk-card.sel { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--flk-accent) 45%, transparent)); }
+.flk-card.flk-click h3 { font-size: 15px; }
+
+/* l'étape conseillée : titre rouge, petit corbeau en filigrane */
+.flk-next h3 { color: var(--flk-accent); }
+.flk-next::after {
+  content: ""; position: absolute; right: 6px; bottom: 4px; width: 78px; height: 56px; pointer-events: none; opacity: .13;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/ravens/raven4.webp") center / contain no-repeat;
+}
+.flk-ideas { background: color-mix(in srgb, var(--flk-sand) 18%, var(--flk-paper)); margin-bottom: 10px; }
+.flk-ideas h4 { margin-top: 2px; }
+
+/* bloc clé d'une fiche (où, veut, envers les PJ) */
+.flk-key {
+  margin: 10px 0; padding: 8px 14px; background: color-mix(in srgb, var(--flk-sand) 12%, var(--flk-paper));
+  border: 6px solid transparent;
+  border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+.flk-key p { margin: 5px 0; }
+.flk-key span { display: block; font-family: var(--flk-head); font-size: 12.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--flk-g6); margin-top: 6px; }
+
+/* ---------------------------------------------------------------- fiches */
+.flk-fiche .flk-sub { margin-bottom: 8px !important; }
+.flk-people { list-style: none !important; padding-left: 0 !important; }
+.flk-people li { padding: 4px 2px; border-bottom: 1px solid var(--flk-g2); font-family: var(--flk-ui); font-size: 14px; }
+.flk-people li:nth-child(odd) { background: var(--flk-zebra); }
+
+/* ---------------------------------------------------------------- tableaux (listes de la fiche) */
+.fl-compagnons table.flk-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 0; font-family: var(--flk-ui); font-size: 14px; }
+.fl-compagnons .flk-table :is(thead, tbody, tr) { background: transparent; border: 0; }
+.fl-compagnons .flk-table th {
+  position: sticky; top: -14px; z-index: 1; text-align: left; padding: 7px 8px 5px;
+  background: var(--flk-paper); color: var(--flk-ink); text-shadow: none;
+  font-family: var(--flk-ui); font-weight: bold; font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px;
+  border: 0; border-bottom: 2px solid var(--flk-ink);
+}
+.fl-compagnons .flk-table td { padding: 6px 8px; vertical-align: top; color: var(--flk-ink); border: 0; border-bottom: 1px solid var(--flk-g2); background: transparent; transition: background .18s, opacity .3s; }
+.fl-compagnons .flk-table tbody tr:nth-child(odd) td { background: var(--flk-zebra); }
+.fl-compagnons .flk-table td b { font-family: var(--flk-text); font-size: 15px; }
+.fl-compagnons .flk-table tr[data-sel] { cursor: pointer; }
+.fl-compagnons .flk-table tr[data-sel]:hover td { background: color-mix(in srgb, var(--flk-accent) 7%, var(--flk-paper)); }
+.fl-compagnons .flk-table tr.sel td { background: color-mix(in srgb, var(--flk-accent) 12%, var(--flk-paper)); }
+.fl-compagnons .flk-table tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--flk-accent); }
+.fl-compagnons .flk-table tr.done td, .fl-compagnons .flk-table tr.off td { opacity: .45; }
+.fl-compagnons .flk-table tr.due td { color: var(--flk-accent); }
+.fl-compagnons .flk-table td .flk-hint { font-family: var(--flk-text); }
+.dead { opacity: .5; text-decoration: line-through; }
+.fl-compagnons .flk-table tr.dead td { opacity: .5; text-decoration: line-through; }
+
+/* ---------------------------------------------------------------- étiquettes */
+.flk-tag {
+  font-family: var(--flk-ui); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; vertical-align: middle;
+  border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; color: var(--flk-g6); white-space: nowrap; font-style: normal;
+}
+.flk-tag.mort, .flk-tag.faux { color: var(--flk-accent); }
+.flk-page {
+  font-family: var(--flk-ui); font-size: 10.5px; text-transform: uppercase; letter-spacing: .3px; vertical-align: middle;
+  color: var(--flk-accent); border: 1px solid color-mix(in srgb, var(--flk-accent) 45%, transparent); border-radius: 3px;
+  padding: 0 4px; white-space: nowrap; font-style: normal; font-weight: normal;
+}
+.flk-att {
+  display: inline-block; font-family: var(--flk-ui); font-size: 12px; line-height: 1.5; white-space: nowrap;
+  padding: 0 8px; border-radius: 10px; background: #e6e3de; color: #4a4542; transition: background .25s, color .25s;
+}
+.flk-att.hostile, .flk-att.ennemi { background: #f3d6d0; color: #8a0303; }
+.flk-att.mefiant { background: #f1e4c6; color: #6b4a08; }
+.flk-att.amical, .flk-att.allie { background: #d3ebe7; color: var(--flk-teal-d); }
+.flk-status {
+  display: inline-block; font-family: var(--flk-ui); font-size: 12px; line-height: 1.5; white-space: nowrap; font-weight: normal;
+  padding: 0 8px; border-radius: 10px; background: #e6e3de; color: #4a4542; text-transform: none; letter-spacing: 0; vertical-align: middle;
+  transition: background .25s, color .25s;
+}
+.flk-status.rumeur { background: #f1e4c6; color: #6b4a08; }
+.flk-status.visite { background: #dbe5ef; color: #234a72; }
+.flk-status.explore, .flk-status.conquis { background: #d3ebe7; color: var(--flk-teal-d); }
+
+/* ---------------------------------------------------------------- boutons (comme la fiche) */
+.application.fl-compagnons button {
+  font-family: var(--flk-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flk-ink);
+  background: transparent; border: 1px solid var(--flk-g4); border-radius: 3px; box-shadow: none;
+  padding: 5px 10px; height: auto; min-height: 0; cursor: pointer;
+  transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
+}
+.application.fl-compagnons button:hover { background: var(--flk-g2); border-color: var(--flk-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flk-accent) 55%, transparent); }
+.application.fl-compagnons button:active { transform: translateY(1px); }
+.application.fl-compagnons button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flk-teal); }
+.application.fl-compagnons button.flk-small { font-size: 12.5px; padding: 1px 8px; width: auto; }
+.application.fl-compagnons button.flk-official,
+.application.fl-compagnons .flk-next .flk-buttons button:first-child { background: var(--flk-g8); color: #fff; border-color: var(--flk-g8); }
+.application.fl-compagnons button.flk-official:hover,
+.application.fl-compagnons .flk-next .flk-buttons button:first-child:hover { background: #111; text-shadow: 0 0 8px #fff; }
+.application.fl-compagnons button.flk-official { width: 100%; margin: 6px 0 4px; }
+.flk-buttons { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.flk-buttons button { flex: 1 1 auto; }
+
+/* ---------------------------------------------------------------- champs (comme la fiche) */
+.application.fl-compagnons :is(input[type="text"], input[type="search"], input[type="number"], select, textarea) {
+  font-family: var(--flk-ui); font-size: 14px; color: var(--flk-ink); background: var(--flk-paper);
+  border: 1px solid var(--flk-g4); border-radius: 3px; box-shadow: inset 0 0 6px var(--flk-g2);
+  padding: 4px 8px; height: auto; min-height: 28px; transition: box-shadow .2s, border-color .2s;
+}
+.application.fl-compagnons :is(input[type="text"], input[type="search"], input[type="number"], select, textarea):focus {
+  outline: none; border-color: var(--flk-teal-d); box-shadow: 0 0 10px var(--flk-teal);
+}
+.application.fl-compagnons textarea { width: 100%; resize: vertical; line-height: 1.4; }
+.application.fl-compagnons :is(input[type="text"], textarea)::placeholder { color: var(--flk-ink); opacity: .45; }
+.application.fl-compagnons input[type="checkbox"], .application.fl-compagnons input[type="radio"] {
+  accent-color: var(--flk-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer;
+}
+.flk-edit { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+.flk-edit.flk-inline { flex-direction: row; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.flk-edit label { display: flex; flex-direction: column; gap: 3px; font-family: var(--flk-text); font-weight: bold; font-size: 14px; color: var(--flk-ink); }
+.flk-edit.flk-inline label { flex-direction: row; align-items: center; gap: 8px; }
+.flk-check { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 8px; cursor: pointer; font-weight: normal !important; font-family: var(--flk-text) !important; font-size: 14.5px !important; color: var(--flk-ink) !important; }
+.flk-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.flk-row > label { font-family: var(--flk-text); font-weight: bold; }
+.flk-row input[type="text"] { flex: 1; min-width: 180px; }
+.flk-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.flk-filters input, .flk-filters select { flex: 1 1 170px; width: auto; }
+.flk-prep { display: flex; flex-direction: column; gap: 2px; margin: 10px 0; font-family: var(--flk-text); }
+.flk-prep b { font-weight: bold; }
+
+/* ---------------------------------------------------------------- lieux et événements dépliables */
+.fl-compagnons details.flk-lieu { border-bottom: 1px solid var(--flk-g2); }
+.fl-compagnons details.flk-lieu > summary {
+  display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; list-style: none; cursor: pointer; padding: 6px 2px;
+  font-family: var(--flk-ui); font-size: 14px; transition: text-shadow .2s, background .2s;
+}
+.fl-compagnons details.flk-lieu > summary::-webkit-details-marker { display: none; }
+.fl-compagnons details.flk-lieu > summary::before {
+  content: "▸"; display: inline-block; width: 10px; color: var(--flk-g6); font-size: 12px; transition: transform .2s var(--flk-ease), color .2s;
+}
+.fl-compagnons details.flk-lieu[open] > summary::before { transform: rotate(90deg); color: var(--flk-accent); }
+.fl-compagnons details.flk-lieu > summary:hover { text-shadow: 0 0 8px var(--flk-teal); background: var(--flk-zebra); }
+.fl-compagnons details.flk-lieu > summary b { font-family: var(--flk-text); font-size: 15px; min-width: 0; }
+.fl-compagnons details.flk-lieu > summary :is(.flk-page, .flk-tag, .flk-check) { flex: none; }
+.fl-compagnons details.flk-lieu[open] > summary b { color: var(--flk-accent); }
+.fl-compagnons details.flk-lieu summary .flk-check { display: inline-flex !important; margin: 0; }
+.fl-compagnons details.flk-lieu > :not(summary) { margin-left: 22px; }
+.fl-compagnons details.flk-lieu[open] > :not(summary) { animation: flk-unfold .25s var(--flk-ease); }
+.fl-compagnons details.flk-lieu > button { margin: 2px 0 8px 22px; }
+.flk-rumeur { display: flex; margin: 5px 0; }
+
+/* ---------------------------------------------------------------- « en ce moment » */
+.flk-todo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; font-family: var(--flk-text); }
+.flk-todo a { color: var(--flk-ink) !important; }
+.flk-todo a b { color: var(--flk-accent); font-family: var(--flk-ui); font-weight: bold; font-size: 18px; margin-right: 4px; }
+
+/* ---------------------------------------------------------------- horloges */
+.flk-clock, .flk-clock-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
+.flk-clock-row .flk-clock { flex: 1; }
+.flk-clock-name { flex: 1; font-family: var(--flk-text); }
+.flk-clock-segs { display: inline-flex; gap: 3px; }
+.flk-clock-segs span {
+  width: 17px; height: 17px; border-radius: 50%; cursor: pointer; background: var(--flk-paper);
+  border: 1.5px solid var(--flk-ink); transition: background .2s, border-color .2s, transform .15s;
+}
+.flk-clock-segs span:hover { transform: scale(1.15); }
+.flk-clock-segs span.on { background: var(--flk-accent); border-color: var(--flk-accent); animation: flk-pop .3s var(--flk-ease); }
+
+/* ---------------------------------------------------------------- page « l'essentiel » */
+.flk-essentiel > * { max-width: 1000px; margin-left: auto; margin-right: auto; }
+.flk-hero { position: relative; text-align: center; padding: 6px 170px 16px; }
+.flk-hero::before {
+  content: ""; display: block; height: 74px; max-width: 620px; margin: 0 auto -4px;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/top_border.webp") center / contain no-repeat;
+}
+.fl-compagnons .flk-hero h1 { font-family: var(--flk-title); font-size: 36px; line-height: 1.05; text-transform: uppercase; margin: 6px 0 0; }
+.flk-hero-sub { font-family: var(--flk-head); text-transform: uppercase; letter-spacing: 3px; color: var(--flk-g6); margin: 2px 0 6px !important; }
+.flk-hero-sub::after {
+  content: ""; display: block; width: 150px; height: 11px; margin: 6px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
+}
+.flk-hero .flk-lead { font-size: 17.5px; max-width: 640px; margin: 8px auto 0; }
+.flk-hero .flk-raven { position: absolute; right: 4px; top: 14px; width: 155px; pointer-events: none; opacity: .92; animation: flk-raven-in 1s var(--flk-ease); }
+.flk-essentiel .flk-card p { margin: 6px 0; line-height: 1.5; }
+@container (max-width: 760px) {
+  .flk-hero { padding: 6px 12px 14px; }
+  .flk-hero .flk-raven { display: none; }
+  .flk-now { grid-template-columns: 1fr; }
+}
+
+/* écran vide */
+.flk-empty { margin: auto; text-align: center; max-width: 480px; padding: 30px; }
+.flk-empty .flk-raven { width: 170px; opacity: .9; margin-bottom: 6px; animation: flk-raven-in 1s var(--flk-ease); }
+.flk-empty button { margin-top: 12px; }
+
+/* ---------------------------------------------------------------- guide, recherche, sessions */
+.flk-guide { display: flex; align-items: flex-start; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--flk-g2); transition: background .2s, opacity .3s; }
+.flk-guide:hover { background: var(--flk-zebra); }
+.flk-guide .flk-check { flex: 1; }
+.flk-guide.done > .flk-check span { opacity: .5; }
+.flk-livre li { margin: 6px 0; }
+.flk-results { list-style: none !important; padding-left: 0 !important; }
+.flk-results li { padding: 5px 4px; border-bottom: 1px solid var(--flk-g2); font-family: var(--flk-ui); font-size: 14px; transition: background .15s; }
+.flk-results li:hover { background: var(--flk-zebra); }
+.flk-session { margin-bottom: 12px; }
+.flk-session h4 { margin-top: 0; }
+.flk-session label.flk-hint { display: block; margin-top: 8px; }
+
+/* ---------------------------------------------------------------- vers Vond */
+.flk-assaut { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.flk-total { font-family: var(--flk-ui); font-weight: bold; font-size: 22px; color: var(--flk-accent); margin-left: 6px; vertical-align: middle; }
+.fl-compagnons .flk-table td.flk-bonus { font-family: var(--flk-ui); font-weight: bold; font-size: 15px; text-align: right; white-space: nowrap; }
+.flk-fin { padding: 8px 4px; border-bottom: 1px solid var(--flk-g2); transition: background .25s, opacity .3s; }
+.flk-fin.touche, .flk-touche-ex { background: color-mix(in srgb, var(--flk-sand) 30%, var(--flk-paper)); }
+.flk-fin.done { opacity: .55; }
+.flk-fin-who { margin-left: 26px !important; font-family: var(--flk-ui); font-size: 13px; }
+
+/* ---------------------------------------------------------------- points flous, croyances, secrets */
+.flk-ctr { margin: 8px 0; }
+.flk-ctr.done { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--flk-teal) 40%, transparent)); }
+.flk-ctr > b { display: block; font-family: var(--flk-head); text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
+.flk-ctr input[type="text"] { width: 100%; margin-top: 6px; }
+.fl-compagnons .flk-ver td.flk-croit { font-family: var(--flk-text); font-style: italic; color: #6b4a08; }
+.flk-secret { padding: 4px 0; }
+.flk-secret span { transition: opacity .3s; }
+.flk-secret.su span { opacity: .5; text-decoration: line-through; }
+
+/* ---------------------------------------------------------------- frise */
+.fl-compagnons .flk-frise { list-style: none; margin: 0; padding: 0 0 0 160px; position: relative; }
+.flk-frise::before { content: ""; position: absolute; left: 142px; top: 0; bottom: 0; width: 2px; background: var(--flk-ink); opacity: .3; }
+.flk-fr { position: relative; padding: 5px 0 9px 20px; transition: background .2s; }
+.flk-fr:hover { background: var(--flk-zebra); }
+.flk-fr-dot { position: absolute; left: -24px; top: 10px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--flk-ink); background: var(--flk-paper); transition: transform .2s; }
+.flk-fr:hover .flk-fr-dot { transform: scale(1.25); }
+.flk-fr-when { position: absolute; left: -160px; top: 6px; width: 120px; text-align: right; font-family: var(--flk-ui); font-size: 12.5px; color: var(--flk-g6); line-height: 1.2; }
+.flk-fr-what b { font-family: var(--flk-text); font-weight: normal; font-size: 15.5px; }
+.flk-fr.session .flk-fr-dot { background: #4a7fc1; border-color: #234a72; }
+.flk-fr.fait .flk-fr-dot { background: var(--flk-teal-d); border-color: var(--flk-teal-d); }
+.flk-fr.manque .flk-fr-dot { background: #d8a24a; }
+.flk-fr.now { background: color-mix(in srgb, var(--flk-accent) 8%, var(--flk-paper)); border-radius: 3px; }
+.flk-fr.now .flk-fr-dot { background: var(--flk-accent); border-color: var(--flk-accent); width: 16px; height: 16px; left: -26px; top: 8px; animation: flk-pulse 2.4s ease-in-out infinite; }
+.flk-fr.futur .flk-fr-dot { border-style: dashed; }
+.flk-fr.horloge .flk-fr-dot { border-radius: 2px; background: #ecd09a; }
+.flk-fr.livre-futur .flk-fr-dot { background: var(--flk-g2); border-style: dotted; }
+.flk-fr-sec {
+  margin: 18px 0 8px -160px; padding-bottom: 2px; font-family: var(--flk-head); font-size: 15px; text-transform: uppercase; letter-spacing: .5px;
+  border-bottom: 1px solid var(--flk-g2);
+}
+.flk-fr-vide { padding: 2px 0 8px 20px; }
+
+/* ---------------------------------------------------------------- relations */
+.flk-graph {
+  width: 100%; height: auto; background: color-mix(in srgb, var(--flk-sand) 10%, var(--flk-paper));
+  border: 6px solid transparent;
+  border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+.flk-edge { stroke-width: 1.6; opacity: .55; transition: opacity .2s, stroke-width .2s; }
+.flk-edge.allie { stroke: var(--flk-teal-d); }
+.flk-edge.ennemi { stroke: var(--flk-accent); }
+.flk-edge.mixte { stroke: #c98a1a; stroke-dasharray: 5 3; }
+.flk-node { cursor: pointer; transition: opacity .2s; }
+.flk-node circle { stroke: var(--flk-ink); stroke-width: 1.3; fill: #e6e3de; }
+.flk-node circle.att-hostile, .flk-node circle.att-ennemi { fill: #e3a597; }
+.flk-node circle.att-mefiant { fill: #ecd09a; }
+.flk-node circle.att-amical, .flk-node circle.att-allie { fill: #9fd1c9; }
+.flk-node text { font-family: var(--flk-text); font-size: 12.5px; fill: var(--flk-ink); paint-order: stroke; stroke: var(--flk-paper); stroke-width: 3px; }
+.flk-node.dead { opacity: .4; }
+.flk-graph.focus .flk-edge { opacity: .07; }
+.flk-graph.focus .flk-node { opacity: .2; }
+.flk-graph.focus .flk-edge.hi { opacity: 1; stroke-width: 2.6; }
+.flk-graph.focus .flk-node.hi { opacity: 1; }
+.flk-legend { margin-left: auto; font-family: var(--flk-ui); font-size: 13px; color: var(--flk-g6); }
+.flk-legend .l { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin: 0 4px 0 12px; }
+.flk-legend .l.allie { background: var(--flk-teal-d); }
+.flk-legend .l.ennemi { background: var(--flk-accent); }
+.flk-legend .l.mixte { background: #c98a1a; }
+
+/* ---------------------------------------------------------------- fenêtres de dialogue du module */
+.flk-dlg { font-family: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif; font-size: 15px; }
+.flk-dlg .flk-hint { color: #707070; font-style: italic; font-size: 13px; }
+.flk-dlg .flk-check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+.flk-rumeur-txt { font-size: 18px; font-style: italic; margin: 10px 0; text-align: center; }
+
+/* personnage surligné dans le livre */
+.flk-flash { background: #fff1a8 !important; color: #222 !important; outline: 3px solid #fff1a8; transition: background 1s; }
+
+/* ---------------------------------------------------------------- animations */
+@keyframes flk-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flk-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes flk-unfold { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes flk-pop { 0% { transform: scale(.5); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes flk-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--flk-accent) 45%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+@keyframes flk-raven-in { from { opacity: 0; transform: translate(16px, -12px) rotate(4deg); } to { opacity: .92; transform: none; } }
+.flk-enter { animation: flk-enter .26s var(--flk-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-compagnons *, .fl-compagnons *::before, .fl-compagnons *::after { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================================
+   Propre au Marchand
+   ===================================================================================== */
+.flk-week { margin-left: auto; color: rgba(255, 255, 255, .8); font-family: var(--flk-ui); font-size: 12.5px; white-space: nowrap; }
+.flk-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.flk-split-l { grid-template-columns: 240px minmax(0, 1fr); }
+.flk-side { overflow-y: auto; min-height: 0; padding: 14px; border-left: 1px solid var(--flk-g2); box-shadow: inset 8px 0 10px -10px rgba(0, 0, 0, .35); }
+.flk-head { margin-bottom: 8px; text-align: center; }
+.flk-center { text-align: center; }
+.flk-right { text-align: right; }
+.flk-inline { font-family: var(--flk-ui); font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; }
+.flk-inline select { width: auto; min-width: 180px; }
+
+/* catégories : petites pastilles */
+.flk-cats { display: flex; flex-wrap: wrap; gap: 4px 6px; justify-content: center; margin: 6px 0 8px; }
+.fl-compagnons .flk-cats a {
+  font-family: var(--flk-ui); font-size: 12.5px; color: var(--flk-g6); padding: 2px 9px; border: 1px solid var(--flk-g2); border-radius: 12px;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.fl-compagnons .flk-cats a:hover { color: var(--flk-ink); border-color: var(--flk-g4); text-shadow: none; }
+.fl-compagnons .flk-cats a.active { background: var(--flk-g8); color: #fff; border-color: var(--flk-g8); }
+.application.fl-compagnons input.flk-find { display: block; width: 260px; margin: 0 auto 10px; }
+
+/* lignes de prix */
+.fl-compagnons .flk-ligne td { vertical-align: middle; }
+.fl-compagnons .flk-name { color: var(--flk-ink); }
+.fl-compagnons .flk-name i { color: var(--flk-g4); width: 10px; transition: transform .2s var(--flk-ease); }
+.fl-compagnons .flk-ligne.open .flk-name i { transform: rotate(90deg); color: var(--flk-accent); }
+.fl-compagnons .flk-ligne.flk-off td { opacity: .5; }
+.fl-compagnons .flk-price { white-space: nowrap; text-align: right; }
+.fl-compagnons .flk-price s { color: var(--flk-g4); font-size: 12px; margin-right: 3px; }
+.fl-compagnons .flk-price b { font-family: var(--flk-ui) !important; font-size: 14px !important; }
+.fl-compagnons .flk-why td { background: color-mix(in srgb, var(--flk-sand) 14%, var(--flk-paper)) !important; }
+.fl-compagnons .flk-why div { animation: flk-unfold .25s var(--flk-ease); padding: 2px 6px 4px 18px; font-family: var(--flk-text); font-size: 14px; }
+.fl-compagnons .flk-why ul { margin: 2px 0 4px; }
+.flk-src { font-family: var(--flk-ui); font-size: 11px; color: var(--flk-g6); font-style: italic; margin-left: 4px; }
+.flk-dispo { font-family: var(--flk-ui); font-size: 11.5px; padding: 0 7px; border-radius: 9px; white-space: nowrap; background: #e6e3de; color: #4a4542; }
+.flk-dI { background: #f1e4c6; color: #6b4a08; }
+.flk-dR { background: #f3d6d0; color: #8a0303; }
+.flk-dX { background: transparent; color: var(--flk-g4); }
+.flk-ok { color: var(--flk-teal-d); font-family: var(--flk-ui); font-size: 12.5px; white-space: nowrap; }
+.flk-no { color: var(--flk-accent); font-family: var(--flk-ui); font-size: 12.5px; white-space: nowrap; cursor: help; }
+.application.fl-compagnons button.flk-add { padding: 1px 7px; border-radius: 50%; transition: background .15s, transform .15s; }
+.application.fl-compagnons button.flk-add:hover { background: var(--flk-g8); color: #fff; }
+.flk-pop { animation: flk-pop .3s var(--flk-ease); }
+
+/* panier */
+.flk-cart h3 { margin-bottom: 4px; }
+.flk-cart select { width: auto; }
+.fl-compagnons .flk-cart-t td { padding: 4px 4px; vertical-align: middle; font-size: 13px; }
+.application.fl-compagnons .flk-cart-t input[type=number] { width: 48px; min-width: 0; padding: 0 4px; }
+.application.fl-compagnons .flk-cart-t select { font-size: 12px; padding: 0 2px; }
+.flk-total { font-family: var(--flk-ui); font-weight: bold; font-size: 16px; text-align: right; margin: 8px 0 !important; }
+.flk-cart button[data-act=acheter] { width: 100%; }
+.flk-cart button[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* lieux */
+.flk-list { padding: 10px; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid var(--flk-g2); }
+.fl-compagnons .flk-lieu { display: block; padding: 6px 10px; color: var(--flk-ink); border-left: 3px solid transparent; transition: background .2s, border-color .2s; font-family: var(--flk-ui); font-size: 14px; }
+.fl-compagnons .flk-lieu:hover { background: var(--flk-zebra); text-shadow: none; }
+.fl-compagnons .flk-lieu.active { background: color-mix(in srgb, var(--flk-accent) 9%, var(--flk-paper)); border-left-color: var(--flk-accent); }
+.flk-list button { margin-top: 4px; }
+.flk-etabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 12px; }
+.flk-etabs label { font-family: var(--flk-ui); font-size: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.flk-etabs label .flk-hint { flex-basis: 100%; padding-left: 22px; font-size: 12px; line-height: 1.2; }
+.flk-fact { display: flex; gap: 6px; align-items: center; margin: 4px 0; font-family: var(--flk-ui); animation: flk-fade .25s; }
+.application.fl-compagnons .flk-fact select { width: auto; flex: 1; }
+.application.fl-compagnons .flk-fact input[type=number] { width: 64px; }
+.application.fl-compagnons .flk-fact input[type=text] { flex: 1; }
+.fl-compagnons a.flk-danger { color: var(--flk-accent); font-family: var(--flk-ui); font-size: 13px; }
+.flk-card label { font-family: var(--flk-ui); font-size: 13.5px; }
+.flk-card p label { margin-right: 10px; }
+.application.fl-compagnons .flk-card input[type=text] { width: 220px; }
+.application.fl-compagnons .flk-card input[type=number] { width: 60px; }
+.flk-pc { display: block; padding: 3px 0; }
+.flk-text .flk-board { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+
+@container (max-width: 760px) { .flk-split { grid-template-columns: 1fr; } }
+
+/* messages du tchat */
+.flk-chat h3 { font-family: "IM Fell DW Pica SC", Georgia, serif; font-size: 15px; border-bottom: 1px solid #999; margin: 0 0 4px; }
+.flk-chat .flk-chat-act { display: flex; gap: 6px; margin-top: 6px; }
+.flk-chat .flk-chat-res { margin-top: 6px; padding-top: 4px; border-top: 1px dashed #999; }
+.flk-chat .flk-hint { color: #707070; font-style: italic; }
+.flk-chat .flk-alert { color: #a00404; font-weight: bold; }
+.application.fl-compagnons .flk-text input[type=number] { width: 58px; height: 24px; }
+.fl-compagnons .flk-ovr a { font-family: var(--flk-ui); font-size: 13px; color: var(--flk-g6); }
+.fl-compagnons .flk-ovr a.active { color: var(--flk-accent); font-weight: bold; }
+/* 1.1 : neuf onglets, marchands, troc, carnet */
+.fl-compagnons .flk-tab { padding: 12px 9px 10px; font-size: 14px; }
+.flk-mchd { display: inline-block; margin: 0 8px; font-family: var(--flk-ui); font-size: 13px; }
+.flk-att.neutre { background: #e6e3de; color: #4a4542; }
+.flk-troc { margin: 6px 0; font-family: var(--flk-ui); font-size: 13px; }
+.flk-troc summary { cursor: pointer; color: var(--flk-accent); }
+.flk-trocl { display: flex; align-items: center; gap: 6px; justify-content: space-between; margin: 3px 0; }
+.application.fl-compagnons .flk-trocl input[type=number] { width: 52px; }
+.fl-compagnons .flk-moins { color: var(--flk-accent); }
+.fl-compagnons .flk-plus { color: var(--flk-teal-d); }
+.application.fl-compagnons .flk-ovr input[type=number] { width: 54px; height: 22px; }
+.application.fl-compagnons .flk-fact input[type=text] { width: auto; flex: 1; }
+/* gardes du corps */
+.flk-gardes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin: 6px 0 16px; }
+.flk-garde p { margin: 5px 0; font-size: 14px; }
+.flk-garde .flk-sub { margin-top: -4px !important; }
+.flk-quote { font-style: italic; text-align: center; color: var(--flk-g8); font-size: 15px !important; }
+.flk-secret { background: color-mix(in srgb, var(--flk-accent) 8%, var(--flk-paper)); border-left: 3px solid var(--flk-accent); padding: 3px 8px; }
+.flk-garde .flk-buttons { justify-content: center; }
+.flk-portrait { display: block; width: 120px; height: 160px; object-fit: cover; margin: 0 auto 6px; border: 3px solid var(--flk-g8); box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.flk-engage { border-image-source: none; border: 2px solid var(--flk-accent); }
+/* 1.6 : l'essentiel */
+.flk-etapes { list-style: none; counter-reset: et; max-width: 760px; margin: 10px auto; padding: 0; }
+.flk-etapes li { counter-increment: et; display: flex; gap: 14px; align-items: flex-start; padding: 10px 6px; border-bottom: 1px solid var(--flk-g2); animation: flk-fade .3s both; }
+.flk-etapes li::before { content: counter(et); font-family: var(--flk-title); font-size: 30px; color: var(--flk-accent); width: 26px; text-align: center; }
+.flk-etapes li > i { font-size: 20px; color: var(--flk-g8); margin-top: 6px; width: 24px; text-align: center; }
+.flk-etapes li p { margin: 2px 0 0; }
+.flk-etapes li:nth-child(2) { animation-delay: .05s; } .flk-etapes li:nth-child(3) { animation-delay: .1s; } .flk-etapes li:nth-child(4) { animation-delay: .15s; } .flk-etapes li:nth-child(5) { animation-delay: .2s; }
+.fl-compagnons .flk-tab { padding: 12px 14px 10px; font-size: 15.5px; }
+.fl-compagnons .flk-cats a.flk-voyage { border-color: var(--flk-teal); color: var(--flk-teal-d); font-weight: bold; }
+.flk-portrait { width: auto !important; height: auto !important; max-width: 170px; max-height: 250px; object-fit: contain !important; background: #fff; }
+/* Compagnons de route */
+.flk-niv { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+.fl-compagnons .flk-niv a { font-family: var(--flk-ui); font-size: 14px; padding: 3px 14px; border-radius: 14px; border: 2px solid currentColor; opacity: .55; transition: opacity .2s, transform .2s; }
+.fl-compagnons .flk-niv a.active { opacity: 1; transform: scale(1.06); font-weight: bold; }
+.flk-facile { color: #2e7d4f !important; } .flk-tendu { color: #a06b00 !important; } .flk-dangereux { color: #c0440f !important; } .flk-mortel { color: #8a0303 !important; }
+.flk-res { border-image: none; border: 3px solid currentColor; text-align: center; }
+.flk-res h3 { color: inherit !important; font-size: 26px; }
+.flk-res p { color: var(--flk-ink); }
+.flk-gros { font-size: 18px; }
+.flk-ico { width: 28px; height: 28px; object-fit: cover; vertical-align: middle; border: 1px solid var(--flk-g4); border-radius: 3px; }
+.flk-choix { display: flex; flex-direction: column; max-height: 220px; overflow-y: auto; border: 1px solid var(--flk-g2); margin: 4px 0 8px; }
+.fl-compagnons .flk-choix a { padding: 4px 8px; color: var(--flk-ink); font-family: var(--flk-ui); font-size: 14px; }
+.fl-compagnons .flk-choix a:hover { background: var(--flk-zebra); text-shadow: none; }
+.application.fl-compagnons input.flk-find { display: block; width: 300px; margin: 4px auto 8px; }
+.application.fl-compagnons .flk-table input[type=number] { width: 54px; }
+.flk-small { padding: 1px 8px !important; font-size: 13px !important; }
+.application.fl-compagnons .flk-table input[type=number] { height: 26px; }
+
+/* ================================================================ Compagnons de route */
+.flk-hero { text-align: center; margin-bottom: 10px; }
+.flk-center { text-align: center; }
+.flk-jauge { position: relative; height: 12px; margin: 26px 30px 6px; background: var(--flk-g2); border-radius: 6px; }
+.flk-fill { position: absolute; inset: 0 auto 0 0; background: var(--flk-accent); border-radius: 6px; transition: width .5s var(--flk-ease); }
+.flk-cran { position: absolute; top: -22px; transform: translateX(-50%); font-family: var(--flk-head); font-size: 12.5px; text-transform: uppercase; color: var(--flk-g6); white-space: nowrap; }
+.flk-cran::after { content: ""; position: absolute; left: 50%; top: 18px; width: 2px; height: 18px; background: var(--flk-g4); }
+.flk-cran.ok { color: var(--flk-accent); }
+.flk-cran.ok::after { background: var(--flk-accent); }
+.fl-compagnons .flk-table td.flk-c { width: 28px; text-align: center; font-size: 17px; }
+.fl-compagnons .flk-table td.flk-r { width: 110px; text-align: right; white-space: nowrap; }
+.fl-compagnons .flk-table td span { font-family: var(--flk-text); font-size: 14px; }
+.fl-compagnons .flk-table tr.done td { opacity: 1; }
+.fl-compagnons .flk-table tr.done td.flk-c { color: var(--flk-accent); }
+.flk-cards { margin-bottom: 14px; }
+.fl-compagnons .flk-card h4 { margin-top: 0; color: var(--flk-ink); }
+.fl-compagnons .flk-card.off { opacity: .55; }
+.fl-compagnons .flk-card.pris { opacity: .7; }
+.fl-compagnons .flk-card button { width: 100%; margin-top: 6px; }
+.flk-journal { font-size: 14px; }
+.flk-idees { columns: 2; font-size: 14px; margin-bottom: 12px !important; }
+.flk-chat h3 { font-family: "IM Fell DW Pica SC", serif; font-size: 15px; border-bottom: 1px solid #999; margin: 0 0 4px; }
+.flk-chat .flk-res { font-weight: bold; }
+.flk-chat .flk-hint { color: #707070; font-style: italic; font-size: 12px; }
+.flk-chat .flk-buttons { display: flex; gap: 6px; margin-top: 6px; }
+.flk-chat .flk-ok { color: #2a7a2a; font-weight: bold; margin: 4px 0 0; }
+.flk-chat .flk-no { color: #a00404; font-weight: bold; margin: 4px 0 0; }
