@@ -1,1 +1,5 @@
 #scene-controls .fl-maison-off, .fl-maison-off { opacity: .35; }
+
+.fl-maison-fenetre .flmz-liste { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
+.fl-maison-fenetre .flmz-liste button { justify-content: flex-start; gap: 8px; text-align: left; font-family: "IM Fell English", serif; font-size: 15px; }
+.fl-maison-fenetre .flmz-liste button i { width: 20px; text-align: center; color: #b22; }

@@ -21,21 +21,50 @@ const OUTILS = [
 ];
 function menu(cle) { const m = game.settings.menus.get(cle); if (m) new m.type().render(true); }
 
+/** Les outils accessibles à cet utilisateur, prêts à afficher. */
+function liste() {
+  return OUTILS.map(([id, title, icon, action, mj], i) => {
+    if (mj && !game.user.isGM) return null;
+    const on = !id || actif(id);
+    return { i, on, icon, title: on ? title : `${title} (${game.modules.get(id) ? "module non activé" : "module non installé"})`,
+      run: () => on ? action() : ui.notifications.warn(game.modules.get(id) ? `« ${game.modules.get(id).title} » n'est pas activé : Paramètres › Gérer les modules.` : `Le module ${id} n'est pas installé.`) };
+  }).filter(Boolean);
+}
+
+/** Petite fenêtre « La Maison » : un bouton par module, toujours accessible depuis l'onglet des jetons. */
+class Maison extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = { id: "fl-maison-fenetre", classes: ["fl-maison-fenetre"], window: { title: "La Maison", icon: "fa-solid fa-house" }, position: { width: 300, height: "auto" } };
+  async _renderHTML() {
+    const el = document.createElement("div"); el.className = "flmz-liste";
+    for (const o of liste()) {
+      const b = document.createElement("button"); b.type = "button"; b.className = o.on ? "" : "fl-maison-off";
+      b.innerHTML = `<i class="${o.icon}"></i> <span></span>`; b.querySelector("span").textContent = o.title;
+      b.addEventListener("click", () => o.run()); el.append(b);
+    }
+    return el;
+  }
+  _replaceHTML(result, content) { content.replaceChildren(result); }
+}
+let fenetre = null;
+const ouvrir = () => { fenetre ??= new Maison(); fenetre.rendered ? fenetre.close() : fenetre.render(true); };
+globalThis.FLMaison = { open: ouvrir };
+
 Hooks.on("getSceneControlButtons", (controls) => {
   const tools = {
-    selection: { name: "selection", order: 0, title: "Sélectionner les jetons", icon: "fa-solid fa-expand" }
+    selection: { name: "selection", order: 0, title: "Sélectionner les jetons", icon: "fa-solid fa-expand", visible: true }
   };
-  OUTILS.forEach(([id, title, icon, action, mj], i) => {
-    if (mj && !game.user.isGM) return;
-    const on = !id || actif(id);
-    const name = `outil-${i}`;
-    tools[name] = { name, order: i + 1, title: on ? title : `${title} (${game.modules.get(id) ? "module non activé" : "module non installé"})`, icon: on ? icon : `${icon} fl-maison-off`, button: true,
-      onChange: () => on ? action() : ui.notifications.warn(game.modules.get(id) ? `« ${game.modules.get(id).title} » n'est pas activé : Paramètres › Gérer les modules.` : `Le module ${id} n'est pas installé.`) };
-  });
-  console.log("fl-maison | boutons :", OUTILS.map(([id]) => `${id ?? "réglages"}=${id ? (actif(id) ? "actif" : game.modules.get(id) ? "inactif" : "absent") : "ok"}`).join(", "));
+  for (const o of liste()) tools[`outil-${o.i}`] = { name: `outil-${o.i}`, order: o.i + 1, title: o.title, icon: o.on ? o.icon : `${o.icon} fl-maison-off`, button: true, visible: true, onChange: () => o.run() };
+  console.log("fl-maison 1.3 | boutons :", OUTILS.map(([id]) => `${id ?? "réglages"}=${id ? (actif(id) ? "actif" : game.modules.get(id) ? "inactif" : "absent") : "ok"}`).join(", "));
   controls.maison = {
-    name: "maison", order: 99, title: "Maison : nos modules Forbidden Lands", icon: "fa-solid fa-house",
+    name: "maison", order: 99, title: "Maison : nos modules Forbidden Lands", icon: "fa-solid fa-house", visible: true,
     activeTool: "selection", tools,
     onChange: (event, active) => { if (active) canvas.tokens?.activate(); }
   };
+  // Le même menu en un bouton, en tête de l'onglet des jetons : il reste visible même si la barre est trop haute pour l'écran.
+  const tokens = controls.tokens ?? controls.token;
+  if (tokens?.tools) tokens.tools["fl-maison"] = { name: "fl-maison", order: 1, title: "La Maison : tous nos modules (Alt/⌥+H)", icon: "fa-solid fa-house", button: true, visible: true, onChange: () => ouvrir() };
+});
+
+Hooks.once("init", () => {
+  game.keybindings.register(MOD, "ouvrir", { name: "Ouvrir la Maison", editable: [{ key: "KeyH", modifiers: ["Alt"] }], onDown: () => { ouvrir(); return true; } });
 });
