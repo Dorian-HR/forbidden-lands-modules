@@ -1,0 +1,14 @@
+{
+  "id": "fl-regles",
+  "title": "Forbidden Lands – Rappel des règles",
+  "version": "1.0.0",
+  "description": "Une fenêtre de rappel des règles du Manuel du joueur, avec les pages : lancer les dés, mettre le paquet (quel dé fait quoi), combat, dégâts et Brisé, états et provisions, voyage, magie, les 16 compétences. Recherche, bouton pour montrer une règle dans le chat, raccourci Alt/⌥+R, commande /regles. Aussi dans la Maison.",
+  "authors": [{ "name": "DAC 3D" }],
+  "compatibility": { "minimum": "13", "verified": "14" },
+  "relationships": { "systems": [{ "id": "forbidden-lands", "type": "system" }] },
+  "esmodules": ["scripts/fl-regles.mjs"],
+  "styles": ["styles/fl-regles.css"],
+  "url": "https://github.com/Dorian-HR/forbidden-lands-modules",
+  "manifest": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-regles/module.json",
+  "download": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/dist/fl-regles.zip"
+}

@@ -1,0 +1,48 @@
+/* Forbidden Lands – Rappel des règles : même DA que l'Encyclopédie et les autres modules fl- */
+.flr {
+  --flr-ink: var(--color-theme-text, #222020);
+  --flr-accent: var(--color-theme-accent, #a00404);
+  --flr-g2: var(--color-theme-gray-200, #dddddd);
+  --flr-g6: var(--color-theme-gray-600, #707070);
+  --flr-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --flr-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  font-family: var(--flr-text); font-size: 15px; line-height: 1.45; color: var(--flr-ink);
+}
+.fl-regles .window-content { padding: 0; }
+.fl-regles .flr { display: flex; height: 100%; }
+.flr .flr-nav { flex: 0 0 190px; display: flex; flex-direction: column; gap: 3px; padding: 8px; border-right: 1px solid var(--flr-g2); overflow-y: auto; }
+.flr .flr-nav input { margin-bottom: 6px; font-family: var(--flr-text); }
+.flr .flr-nav button { justify-content: flex-start; gap: 8px; text-align: left; font-family: var(--flr-head); font-size: 14px; }
+.flr .flr-nav button i { width: 18px; text-align: center; color: var(--flr-accent); }
+.flr .flr-nav button.actif { background: var(--flr-accent); color: #fff; }
+.flr .flr-nav button.actif i { color: #fff; }
+.flr .flr-page { flex: 1; overflow-y: auto; padding: 4px 16px 16px; }
+.flr h1 { font-family: var(--flr-head); font-size: 24px; border: 0; margin: 8px 0 4px; }
+.flr h1 i { color: var(--flr-accent); font-size: 20px; }
+.flr h2 { font-family: var(--flr-head); font-size: 17px; text-transform: uppercase; letter-spacing: .5px; color: var(--flr-ink);
+  border: 0; margin: 16px 0 4px; padding-bottom: 6px; position: relative; }
+.flr h2 small { color: var(--flr-g6); font-size: 12px; }
+.flr h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 120px; height: 6px;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") left center / contain no-repeat; opacity: .8; }
+.flr .flr-chat { float: right; font-size: 13px; color: var(--flr-g6); cursor: pointer; }
+.flr .flr-chat:hover { color: var(--flr-accent); }
+.flr p { margin: 4px 0 8px; }
+.flr ul { margin: 4px 0 8px 18px; padding: 0; }
+.flr li { margin: 3px 0; }
+.flr li::marker { color: var(--flr-accent); content: "✥  "; font-size: .8em; }
+.flr b { color: var(--flr-accent); font-weight: normal; font-family: var(--flr-head); letter-spacing: .3px; }
+.flr .flr-r { color: var(--flr-accent); }
+.flr .flr-e { color: var(--flr-ink); }
+.flr table.flr-t { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 14px; background: none; border: 0; }
+.flr table.flr-t th { font-family: var(--flr-head); font-weight: normal; text-align: left; background: var(--flr-accent); color: #fff; padding: 3px 6px; }
+.flr table.flr-t td { padding: 3px 6px; border-bottom: 1px solid var(--flr-g2); vertical-align: top; }
+.flr table.flr-t tr:nth-child(even) td { background: rgba(160, 4, 4, .04); }
+.flr table.flr-gros { font-size: 15px; }
+.flr .flr-de { display: inline-block; width: 11px; height: 11px; border-radius: 2px; border: 1px solid #333; vertical-align: -1px; }
+.flr .flr-blanc { background: #f4f1ea; } .flr .flr-marron { background: #8a3b12; } .flr .flr-noir { background: #111; }
+.flr .flr-ref { margin-top: 2px; font-size: 12px; color: var(--flr-g6); font-style: italic; text-align: right; }
+.flr .flr-vide { font-style: italic; color: var(--flr-g6); margin-top: 20px; }
+.flr.flr-carte { font-size: 13px; }
+.flr.flr-carte h2 { font-size: 14px; margin-top: 2px; }
+.flr.flr-carte table.flr-t { font-size: 12px; }
+.flr table.flr-t th .flr-r, .flr table.flr-t th .flr-e { color: #fff; }
