@@ -1,0 +1,42 @@
+{
+  "id": "fl-encyclopedie",
+  "title": "Forbidden Lands – Encyclopédie du MJ",
+  "version": "1.0.1",
+  "description": "Fiches du MJ sur les dieux, les peuples, les factions et les clans des Contrées Interdites, rédigées à partir du Guide du MJ (renvois aux pages). Réservé au MJ : les joueurs ne voient pas le compendium.",
+  "authors": [
+    {
+      "name": "DAC 3D"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "forbidden-lands",
+        "type": "system"
+      }
+    ]
+  },
+  "styles": [
+    "styles/fl-encyclopedie.css"
+  ],
+  "packs": [
+    {
+      "name": "encyclopedie",
+      "label": "Encyclopédie du MJ",
+      "path": "packs/encyclopedie",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "url": "https://github.com/Dorian-HR/forbidden-lands-modules",
+  "manifest": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-encyclopedie/module.json",
+  "download": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/dist/fl-encyclopedie.zip"
+}

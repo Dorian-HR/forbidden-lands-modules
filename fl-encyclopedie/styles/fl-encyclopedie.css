@@ -1,0 +1,24 @@
+/* Forbidden Lands – Encyclopédie du MJ : même DA que les autres modules fl- */
+.fle {
+  --fle-ink: var(--color-theme-text, #222020);
+  --fle-accent: var(--color-theme-accent, #a00404);
+  --fle-g2: var(--color-theme-gray-200, #dddddd);
+  --fle-g6: var(--color-theme-gray-600, #707070);
+  --fle-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --fle-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  font-family: var(--fle-text); font-size: 15px; line-height: 1.45; color: var(--fle-ink);
+}
+.fle .fle-sous { font-style: italic; color: var(--fle-g6); margin: -4px 0 10px; font-size: 16px; }
+.fle .fle-tag { display: inline-block; font-family: var(--fle-head); font-size: 12px; letter-spacing: .5px; text-transform: uppercase;
+  color: #fff; background: var(--fle-accent); padding: 1px 8px; border-radius: 2px; margin-bottom: 8px; }
+.fle h2 { font-family: var(--fle-head); font-size: 17px; text-transform: uppercase; letter-spacing: .5px; color: var(--fle-ink);
+  border: 0; margin: 16px 0 4px; padding-bottom: 6px; position: relative; }
+.fle h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 120px; height: 6px;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") left center / contain no-repeat; opacity: .8; }
+.fle p { margin: 4px 0 8px; }
+.fle ul { margin: 4px 0 8px 18px; padding: 0; }
+.fle li { margin: 2px 0; }
+.fle li::marker { color: var(--fle-accent); content: "✥  "; font-size: .8em; }
+.fle strong { color: var(--fle-accent); font-weight: normal; font-family: var(--fle-head); letter-spacing: .3px; }
+.fle .fle-ref { margin-top: 16px; padding-top: 6px; border-top: 1px solid var(--fle-g2); font-size: 12px; color: var(--fle-g6); font-style: italic; }
+.fle .fle-mj { background: rgba(160, 4, 4, .07); border-left: 3px solid var(--fle-accent); padding: 6px 10px; margin: 8px 0; font-size: 14px; }

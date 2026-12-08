@@ -6,6 +6,7 @@ Modules maison pour le système **Forbidden Lands** (Foundry VTT v13–v14), en 
 |---|---|---|
 | **fl-temps** – Le Temps des Contrées | Calendrier, lune, fêtes, météo avec effets visuels et sons | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-temps/module.json` |
 | **fl-effets** | Animations (JB2A / Sequencer) | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-effets/module.json` |
+| **fl-encyclopedie** | Encyclopédie du MJ : dieux, peuples, factions et clans (réservée au MJ) | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-encyclopedie/module.json` |
 | **reforged-power-sorts-fr** | Sorts de Reforged Power 3.3 en français + guide de la magie | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/reforged-power-sorts-fr/module.json` |
 | **fl-lieux** – Ambiances des lieux | Sons d'ambiance des lieux selon l'heure, la météo et la saison ; tavernes ; lecteur de musique par humeur (calme, exploration, voyage, discussion, enquête, mystère, tension, combat, tristesse) | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-lieux/module.json` |
 | **fl-lieux-musique-libre** – Musiques libres | 24 musiques libres de droits (CC0) rangées par humeur pour le lecteur de fl-lieux | `https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-lieux-musique-libre/module.json` |
