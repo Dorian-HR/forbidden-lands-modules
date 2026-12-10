@@ -41,3 +41,7 @@
 .ftx-fix summary { font-size: 11px; color: #7a7470; cursor: pointer; }
 .ftx-brise { border-left: 3px solid #a00404; padding-left: 6px; }
 .ftx-tic { font-size: 13px; }
+.ftx h3 { font-family: "IM Fell DW Pica SC", serif; font-size: 14px; color: #a00404; border: 0; margin: 8px 0 2px; }
+.ftx-relever summary { font-family: "IM Fell DW Pica SC", serif; cursor: pointer; margin-top: 4px; }
+.ftx-relever ul { margin: 2px 0 4px 16px; padding: 0; font-size: 13px; }
+.ftx-card b { font-weight: normal; font-family: "IM Fell DW Pica SC", serif; color: #a00404; }

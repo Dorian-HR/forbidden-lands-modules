@@ -157,15 +157,29 @@ for (const h of ["createChatMessage", "updateChatMessage"]) Hooks.on(h, (msg) =>
 });
 
 /** Brisé par le poison : ce que dit le livre selon le poison. */
+const BRISE = {
+  strength: { effet: "assommé : il ne peut plus que ramper.", soin: "Soins" },
+  agility: { effet: "à bout de forces : il ne peut plus que ramper. Pas de blessure critique.", soin: "Soins" },
+  wits: { effet: "il perd connaissance.", soin: "Représentation" },
+  empathy: { effet: "désespoir ou délire : on ne peut plus communiquer avec lui avant qu'il ait récupéré 1 point.", soin: "Représentation" }
+};
 async function brise(actor, type) {
   await actor.unsetFlag(MOD, "poison");
   const nom = esc(actor.token?.name ?? actor.name);
-  let corps;
-  if (type === "mortel") corps = `<p><b>${nom}</b> est <b>Brisé</b> par le poison mortel.</p><p><button type="button" data-ftx="crit">Blessure critique : autres blessures</button></p>`;
+  const T = TYPES[type], attr = T.attr, B = BRISE[attr];
+  let corps = `<p class="ftx-titre-brise"><b>${nom}</b> est <b>Brisé</b> (${T.attrNom}) par le ${esc(T.nom.toLowerCase())}. Le poison cesse d'agir.</p>`;
+  if (type === "mortel") corps += `<p>Il est ${B.effet}</p><p><button type="button" data-ftx="crit">Blessure critique : autres blessures</button></p>
+    <p class="ftx-note">Si la blessure est mortelle, un allié doit réussir un jet de Soins avant la fin du délai indiqué.</p>`;
   else if (type === "narcotique") {
     const h = (await new Roll("1d6").evaluate()).total;
-    corps = `<p><b>${nom}</b> est <b>Brisé</b> par le narcotique : il s'évanouit pendant <b>${h} heure${h > 1 ? "s" : ""}</b>. Pas de blessure critique.</p>`;
-  } else corps = `<p><b>${nom}</b> est <b>Brisé</b> par le poison ${type === "paralysant" ? "paralysant" : "hallucinogène"}. Le poison cesse d'agir.</p>`;
+    corps += `<p>Il s'évanouit pendant <b>${h} heure${h > 1 ? "s" : ""}</b>. Pas de blessure critique.</p>`;
+  } else corps += `<p>Il est ${B.effet}</p>`;
+  corps += `<details class="ftx-relever" open><summary>Comment le relever</summary><ul>
+      <li><b>Avec un compagnon</b> : un jet de <b>${B.soin}</b> (action lente, pas d'ennemi au contact). Chaque ⚔ lui rend 1 point. Un même soigneur n'essaie qu'une fois.</li>
+      <li><b>Seul</b> : 1 point revient au bout de <b>1d6 heures</b>.</li>
+      <li>Ensuite, <b>se reposer ou dormir un Quart de jour</b> rend tous les points perdus.</li></ul>
+    <p>${type !== "narcotique" ? `<button type="button" data-ftx="heures" data-nom="${nom}">Seul : tirer les 1d6 heures</button> ` : ""}<button type="button" data-ftx="plus1" data-uuid="${actor.uuid}" data-attr="${attr}">Rendre 1 point de ${T.attrNom} (MJ)</button></p>
+    <p class="ftx-note">Manuel du joueur, p. 107-108${type === "mortel" ? " et 108-109" : ""}.</p></details>`;
   return ChatMessage.create({ content: `<div class="ftx-card ftx-brise">${corps}</div>`, flags: { [MOD]: { brise: true } } });
 }
 
@@ -198,10 +212,25 @@ Hooks.on("renderChatMessageHTML", async (msg, html) => {
   if (!f) return;
   if (f.brise) {
     html.addEventListener("click", async (ev) => {
-      if (!ev.target.closest("[data-ftx='crit']")) return;
-      const t = await tableAutres();
-      if (!t) return ui.notifications.warn("Table « Blessures Critiques - Autres » introuvable : activez le module du livre de base.");
-      t.draw();
+      const b = ev.target.closest("[data-ftx]");
+      if (!b) return;
+      ev.preventDefault();
+      if (b.dataset.ftx === "crit") {
+        const t = await tableAutres();
+        if (!t) return ui.notifications.warn("Table « Blessures Critiques - Autres » introuvable : activez le module du livre de base.");
+        return t.draw();
+      }
+      if (b.dataset.ftx === "heures") {
+        const h = (await new Roll("1d6").evaluate()).total;
+        return ChatMessage.create({ content: `<div class="ftx-card"><p><i class="fa-solid fa-hourglass-half"></i> <b>${b.dataset.nom}</b> récupère 1 point au bout de <b>${h} heure${h > 1 ? "s" : ""}</b>, s'il n'a pas été soigné avant.</p></div>` });
+      }
+      if (b.dataset.ftx === "plus1" && game.user.isGM) {
+        const a = await acteur(b.dataset.uuid), at = a?.system.attribute?.[b.dataset.attr];
+        if (!at) return;
+        const v = Math.min(at.max > 0 ? at.max : 99, at.value + 1);
+        await a.update({ [`system.attribute.${b.dataset.attr}.value`]: v });
+        ui.notifications.info(`${a.name} : ${ATTR[b.dataset.attr]} ${at.value} → ${v}. Il n'est plus Brisé.`);
+      }
     });
     return;
   }

@@ -38,6 +38,33 @@ export const REGLES = [
       ${Object.values(TYPES).map((x) => `<tr><td><b>${x.nom}</b></td><td>${x.complet}</td><td>${x.reduit}</td></tr>`).join("")}</table>
     <p><b>Antidote</b> : pour les quatre poisons, si la victime boit un antidote à temps, l'effet du poison s'estompe.</p>
     ${ref("p. 113-114")}` },
+  { t: "Lire une carte de poison", h: `
+    <ul><li><b>Poison</b> : les dés du poison (autant que la Toxicité). Chaque 6 est une réussite pour le poison.</li>
+      <li><b>Victime (Endurance)</b> : ses réussites, moins celles du poison. S'il lui en reste au moins une, elle résiste.</li>
+      <li><b>Le bandeau</b> : « Résiste : effet réduit » ou « Le poison l'emporte : Empoisonné ! ».</li>
+      <li><b>La ligne verte</b> : l'effet, tel que le dit le livre.</li>
+      <li><b>En petit (MJ)</b> : ce qui a été appliqué sur la fiche, par exemple « Agilité 4 → 3 ».</li></ul>
+    <h3>Exemple 1 : elle résiste</h3>
+    <p>Poison paralysant, Toxicité 3. Le poison fait 2, 5, 3 : aucune réussite. La victime fait 1 réussite : il lui en reste 1, elle résiste. Effet réduit : 1 point d'Agilité (4 → 3), et <b>c'est fini</b>. Pas d'antidote nécessaire, elle récupère ce point normalement en se reposant.</p>
+    <h3>Exemple 2 : le poison l'emporte</h3>
+    <p>Poison paralysant, Toxicité 6. Le poison fait deux 6 : 2 réussites. La victime n'en fait qu'une : 1 − 2 = 0, elle perd. Elle est Empoisonnée : 1 point d'Agilité tout de suite, puis 1 par round. Arrivée à 0, elle est <b>Brisée</b> et le poison s'arrête. Une carte « Brisé » explique alors comment la relever.</p>` },
+  { t: "Brisé par le poison", h: `
+    <table class="ftx-t"><tr><th>Poison</th><th>Attribut à 0</th><th>Ce qui arrive</th></tr>
+      <tr><td>Mortel</td><td>Force</td><td>Assommé, ne peut que ramper. <b>Blessure critique</b> sur le tableau des autres blessures (elle peut être mortelle).</td></tr>
+      <tr><td>Paralysant</td><td>Agilité</td><td>À bout de forces, ne peut que ramper. Pas de blessure critique.</td></tr>
+      <tr><td>Narcotique</td><td>Esprit</td><td>Évanoui pendant 1d6 heures. Pas de blessure critique.</td></tr>
+      <tr><td>Hallucinogène</td><td>Empathie</td><td>Plus de communication possible avant d'avoir récupéré 1 point.</td></tr></table>
+    <p>Une fois Brisé, le poison cesse d'agir : la victime ne perd plus de points.</p>
+    ${ref("p. 107-108 et 113-114")}` },
+  { t: "Le soigner hors combat", h: `
+    <p><b>Pendant que le poison agit</b> (avant d'être Brisé) : seul un <b>antidote</b> ou le sort <b>Remède de la nature</b> l'arrête. Dans l'onglet Victimes : « Antidote / guéri ».</p>
+    <p><b>Une fois Brisé</b>, trois façons de le relever :</p>
+    <ol><li><b>Un compagnon le soigne</b> : jet de <b>Soins</b> (Force ou Agilité Brisée) ou de <b>Représentation</b> (Esprit ou Empathie). C'est une action lente, impossible avec un ennemi au contact. Chaque ⚔ rend 1 point. Un même soigneur n'essaie qu'une fois.
+        <br><i>Dans Foundry</i> : le soigneur <b>cible</b> la victime, puis clique sur Soins sur sa fiche. Avec Combat automatisé, une carte de soins apparaît et le MJ clique sur « Rendre ». Sans ce module, le MJ utilise « Rendre 1 point » sur la carte Brisé, une fois par ⚔.</li>
+      <li><b>Il attend</b> : seul, il récupère <b>1 point au bout de 1d6 heures</b>. Le bouton « Seul : tirer les 1d6 heures » de la carte Brisé tire la durée ; une fois ce temps passé, « Rendre 1 point ».</li>
+      <li><b>Ensuite, il se repose</b> : <b>se reposer ou dormir un Quart de jour</b> rend tous les points perdus (bouton <b>Repos</b> en haut de sa fiche), sauf si un état comme la faim ou la soif l'en empêche.</li></ol>
+    <p><b>Poison mortel</b> : regarde d'abord la blessure critique. Si elle est <b>mortelle</b>, un allié doit réussir un jet de Soins avant la fin du délai indiqué, sinon la victime meurt. Les autres effets de la blessure durent tout son temps de guérison.</p>
+    ${ref("p. 58, 107-109")}` },
   { t: "Armes empoisonnées", h: `
     <ul><li>Seules les armes <b>pointues</b> ou <b>tranchantes</b> peuvent être enduites.</li>
       <li>Enduire une arme est une <b>action lente</b>.</li>
