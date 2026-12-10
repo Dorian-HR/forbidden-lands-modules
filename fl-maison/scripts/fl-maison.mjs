@@ -4,9 +4,23 @@ const MOD = "fl-maison";
 const actif = (id) => !!game.modules.get(id)?.active;
 
 /** [module, nom, icône, action, MJ seulement] — un bouton n'apparaît que si son module est activé. */
+/** Recentre les tuiles sur le centre de la case (hexagone ou carré) la plus proche : les sélectionnées, sinon toutes. */
+async function centrerTuiles() {
+  if (!canvas?.scene) return ui.notifications.warn("Aucune scène affichée.");
+  const tuiles = canvas.tiles.controlled.length ? canvas.tiles.controlled : canvas.tiles.placeables;
+  const maj = tuiles.map((t) => {
+    const d = t.document;
+    const c = canvas.grid.getCenterPoint({ x: d.x + d.width / 2, y: d.y + d.height / 2 });
+    return { _id: d.id, x: Math.round(c.x - d.width / 2), y: Math.round(c.y - d.height / 2) };
+  });
+  await canvas.scene.updateEmbeddedDocuments("Tile", maj);
+  ui.notifications.info(`${maj.length} tuile(s) recentrée(s)${canvas.tiles.controlled.length ? "" : " (toutes celles de la scène)"}. Ctrl/Cmd+Z pour annuler.`);
+}
+
 const OUTILS = [
   ["fl-temps", "Le Temps des Contrées", "fa-solid fa-hourglass-half", () => globalThis.FLTemps?.togglePanel?.()],
   ["fl-temps", "L'Almanach", "fa-solid fa-book-atlas", () => globalThis.FLTemps?.showAlmanac?.()],
+  [null, "Centrer les tuiles sur la grille", "fa-solid fa-crosshairs", () => centrerTuiles(), true],
   ["fl-regles", "Rappel des règles", "fa-solid fa-scroll", () => globalThis.FLRegles?.open?.()],
   ["fl-lieux", "Ambiances et musique", "fa-solid fa-landmark", () => globalThis.flLieux?.open?.(), true],
   ["fl-campagne", "Suivi de campagne", "fa-solid fa-feather", () => globalThis.flCampagne?.open?.(), true],
