@@ -85,7 +85,8 @@ function combatantOf(actor, token, kind = null) {
 function remaining(cbt) {
   if (!cbt || !game.combat?.started) return null;
   const f = cbt.getFlag(MOD, "actions");
-  const used = f && f.round === game.combat.round ? f : { slow: 0, fast: 0 };
+  // les actions ne comptent que pour ce combat et ce round (un combat recommencé ou réinitialisé repart à zéro)
+  const used = f && f.round === game.combat.round && (!f.combat || f.combat === game.combat.id) && (!f.started || f.started === game.combat.getFlag?.(MOD, "started")) ? f : { slow: 0, fast: 0 };
   const total = used.slow + used.fast;
   return { slow: used.slow, fast: used.fast, canSlow: used.slow < 1 && total < 2, canFast: total < 2, total };
 }
@@ -118,7 +119,7 @@ async function spend(actor, token, kind) {
       : `${actor.name} n'a plus d'action lente ce tour (il lui reste une action rapide), sauf accord du MJ.`);
     if (!(await gmAllows(actor, what))) return false;
   }
-  const next = { round: game.combat.round, slow: r.slow + (kind === "slow" ? 1 : 0), fast: r.fast + (kind === "fast" ? 1 : 0) };
+  const next = { round: game.combat.round, combat: game.combat.id, started: game.combat.getFlag?.(MOD, "started") ?? null, slow: r.slow + (kind === "slow" ? 1 : 0), fast: r.fast + (kind === "fast" ? 1 : 0) };
   if (cbt.isOwner) await cbt.setFlag(MOD, "actions", next);
   else game.socket.emit(SOCKET, { t: "spend", combatId: game.combat.id, cbtId: cbt.id, next });
   // les deux actions sont faites : on le dit
@@ -925,4 +926,13 @@ Hooks.once("ready", () => {
   patchSheets();
   cacherBarres();
   globalThis.flCombat = { remaining: (actor) => remaining(combatantOf(actor, tokenOf(actor), "fast")), spend };
+});
+
+/* Un combat qui (re)commence repart à zéro : nouveau repère, anciennes actions oubliées. */
+Hooks.on("combatStart", (combat) => { if (isActiveGM()) combat.setFlag(MOD, "started", Date.now()); });
+Hooks.on("updateCombat", (combat, changes) => {
+  if (!isActiveGM() || !("round" in changes)) return;
+  const avant = combat._flcRound ?? 0;
+  combat._flcRound = changes.round;
+  if (changes.round <= 1 && avant > 1) combat.setFlag(MOD, "started", Date.now()); // combat réinitialisé
 });
