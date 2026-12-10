@@ -604,8 +604,19 @@ const enCours = new Set();
 async function resolve(card, { force = false } = {}) {
   const f = card.flags?.[MOD];
   if (!f || f.card !== "attack" || enCours.has(f.id)) return;
+  if (cardOf(f.id) !== card) return; // carte déplacée ou supprimée entre-temps : on ne traite que la carte actuelle
   if (!force && !game.settings.get(MOD, "autoApply")) return;
   const s = attackState(f);
+  // la carte se place toujours après les jets (défense, attaque, jet poussé) : on la recrée en bas du chat
+  const dernier = Math.max(...Object.values(s.r).map((m) => m.timestamp ?? 0));
+  if (s.A !== null && dernier > (card.timestamp ?? 0)) {
+    enCours.add(f.id);
+    try {
+      await ChatMessage.create({ speaker: card.speaker, content: card.content, flags: foundry.utils.deepClone(card.flags) });
+      await card.delete();
+    } finally { enCours.delete(f.id); }
+    return; // la nouvelle carte relance la résolution
+  }
   if (!s.ready) return;
   enCours.add(f.id);
   try {
