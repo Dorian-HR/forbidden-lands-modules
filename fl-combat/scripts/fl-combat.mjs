@@ -250,6 +250,7 @@ function withDefenseModifiers(actor, type, standing, fn) {
   try { return fn(); } finally { setTimeout(() => { actor.getRollModifierOptions = orig; }, 1500); }
 }
 
+const openAsks = new Map(); // combat -> fermer la fenêtre de défense (si le MJ passe la défense)
 async function askDefense(req) {
   const target = (await fromUuid(req.targetUuid))?.actor ?? (await fromUuid(req.targetUuid));
   if (!target) return "none";
@@ -258,7 +259,8 @@ async function askDefense(req) {
   const { DialogV2 } = foundry.applications.api;
   const delai = Math.max(5, Number(game.settings.get(MOD, "delaiDefense")) || 30);
   const choice = await new Promise((resolve) => {
-    let fini = false; const fin = (v) => { if (!fini) { fini = true; clearInterval(tic); resolve(v); } };
+    let fini = false; const fin = (v) => { if (!fini) { fini = true; clearInterval(tic); openAsks.delete(req.fight); resolve(v); } };
+    openAsks.set(req.fight, () => { fin("none"); dlg.close(); });
     let reste = delai, tic = null;
     const dlg = new DialogV2({
       window: { title: `${target.name} est attaqué !`, icon: "fa-solid fa-shield-halved" },
@@ -329,6 +331,7 @@ Hooks.once("ready", () => {
   game.socket.on(SOCKET, async (data) => {
     if (data.t === "ask" && data.to === game.user.id) {
       const choice = await askDefense(data);
+      if (perdues.has(data.fight)) return;
       game.socket.emit(SOCKET, { t: "answer", fight: data.fight, choice });
       await rollDefense(data, choice);
     } else if (data.t === "allow?" && data.to === game.user.id) {
@@ -338,6 +341,10 @@ Hooks.once("ready", () => {
         rejectClose: false
       });
       game.socket.emit(SOCKET, { t: "answer", fight: data.ask, choice: !!ok });
+    } else if (data.t === "cancel") {
+      perdues.add(data.fight);
+      openAsks.get(data.fight)?.();
+      waiting.get(data.fight)?.("none");
     } else if (data.t === "answer") {
       waiting.get(data.fight)?.(data.choice);
     } else if (data.t === "spend" && isActiveGM()) {
@@ -755,7 +762,7 @@ async function onCardClick(ev, msg) {
       if (delta) await changeAttr(msg, f, tgt, b.dataset.attr, -delta);
       return;
     }
-    case "nodef": if (game.user.isGM) { perdues.add(f.id); waiting.get(f.id)?.("none"); await msg.update({ [`flags.${MOD}.defense`]: { choice: "none", reason: "défense passée par le MJ" } }); } return;
+    case "nodef": if (game.user.isGM) { perdues.add(f.id); openAsks.get(f.id)?.(); waiting.get(f.id)?.("none"); game.socket.emit(SOCKET, { t: "cancel", fight: f.id }); await msg.update({ [`flags.${MOD}.defense`]: { choice: "none", reason: "défense passée par le MJ" } }); } return;
     case "heal": return applyDelta(msg, f, tgt, b.closest(".flc-card").querySelector("[data-flc-attr]").value, +amount);
     case "hurt": return applyDelta(msg, f, tgt, b.closest(".flc-card").querySelector("[data-flc-attr]").value, -amount);
     case "wear": {
