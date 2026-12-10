@@ -57,6 +57,9 @@ export const REGLES = [
     <p>Une fois Brisé, le poison cesse d'agir : la victime ne perd plus de points.</p>
     ${ref("p. 107-108 et 113-114")}` },
   { t: "Le soigner hors combat", h: `
+    <p><b>Les rounds hors combat</b> : un round dure de 10 secondes à 1 minute (p. 84). Hors combat, le poison va donc jusqu'au bout en quelques minutes. Deux façons de le jouer :</p>
+    <ul><li><b>Le temps presse</b> : chaque fois que le groupe agit (fouiller un sac, courir chercher un antidote, lancer un sort), un round passe : clique sur « +1 round » dans l'onglet Victimes. Les joueurs voient la victime faiblir et doivent réagir vite.</li>
+      <li><b>Personne ne peut rien faire</b> : clique sur « Jusqu'au bout » : la victime perd ses points jusqu'à être Brisée, en une fois.</li></ul>
     <p><b>Pendant que le poison agit</b> (avant d'être Brisé) : seul un <b>antidote</b> ou le sort <b>Remède de la nature</b> l'arrête. Dans l'onglet Victimes : « Antidote / guéri ».</p>
     <p><b>Une fois Brisé</b>, trois façons de le relever :</p>
     <ol><li><b>Un compagnon le soigne</b> : jet de <b>Soins</b> (Force ou Agilité Brisée) ou de <b>Représentation</b> (Esprit ou Empathie). C'est une action lente, impossible avec un ennemi au contact. Chaque ⚔ rend 1 point. Un même soigneur n'essaie qu'une fois.

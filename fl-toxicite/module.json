@@ -1,7 +1,7 @@
 {
   "id": "fl-toxicite",
   "title": "Forbidden Lands – Toxicité : poisons et maladies",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Poisons et maladies selon le Manuel du joueur : jet d'Endurance en opposition avec la Toxicité (ou la Virulence), effet complet ou réduit appliqué tout seul, 1 point par round en combat jusqu'à Brisé, antidote, blessure critique du poison mortel, évanouissement du narcotique, armes enduites (avec Combat automatisé), maladie au jour le jour et soins au chevet. Règles détaillées dans la fenêtre. Aussi dans la Maison.",
   "authors": [
     {
