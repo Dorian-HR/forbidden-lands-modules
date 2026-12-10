@@ -306,7 +306,7 @@ async function rollDefense(req, choice) {
   finally { internal = false; }
   // Le joueur a fermé la fenêtre de jet sans lancer : la carte ne doit pas attendre pour rien.
   await waitDefenseRoll(actor.id);
-  if (pending.get(actor.id)?.fight === req.fight) { pending.delete(actor.id); await defensePerdue(req.fight, "jet de défense annulé"); }
+  if (pending.get(actor.id)?.fight === req.fight) { pending.delete(actor.id); await rendre(actor, tok?.object ?? null, "fast"); await defensePerdue(req.fight, "jet de défense annulé"); }
 }
 
 /** Une fenêtre de jet du système est-elle ouverte ? (il n'en accepte qu'une à la fois) */
@@ -320,6 +320,8 @@ async function waitDefenseRoll(actorId) {
   await sleep(400);
   while (pending.has(actorId) && rollDialogOpen() && Date.now() - t0 < 10 * 60 * 1000) await sleep(250);
   while (rollDialogOpen() && Date.now() - t0 < 10 * 60 * 1000) await sleep(250);
+  // le message du jet peut arriver juste après la fermeture de la fenêtre : on lui laisse 2 secondes
+  for (let i = 0; i < 8 && pending.has(actorId); i++) await sleep(250);
 }
 
 /* -------------------------------------------- */
@@ -431,7 +433,7 @@ async function attackFlow(actor, item, rollFn) {
   const tcbt = combatantOf(tgt.actor, tgt, "fast");
   const rem = remaining(tcbt);
   if (type === "fear") reason = "on ne se défend pas contre la peur";
-  else if (rem && !rem.canFast) reason = "plus d'action ce round";
+  else if (rem && !rem.canFast) reason = `plus d'action ce round : ${rem.slow ? "une action lente et une rapide" : "deux actions rapides"} déjà faites`;
   else if (!defenseOptions(tgt.actor, type).length) reason = "aucune défense possible";
   else {
     const who = responderFor(tgt.actor);
@@ -454,7 +456,27 @@ async function attackFlow(actor, item, rollFn) {
   }
   if (!perdues.has(fight)) await updateCard(card, { [`flags.${MOD}.defense`]: { choice, reason } });
   expect(fight, "attack", actor);
-  return rollFn();
+  const res = await rollFn();
+  // Fenêtre de jet fermée sans lancer : l'action n'a pas eu lieu, on la rend et la carte disparaît.
+  await waitDefenseRoll(actor.id);
+  if (pending.get(actor.id)?.fight === fight) {
+    pending.delete(actor.id);
+    await rendre(actor, token, "slow");
+    const c = cardOf(fight);
+    if (c?.isOwner) await c.delete();
+    ui.notifications.info(`Attaque annulée : ${actor.name} récupère son action lente.`);
+  }
+  return res;
+}
+
+/** Rend une action dépensée pour rien (jet annulé). */
+async function rendre(actor, token, kind) {
+  const cbt = combatantOf(actor, token, null);
+  const f = cbt?.getFlag(MOD, "actions");
+  if (!cbt || !f || f.round !== game.combat?.round) return;
+  const next = { ...f, [kind]: Math.max(0, (f[kind] ?? 0) - 1) };
+  if (cbt.isOwner) await cbt.setFlag(MOD, "actions", next);
+  else game.socket.emit(SOCKET, { t: "spend", combatId: game.combat.id, cbtId: cbt.id, next });
 }
 
 /* -------------------------------------------- */
