@@ -1,0 +1,81 @@
+// Forbidden Lands – Toxicité : les règles, résumées du Manuel du joueur (p. 113-115) et des talents (Voie du poison, Empoisonneur).
+// Rien n'est ajouté : en cas de doute, c'est le Manuel qui fait foi.
+
+const R = "<span class='ftx-r'>⚔</span>";
+const ref = (t) => `<p class="ftx-ref">Manuel du joueur, ${t}</p>`;
+
+export const TYPES = {
+  mortel: { nom: "Poison mortel", attr: "strength", attrNom: "Force", prix: "5 pièces d'argent",
+    complet: "1 point de dégâts de Force par round jusqu'à être Brisé, puis un jet sur le tableau des autres blessures critiques.",
+    reduit: "1 point de dégâts de Force." },
+  paralysant: { nom: "Poison paralysant", attr: "agility", attrNom: "Agilité", prix: "4 pièces d'argent",
+    complet: "1 point de dégâts d'Agilité par round jusqu'à être Brisé.",
+    reduit: "1 point de dégâts d'Agilité." },
+  narcotique: { nom: "Poison narcotique", attr: "wits", attrNom: "Esprit", prix: "3 pièces d'argent",
+    complet: "1 point de dégâts d'Esprit par round jusqu'à être Brisé ; la victime s'évanouit alors pendant 1d6 heures, sans blessure critique.",
+    reduit: "1 point de dégâts d'Esprit." },
+  hallucinogene: { nom: "Poison hallucinogène", attr: "empathy", attrNom: "Empathie", prix: "4 pièces d'argent",
+    complet: "1 point de dégâts d'Empathie par round jusqu'à être Brisé.",
+    reduit: "1 point de dégâts d'Empathie." }
+};
+
+export const REGLES = [
+  { t: "La Toxicité", h: `
+    <p>La <b>Toxicité</b> mesure la force d'un poison :</p>
+    <table class="ftx-t"><tr><th>Toxicité</th><th>Poison</th></tr>
+      <tr><td>3</td><td>faiblement vénéneux</td></tr><tr><td>6</td><td>poison violent</td></tr><tr><td>9 et plus</td><td>les plus dévastateurs</td></tr></table>
+    ${ref("p. 113")}` },
+  { t: "Le jet contre le poison", h: `
+    <ol><li>La victime fait un jet d'<b>Endurance</b> (Force + Endurance).</li>
+      <li>En face, le MJ lance autant de <b>dés de base</b> que la Toxicité.</li>
+      <li>C'est un jet <b>en opposition</b> : chaque ${R} du poison annule un ${R} de la victime.</li>
+      <li><b>Le poison gagne</b> : la victime subit l'<b>effet complet</b>. <b>La victime gagne</b> : seulement l'<b>effet réduit</b>.</li></ol>
+    <p><b>Le poison n'a aucun effet sur les monstres.</b></p>
+    <p class="ftx-note">Dans ce module, la victime gagne s'il lui reste au moins un ${R} une fois ceux du poison retirés (règle des jets en opposition, p. 49). Le MJ peut toujours trancher à la main.</p>
+    ${ref("p. 49 et 113")}` },
+  { t: "Les quatre poisons", h: `
+    <table class="ftx-t"><tr><th>Poison</th><th>Effet complet</th><th>Effet réduit</th></tr>
+      ${Object.values(TYPES).map((x) => `<tr><td><b>${x.nom}</b></td><td>${x.complet}</td><td>${x.reduit}</td></tr>`).join("")}</table>
+    <p><b>Antidote</b> : pour les quatre poisons, si la victime boit un antidote à temps, l'effet du poison s'estompe.</p>
+    ${ref("p. 113-114")}` },
+  { t: "Armes empoisonnées", h: `
+    <ul><li>Seules les armes <b>pointues</b> ou <b>tranchantes</b> peuvent être enduites.</li>
+      <li>Enduire une arme est une <b>action lente</b>.</li>
+      <li>Le poison agit après une attaque qui a infligé <b>au moins 1 point de dégâts</b>.</li>
+      <li>Il reste efficace un <b>Quart de jour</b>, ou jusqu'à ce qu'il agisse lors d'une attaque.</li></ul>
+    ${ref("p. 114")}` },
+  { t: "Guérir par la magie", h: `<p>Le sort <b>Remède de la nature</b> chasse le poison si son niveau de puissance est au moins égal à la Toxicité divisée par 3, arrondie à l'inférieur.</p>
+    <table class="ftx-t"><tr><th>Toxicité</th><th>Puissance nécessaire</th></tr>
+      <tr><td>3 à 5</td><td>1</td></tr><tr><td>6 à 8</td><td>2</td></tr><tr><td>9 à 11</td><td>3</td></tr><tr><td>12 à 14</td><td>4</td></tr></table>
+    ${ref("p. 123 (Remède de la nature)")}` },
+  { t: "Se procurer du poison", h: `
+    <table class="ftx-t"><tr><th>Poison</th><th>Prix</th><th>Disponibilité</th></tr>
+      ${Object.values(TYPES).map((x) => `<tr><td>${x.nom}</td><td>${x.prix}</td><td>rare</td></tr>`).join("")}</table>
+    <p>Fabrication (talent <b>Empoisonneur</b>) : 1 herbe, un Quart de jour, chaudron et feu. Toxicité 3 de base ; chaque point de Toxicité en plus double le prix.</p>
+    <ul><li><b>Empoisonneur</b> rang 1 : préparer des poisons avec Artisanat ; Toxicité +1 par ${R} au-delà du premier. Rang 2 : +1 aux jets de préparation. Rang 3 : un d8 d'artefact en plus.</li>
+      <li><b>Voie du poison</b> rang 1 : dépenser de la Volonté pour sortir une dose de poison mortel de Toxicité égale à 3 × la Volonté dépensée. Rang 2 : un autre type de poison au choix. Rang 3 : l'appliquer directement sur son arme, sans que cela compte comme une action. Les fioles sont des objets minuscules.</li></ul>
+    ${ref("p. 72, chap. IV (talents) et chap. IX (équipement)")}` },
+  { t: "Autres sources de poison", h: `<p>En voyage, l'incident « Empoisonné » de la recherche de provisions donne un lot de légumes empoisonnés, de Toxicité 3, découvert au repas suivant.</p>${ref("chap. VII")}` },
+  { t: "Les maladies", h: `
+    <ul><li>Exposé à une maladie : jet d'<b>Endurance</b> en opposition avec la <b>Virulence</b> (3 pour les infections courantes, plus pour les maux graves). C'est le <b>jet de maladie</b>.</li>
+      <li>Raté : la victime est <b>Malade</b>. Dès le lendemain, les premiers symptômes lui font perdre 1 point de Force et 1 point d'Agilité.</li>
+      <li>Tant qu'elle est Malade, elle ne récupère ni Force ni Agilité, sauf par magie.</li>
+      <li>Un jet de maladie <b>par jour</b>. Raté : encore 1 point de Force et 1 point d'Agilité.</li>
+      <li>Force Brisée alors qu'elle est Malade : elle meurt le lendemain si rien n'améliore son état.</li>
+      <li>Un jet de maladie réussi : elle n'est plus Malade, et récupère normalement.</li>
+      <li><b>À son chevet</b> : quelqu'un qui veille sur elle peut faire les jets de maladie à sa place, avec un jet de <b>Soins</b> contre la Virulence (bonus possible d'une potion de santé).</li></ul>
+    ${ref("p. 114-115")}` }
+];
+
+export const TUTO = `
+  <h2>Utiliser le module</h2>
+  <ol>
+    <li><b>Empoisonner</b> : sélectionne ou cible les jetons, choisis le poison et sa Toxicité, puis clique sur « Empoisonner ». Une carte apparaît dans le chat avec les dés du poison déjà lancés.</li>
+    <li>Le joueur de la victime (ou toi, pour un PNJ) clique sur <b>« Jet d'Endurance »</b> sur la carte. Il peut mettre le paquet comme d'habitude.</li>
+    <li>La carte compare les deux jets et applique l'effet tout seul : effet réduit (1 point), ou <b>Empoisonné</b> (1 point tout de suite).</li>
+    <li>En combat, un Empoisonné perd 1 point au <b>début de chaque round</b>. Hors combat, utilise les boutons de l'onglet « Victimes » : « +1 round », « Jusqu'au bout », « Antidote ».</li>
+    <li>À 0, la victime est Brisée : le module le dit, propose la blessure critique (poison mortel) ou tire la durée d'évanouissement (narcotique).</li>
+    <li><b>Arme empoisonnée</b> : dans l'onglet « Armes », enduis l'arme d'un personnage. Avec le module Combat automatisé, le poison agit tout seul dès qu'une attaque de cette arme inflige au moins 1 dégât.</li>
+    <li><b>Maladie</b> : même principe avec la Virulence. Les malades apparaissent dans « Victimes », avec « Premiers symptômes » et « Jet de maladie du jour » (seul, ou par quelqu'un à son chevet).</li>
+  </ol>
+  <p class="ftx-note">Si un jet est poussé après coup et change le vainqueur, la carte se met à jour : le poison démarre ou s'arrête. Le MJ peut aussi trancher avec « Le poison gagne » ou « La victime gagne ».</p>`;

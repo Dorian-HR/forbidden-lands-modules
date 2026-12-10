@@ -21,6 +21,7 @@ const OUTILS = [
   ["fl-temps", "Le Temps des Contrées", "fa-solid fa-hourglass-half", () => globalThis.FLTemps?.togglePanel?.()],
   ["fl-temps", "L'Almanach", "fa-solid fa-book-atlas", () => globalThis.FLTemps?.showAlmanac?.()],
   [null, "Centrer les tuiles sur la grille", "fa-solid fa-crosshairs", () => centrerTuiles(), true],
+  ["fl-toxicite", "Toxicité : poisons et maladies", "fa-solid fa-flask", () => globalThis.FLToxicite?.open?.()],
   ["fl-regles", "Rappel des règles", "fa-solid fa-scroll", () => globalThis.FLRegles?.open?.()],
   ["fl-lieux", "Ambiances et musique", "fa-solid fa-landmark", () => globalThis.flLieux?.open?.(), true],
   ["fl-campagne", "Suivi de campagne", "fa-solid fa-feather", () => globalThis.flCampagne?.open?.(), true],
