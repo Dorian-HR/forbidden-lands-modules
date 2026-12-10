@@ -93,11 +93,7 @@ function remaining(cbt) {
 /** Le MJ autorise-t-il une action de plus ? (le MJ lui-même confirme ; un joueur envoie la demande au MJ) */
 async function gmAllows(actor, what) {
   const { DialogV2 } = foundry.applications.api;
-  if (game.user.isGM) return DialogV2.confirm({
-    window: { title: "Plus d'action ce tour" },
-    content: `<p><b>${esc(actor.name)}</b> a déjà utilisé ses actions de ce tour (${esc(what)}).</p><p>Autoriser quand même ?</p>`,
-    rejectClose: false
-  });
+  if (game.user.isGM) return true; // le MJ décide : un simple avertissement suffit, pas de fenêtre
   const gm = game.users.activeGM ?? game.users.find((u) => u.active && u.isGM);
   if (!gm) { ui.notifications.warn("Aucun MJ connecté pour donner son accord."); return false; }
   const ask = foundry.utils.randomID();
@@ -117,7 +113,7 @@ async function spend(actor, token, kind) {
   const blocked = kind === "slow" ? !r.canSlow : !r.canFast;
   if (blocked) {
     const what = r.total >= 2 ? "plus aucune action" : "plus d'action lente, seulement une rapide";
-    ui.notifications.warn(r.total >= 2
+    if (!game.user.isGM) ui.notifications.warn(r.total >= 2
       ? `${actor.name} a fait son action lente et son action rapide : plus rien pour ce tour, sauf accord du MJ.`
       : `${actor.name} n'a plus d'action lente ce tour (il lui reste une action rapide), sauf accord du MJ.`);
     if (!(await gmAllows(actor, what))) return false;
@@ -260,21 +256,30 @@ async function askDefense(req) {
   const opts = defenseOptions(target, req.type);
   if (!opts.length) return "none";
   const { DialogV2 } = foundry.applications.api;
+  const delai = Math.max(5, Number(game.settings.get(MOD, "delaiDefense")) || 30);
   const choice = await new Promise((resolve) => {
+    let fini = false; const fin = (v) => { if (!fini) { fini = true; clearInterval(tic); resolve(v); } };
+    let reste = delai, tic = null;
     const dlg = new DialogV2({
       window: { title: `${target.name} est attaqué !`, icon: "fa-solid fa-shield-halved" },
       classes: ["fl-combat-defense"],
       position: { width: 420 },
       content: `<p><b>${esc(req.attacker)}</b> attaque <b>${esc(target.name)}</b> : ${esc(TYPE_LABEL[req.type] ?? "attaque")}${req.weapon ? ` avec <i>${esc(req.weapon)}</i>` : ""}.</p>
-        <p class="flc-hint">Esquive et parade sont des actions rapides, à annoncer avant le jet d'attaque. Chaque 6 obtenu annule un 6 de l'attaquant.</p>`,
+        <p class="flc-hint">Esquive et parade sont des actions rapides, à annoncer avant le jet d'attaque. Chaque 6 obtenu annule un 6 de l'attaquant.</p>
+        <p>Sans réponse dans <span class="flc-count">${delai}</span> s, ${esc(target.name)} encaisse.</p>`,
       buttons: [
         ...opts.map((o) => ({ action: o.id, label: o.note ? `${o.label} (${o.note})` : o.label })),
         { action: "none", label: "Encaisser", default: true }
       ],
-      submit: (result) => resolve(result ?? "none")
+      submit: (result) => fin(result ?? "none")
     });
-    dlg.addEventListener?.("close", () => resolve("none"));
+    dlg.addEventListener?.("close", () => fin("none"));
     dlg.render({ force: true });
+    tic = setInterval(() => {
+      reste -= 1;
+      const c = dlg.element?.querySelector?.(".flc-count"); if (c) c.textContent = reste;
+      if (reste <= 0) { fin("none"); dlg.close(); }
+    }, 1000);
   });
   return choice;
 }
@@ -384,6 +389,7 @@ function critKey(item, type) {
   return "other";
 }
 
+const typeMemo = new Map(); // arme -> taille / estoc, choisi une fois par partie
 async function attackFlow(actor, item, rollFn) {
   const targets = [...game.user.targets];
   const token = tokenOf(actor);
@@ -392,12 +398,15 @@ async function attackFlow(actor, item, rollFn) {
   const tgt = targets[0];
   if (tgt.actor === actor) return rollFn();
   let type = attackTypeOfWeapon(item);
+  if (type === "ask" && typeMemo.has(item.uuid)) type = typeMemo.get(item.uuid);
   if (type === "ask") {
     const { DialogV2 } = foundry.applications.api;
     type = await DialogV2.wait({
       window: { title: item.name }, content: `<p>Quelle attaque avec <b>${esc(item.name)}</b> ?</p>`,
       buttons: [{ action: "slash", label: "Coup de taille" }, { action: "stab", label: "Coup d'estoc" }], rejectClose: false
     }) ?? "slash";
+    typeMemo.set(item.uuid, type);
+    ui.notifications.info(`${item.name} : ${type === "stab" ? "coup d'estoc" : "coup de taille"} retenu pour la suite de la partie.`);
   }
   const fight = foundry.utils.randomID();
   const damage = item?.type === "monsterAttack" ? Number(item.system.damage || 0) : item ? Number(item.system.damage || 0) : 1;
@@ -421,6 +430,7 @@ async function attackFlow(actor, item, rollFn) {
     const who = responderFor(tgt.actor);
     const req = { t: "ask", to: who?.id, fight, attacker: flags.attacker.name, weapon: item?.name, type, targetUuid: tgt.document.uuid };
     ui.notifications.info(`${tgt.name} choisit sa défense…`);
+    await updateCard(card, { [`flags.${MOD}.defense`]: { choice: "pending", who: who?.isGM && !game.user.isGM ? "le MJ" : who?.name ?? "" } });
     if (who?.id === game.user.id) {
       choice = await askDefense(req);
       await updateCard(card, { [`flags.${MOD}.defense`]: { choice, reason } });
@@ -429,7 +439,8 @@ async function attackFlow(actor, item, rollFn) {
       game.socket.emit(SOCKET, req);
       choice = await new Promise((resolve) => {
         waiting.set(fight, resolve);
-        setTimeout(() => { if (waiting.has(fight)) { reason = "pas de réponse du joueur"; resolve("none"); } }, 2 * 60 * 1000);
+        const delai = Math.max(5, Number(game.settings.get(MOD, "delaiDefense")) || 30);
+        setTimeout(() => { if (waiting.has(fight)) { reason = "pas de réponse à temps"; resolve("none"); } }, (delai + 5) * 1000);
       });
       waiting.delete(fight);
     }
@@ -533,11 +544,14 @@ function attackState(f) {
   let net = A === null ? null : A - (defending ? (D ?? 0) : 0);
   let dmg = null;
   if (net !== null) dmg = fear ? Math.max(0, net) : net > 0 ? base + net - 1 : 0;
+  // armure : lancée par le module (f.armor), ou ancien jet du système (r.armor)
   const arm = r.armor?.rolls?.[0];
-  const Ar = arm ? successes(arm) : null;
+  const Ar = f.armor ? f.armor.six : arm ? successes(arm) : null;
   const final = dmg === null ? null : physical && Ar !== null ? Math.max(0, dmg - Ar) : dmg;
-  const ones = arm ? gearOnes(arm) : 0;
-  return { r, A, D, choice, defending, net, dmg, Ar, final, ones, physical, fear, base };
+  const ones = f.armor ? f.armor.ones : arm ? gearOnes(arm) : 0;
+  const waitDef = choice === "pending" || (defending && D === null);
+  const ready = A !== null && !waitDef; // tout est lancé : on peut résoudre
+  return { r, A, D, choice, defending, net, dmg, Ar, final, ones, physical, fear, base, ready, waitDef };
 }
 
 function defenseLabel(choice) {
@@ -549,48 +563,134 @@ function defenseLabel(choice) {
   return choice;
 }
 
+/* ---------- Armure : lancée directement, sans fenêtre ---------- */
+
+/** Dés d'armure de la cible : protection des pièces portées (sans le bouclier), dés d'artefact compris. */
+function armorPool(actor) {
+  if (!actor) return { n: 0, art: [] };
+  if (actor.type === "monster") return { n: Number(actor.system.armor?.value ?? 0), art: [] };
+  let n = 0; const art = [];
+  for (const a of actor.items.filter((i) => i.type === "armor")) {
+    if (a.system.part === "shield" || a.getFlag?.("forbidden-lands", "state") !== "equipped") continue;
+    n += Number(a.system.bonus?.value ?? 0);
+    const d = a.getRollData?.()?.artifactDie;
+    if (d) for (const m of String(d).matchAll(/(\d*)d(8|10|12)/gi)) for (let k = 0; k < (Number(m[1]) || 1); k++) art.push(Number(m[2]));
+  }
+  return { n: Math.max(0, n), art };
+}
+const artSucces = (v) => (v >= 12 ? 4 : v >= 10 ? 3 : v >= 8 ? 2 : v >= 6 ? 1 : 0);
+async function rollArmorFor(actor) {
+  const { n, art } = armorPool(actor);
+  if (!n && !art.length) return { n: 0, dice: [], six: 0, ones: 0, none: true };
+  const formula = [n ? `${n}d6` : null, ...art.map((d) => `1d${d}`)].filter(Boolean).join(" + ");
+  const roll = await new Roll(formula).evaluate();
+  if (game.dice3d) game.dice3d.showForRoll(roll, game.user, true).catch(() => {});
+  const d6 = roll.dice[0]?.faces === 6 ? roll.dice[0].results.map((x) => x.result) : [];
+  const arts = roll.dice.filter((d) => d.faces !== 6).map((d) => ({ f: d.faces, v: d.results[0].result }));
+  const six = d6.filter((x) => x === 6).length + arts.reduce((t, a) => t + artSucces(a.v), 0);
+  return { n, dice: d6, arts, six, ones: d6.filter((x) => x === 1).length };
+}
+
+/* ---------- Résolution automatique (sur le poste du MJ) ---------- */
+
+const enCours = new Set();
+async function resolve(card, { force = false } = {}) {
+  const f = card.flags?.[MOD];
+  if (!f || f.card !== "attack" || enCours.has(f.id)) return;
+  if (!force && !game.settings.get(MOD, "autoApply")) return;
+  const s = attackState(f);
+  if (!s.ready) return;
+  enCours.add(f.id);
+  try {
+    const tgt = await targetActor(f);
+    if (!tgt) return;
+    const attr = s.fear ? "wits" : "strength";
+    // l'armure n'est lancée qu'une fois, et seulement si l'attaque passe
+    if (s.physical && s.net > 0 && s.Ar === null) {
+      const armor = await rollArmorFor(tgt);
+      await card.update({ [`flags.${MOD}.armor`]: armor });
+      return; // la mise à jour relance la résolution avec l'armure
+    }
+    const final = s.net > 0 ? s.final : 0;
+    const deja = Number(f.dealt ?? 0);
+    if (final === deja && f.resolved) return;
+    // un jet poussé après coup : on corrige la différence
+    const delta = final - deja;
+    const upd = { [`flags.${MOD}.resolved`]: true, [`flags.${MOD}.dealt`]: final, [`flags.${MOD}.attr`]: attr };
+    if (f.resolved && delta !== 0) upd[`flags.${MOD}.corrige`] = true;
+    await card.update(upd);
+    if (delta !== 0) await changeAttr(card, f, tgt, attr, -delta);
+    // usure de l'armure : une pièce portée perd 1 par 1 obtenu, si des dégâts passent
+    if (s.physical && final > 0 && s.ones > 0 && !f.worn && game.settings.get(MOD, "autoWear") && tgt.type !== "monster") {
+      const pieces = tgt.items.filter((i) => i.type === "armor" && i.system.part !== "shield" && (i.system.bonus?.value ?? 0) > 0 && i.getFlag?.("forbidden-lands", "state") === "equipped");
+      const piece = pieces.find((i) => i.system.part === "body") ?? pieces[0];
+      if (piece) {
+        const v = Math.max(0, (piece.system.bonus?.value ?? 0) - s.ones);
+        await piece.update({ "system.bonus.value": v });
+        await card.update({ [`flags.${MOD}.worn`]: `${piece.name} s'use : protection ${v}` });
+      }
+    }
+  } finally { enCours.delete(f.id); }
+}
+function cardOf(fight) { return game.messages.contents.find((m) => m.getFlag(MOD, "card") === "attack" && m.getFlag(MOD, "id") === fight); }
+for (const h of ["createChatMessage", "updateChatMessage"]) Hooks.on(h, (msg) => {
+  if (!isActiveGM()) return;
+  const f = msg.flags?.[MOD];
+  const card = f?.card === "attack" ? msg : f?.fight ? cardOf(f.fight) : null;
+  if (card) setTimeout(() => resolve(card), 300);
+});
+
+/* ---------- La carte ---------- */
+
+function etape(ok, label, detail = "") {
+  const cls = ok === true ? "ok" : ok === false ? "wait" : "skip";
+  const ico = ok === true ? "fa-check" : ok === false ? "fa-hourglass-half" : "fa-minus";
+  return `<li class="flc-step ${cls}"><i class="fa-solid ${ico}"></i><span>${label}</span><em>${detail}</em></li>`;
+}
+
 async function renderAttackCard(msg, f) {
   const s = attackState(f);
   const tgt = await targetActor(f);
   const attr = s.fear ? "wits" : "strength";
-  const lines = [];
-  lines.push(`<p class="flc-title"><b>${esc(f.attacker.name)}</b> → <b>${esc(f.target.name)}</b> <span class="flc-type">${esc(TYPE_LABEL[f.type] ?? "")}${f.weapon?.name ? ` · ${esc(f.weapon.name)}` : ""}</span></p>`);
-  lines.push(`<p>Défense : <b>${esc(defenseLabel(s.choice))}</b>${f.defense?.reason ? ` <i>(${esc(f.defense.reason)})</i>` : ""}</p>`);
-  if (s.A === null) lines.push(`<p class="flc-wait">En attente du jet d'attaque…</p>`);
-  else {
-    let txt = `Attaque : <b>${s.A}</b> succès`;
-    if (s.defending) txt += s.D === null ? " — <i>en attente du jet de défense…</i>" : ` − ${s.D} (défense) = <b>${Math.max(0, s.net)}</b>`;
-    lines.push(`<p>${txt}</p>`);
-    if (s.net <= 0) lines.push(`<p class="flc-miss">${s.A === 0 ? "L'attaque rate." : "L'attaque est arrêtée."}</p>`);
-    else {
-      lines.push(s.fear ? `<p>Dégâts : <b>${s.dmg}</b> sur l'Esprit (1 par succès, pas d'armure)</p>`
-        : `<p>Dégâts : ${s.base} (arme)${s.net > 1 ? ` + ${s.net - 1} (succès en plus)` : ""} = <b>${s.dmg}</b></p>`);
-      if (s.physical) lines.push(s.Ar === null ? `<p class="flc-wait">Armure : pas encore lancée.</p>` : `<p>Armure : ${s.Ar} succès → <b>${s.final}</b> dégât${s.final > 1 ? "s" : ""} sur la Force</p>`);
-    }
+  const des = (arr) => (arr ?? []).map((x) => `<span class="flc-d${x === 6 ? " six" : x === 1 ? " one" : ""}">${x}</span>`).join("");
+
+  // 1. Le verdict, en gros
+  let verdict, vcls;
+  if (!s.ready) { verdict = s.waitDef && s.choice === "pending" ? `${esc(f.defense?.who || f.target.name)} choisit sa défense…` : s.A === null ? "En attente du jet d'attaque…" : "En attente du jet de défense…"; vcls = "wait"; }
+  else if (s.net <= 0) { verdict = s.A === 0 ? "Raté" : s.choice.startsWith("dodge") ? "Esquivé" : "Paré"; vcls = "miss"; }
+  else if (s.physical && s.Ar === null) { verdict = "Touché ! Armure…"; vcls = "wait"; }
+  else if (s.final === 0) { verdict = "Touché, mais l'armure arrête tout"; vcls = "miss"; }
+  else { verdict = `Touché : ${s.final} dégât${s.final > 1 ? "s" : ""} ${s.fear ? "d'Esprit" : "de Force"}`; vcls = "hit"; }
+
+  // 2. Les étapes, dans l'ordre du livre
+  const steps = [];
+  steps.push(etape(s.choice === "pending" ? false : s.defending ? s.D !== null || false : null, "Défense",
+    s.choice === "pending" ? "en attente" : `${esc(defenseLabel(s.choice))}${f.defense?.reason ? ` (${esc(f.defense.reason)})` : ""}${s.defending && s.D !== null ? ` : ${s.D} ⚔` : ""}`));
+  steps.push(etape(s.A === null ? false : true, "Attaque", s.A === null ? "en attente" : `${s.A} ⚔${s.defending && s.D !== null ? ` − ${s.D} = <b>${Math.max(0, s.net)}</b>` : ""}`));
+  if (s.ready && s.net > 0) {
+    steps.push(etape(true, "Dégâts", s.fear ? `${s.dmg} (1 par ⚔, pas d'armure)` : `${s.base} (arme)${s.net > 1 ? ` + ${s.net - 1} (⚔ en plus)` : ""} = <b>${s.dmg}</b>`));
+    if (s.physical) steps.push(etape(s.Ar === null ? false : true, "Armure",
+      s.Ar === null ? "à lancer" : f.armor?.none ? "aucune armure" : `${des(f.armor?.dice)}${(f.armor?.arts ?? []).map((a) => `<span class="flc-d art">d${a.f}:${a.v}</span>`).join("")} → −${s.Ar}`));
   }
+  const lines = [`<div class="flc-head"><b>${esc(f.attacker.name)}</b> <i class="fa-solid fa-arrow-right"></i> <b>${esc(f.target.name)}</b><span class="flc-type">${esc(TYPE_LABEL[f.type] ?? "")}${f.weapon?.name ? ` · ${esc(f.weapon.name)}` : ""}</span></div>`,
+    `<p class="flc-verdict ${vcls}">${verdict}</p>`, `<ul class="flc-steps">${steps.join("")}</ul>`];
+
+  if (f.resolved) {
+    lines.push(`<p class="flc-done"><i class="fa-solid fa-droplet"></i> ${f.dealt ? `${f.dealt} dégât${f.dealt > 1 ? "s" : ""} appliqué${f.dealt > 1 ? "s" : ""}` : "aucun dégât"}${f.corrige ? " (corrigé après un jet poussé)" : ""}${game.user.isGM && f.appliedMJ ? ` — ${esc(f.appliedMJ)}` : ""}</p>`);
+    if (f.worn) lines.push(`<p class="flc-hint"><i class="fa-solid fa-shield-halved"></i> ${esc(f.worn)}</p>`);
+  }
+  const defRoll = s.r.defense?.rolls?.[0], atkRoll = s.r.attack?.rolls?.[0];
+  if (s.ready && !f.resolved && (s.net ?? 0) > 0) lines.push(`<p class="flc-hint">On peut encore mettre le paquet : les dégâts seront corrigés tout seuls.</p>`);
+  else if (f.resolved && ((atkRoll && !estPousse(atkRoll)) || (defRoll && !estPousse(defRoll) && defRoll.options?.maxPush !== 0))) lines.push(`<p class="flc-hint">Si quelqu'un met le paquet, les dégâts se corrigent tout seuls.</p>`);
+
+  // 3. Boutons du MJ, seulement quand ils servent
   const btn = [];
-  const canTarget = tgt?.isOwner;
-  const applied = f.applied;
-  if (s.net > 0 && s.physical && s.Ar === null && canTarget && !applied)
-    btn.push(`<button type="button" data-flc="armor">Jet d'armure de ${esc(f.target.name)}</button>`);
-  const attenteDefense = s.defending && s.D === null && s.A !== null && s.A > 0;
-  if (attenteDefense && game.user.isGM && !applied)
-    btn.push(`<p class="flc-hint">Les dégâts se calculeront quand la défense sera lancée.</p><button type="button" data-flc="nodef">La défense n'arrive pas : compter sans défense</button>`);
-  const defRoll = s.r.defense?.rolls?.[0];
-  if (s.net > 0 && game.user.isGM && !applied && defRoll && !estPousse(defRoll) && defRoll.options?.maxPush !== 0)
-    btn.push(`<p class="flc-hint">${esc(f.target.name)} peut encore pousser sa défense : attendez sa décision avant d'appliquer.</p>`);
-  if (s.net > 0 && game.user.isGM && !applied && !attenteDefense) {
-    const v = s.final ?? s.dmg;
-    btn.push(`<div class="flc-apply"><input type="number" min="0" value="${v}" data-flc-amount> <button type="button" data-flc="apply" data-attr="${attr}">Appliquer les dégâts (${ATTR_LABEL[attr]})</button></div>`);
-    if (s.physical && s.Ar === null) btn.push(`<p class="flc-hint">Vous pouvez appliquer sans jet d'armure (cible sans armure, attaque qui l'ignore…).</p>`);
+  if (game.user.isGM) {
+    if (s.waitDef && s.A !== null) btn.push(`<button type="button" data-flc="nodef"><i class="fa-solid fa-forward"></i> Passer la défense</button>`);
+    if (s.ready && !f.resolved && !game.settings.get(MOD, "autoApply")) btn.push(`<button type="button" data-flc="resolve"><i class="fa-solid fa-gavel"></i> Résoudre (armure et dégâts)</button>`);
+    if (f.resolved) btn.push(`<details class="flc-fix"><summary>Corriger</summary><div class="flc-apply"><input type="number" value="${f.dealt ?? 0}" min="0" data-flc-amount><button type="button" data-flc="fix" data-attr="${attr}">Mettre ce total de dégâts</button></div></details>`);
   }
-  if (applied) lines.push(`<p class="flc-done">✔ ${esc(applied)}${game.user.isGM && f.appliedMJ ? ` — ${esc(f.appliedMJ)}` : ""}</p>`);
-  // Usure de l'armure : si des dégâts passent, −1 par 1 obtenu (pas les protections naturelles)
-  if (game.user.isGM && s.Ar !== null && s.final > 0 && s.ones > 0 && !f.worn && tgt && tgt.type !== "monster") {
-    const pieces = tgt.items.filter((i) => i.type === "armor" && i.system.part !== "shield" && (i.system.bonus?.value ?? 0) > 0 && i.getFlag?.("forbidden-lands", "state") === "equipped");
-    if (pieces.length) btn.push(`<p>L'armure s'use : −${s.ones}. ${pieces.map((p) => `<button type="button" data-flc="wear" data-item="${p.id}">Abîmer ${esc(p.name)}</button>`).join(" ")}</p>`);
-  }
-  return `<div class="flc-card">${lines.join("")}${btn.join("")}</div>`;
+  return `<div class="flc-card flc-attack">${lines.join("")}${btn.join("")}</div>`;
 }
 
 async function renderCareCard(msg, f) {
@@ -647,8 +747,15 @@ async function onCardClick(ev, msg) {
       try { await tgt.sheet.rollArmor(); } catch (e) { ui.notifications.warn(e?.message ?? String(e)); } finally { internal = false; }
       break;
     }
-    case "apply": return applyDelta(msg, f, tgt, b.dataset.attr, -amount);
-    case "nodef": if (game.user.isGM) await msg.update({ [`flags.${MOD}.defense`]: { choice: "none", reason: "défense non reçue" } }); return;
+    case "resolve": return resolve(msg, { force: true });
+    case "fix": {
+      if (!game.user.isGM) return;
+      const delta = amount - Number(f.dealt ?? 0);
+      await msg.update({ [`flags.${MOD}.dealt`]: amount, [`flags.${MOD}.corrige`]: true });
+      if (delta) await changeAttr(msg, f, tgt, b.dataset.attr, -delta);
+      return;
+    }
+    case "nodef": if (game.user.isGM) { perdues.add(f.id); waiting.get(f.id)?.("none"); await msg.update({ [`flags.${MOD}.defense`]: { choice: "none", reason: "défense passée par le MJ" } }); } return;
     case "heal": return applyDelta(msg, f, tgt, b.closest(".flc-card").querySelector("[data-flc-attr]").value, +amount);
     case "hurt": return applyDelta(msg, f, tgt, b.closest(".flc-card").querySelector("[data-flc-attr]").value, -amount);
     case "wear": {
@@ -668,6 +775,18 @@ async function onCardClick(ev, msg) {
       break;
     }
   }
+}
+
+/** Change un attribut et note le résultat pour le MJ (cartes d'attaque). */
+async function changeAttr(msg, f, actor, attr, delta) {
+  const a = actor?.system.attribute?.[attr];
+  if (!a || !delta) return;
+  const max = a.max > 0 ? a.max : 99;
+  const before = Math.min(a.value, max);
+  const after = Math.max(0, Math.min(max, before + delta));
+  await actor.update({ [`system.attribute.${attr}.value`]: after });
+  await msg.update({ [`flags.${MOD}.appliedMJ`]: `${ATTR_LABEL[attr]} de ${actor.name} : ${before} → ${after}` });
+  if (after === 0 && before > 0) announceBroken(msg, f, actor, attr);
 }
 
 async function applyDelta(msg, f, actor, attr, delta) {
@@ -743,6 +862,9 @@ for (const h of ["updateCombatant", "updateCombat"]) Hooks.on(h, () => ui.combat
 
 Hooks.once("init", () => {
   game.settings.register(MOD, "enabled", { name: "Automatiser les attaques ciblées", hint: "Quand un personnage attaque un token ciblé : fenêtre de défense, calcul des dégâts et de l'armure, bouton d'application pour le MJ.", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MOD, "autoApply", { name: "Résoudre les attaques tout seul", hint: "Dès que l'attaque (et la défense) sont lancées, le module lance l'armure de la cible sans fenêtre et applique les dégâts. Si quelqu'un met le paquet ensuite, les dégâts sont corrigés. Décoché : un seul bouton « Résoudre » pour le MJ.", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MOD, "autoWear", { name: "Usure de l'armure automatique", hint: "Si des dégâts passent, chaque 1 du jet d'armure fait perdre 1 de protection à l'armure portée (le corps d'abord, sinon le casque).", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(MOD, "delaiDefense", { name: "Temps pour choisir sa défense (secondes)", hint: "Passé ce délai, la cible encaisse et l'attaque continue.", scope: "world", config: true, type: Number, default: 30, range: { min: 5, max: 120, step: 5 } });
   game.settings.register(MOD, "barresMJ", { name: "Points de vie cachés aux joueurs", hint: "Les barres de vie des jetons ne sont visibles que par leur propriétaire et le MJ (monstres et PNJ : seulement le MJ). Dans les cartes de combat, les joueurs voient les dégâts infligés, jamais les points qui restent.", scope: "world", config: true, type: Boolean, default: true, onChange: (v) => v && cacherBarres() });
 });
 /** Barres de vie des jetons : visibles seulement par le propriétaire du jeton et le MJ. */

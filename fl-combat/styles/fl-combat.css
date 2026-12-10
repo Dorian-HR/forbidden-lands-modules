@@ -23,3 +23,22 @@
 .flc-pips { display: inline-flex; gap: 2px; margin-left: 6px; cursor: default; vertical-align: middle; }
 .flc-pips b { font-size: 10px; line-height: 14px; width: 14px; text-align: center; border: 1px solid currentColor; border-radius: 3px; opacity: 0.95; }
 .flc-pips b.used { opacity: 0.25; text-decoration: line-through; }
+
+/* 2.0 : carte d'attaque lisible d'un coup d'œil */
+.flc-attack .flc-head { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", serif; font-size: 15px; border-bottom: 1px solid #d8d2c8; padding-bottom: 3px; }
+.flc-attack .flc-head i { font-size: 11px; color: #a00404; margin: 0 3px; }
+.flc-verdict { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", serif; font-size: 18px; text-align: center; margin: 6px 0 4px !important; padding: 4px; border-radius: 3px; }
+.flc-verdict.hit { background: #a00404; color: #fff; }
+.flc-verdict.miss { background: #e6e1d6; color: #3d5a2e; }
+.flc-verdict.wait { color: #7a7470; font-style: italic; font-size: 15px; }
+.flc-steps { list-style: none; margin: 2px 0 4px; padding: 0; }
+.flc-step { display: grid; grid-template-columns: 16px 62px 1fr; gap: 4px; align-items: center; font-size: 13px; padding: 1px 0; }
+.flc-step i { font-size: 11px; text-align: center; }
+.flc-step.ok i { color: #3d5a2e; } .flc-step.wait i { color: #b07a00; } .flc-step.skip { opacity: .55; }
+.flc-step span { font-family: "IM Fell DW Pica SC", serif; }
+.flc-step em { font-style: normal; }
+.flc-d { display: inline-block; min-width: 15px; padding: 0 2px; margin-right: 2px; text-align: center; font-size: 11px; border: 1px solid #b9b2a6; border-radius: 3px; background: #f4f1ea; }
+.flc-d.six { background: #a00404; color: #fff; border-color: #a00404; }
+.flc-d.one { background: #222; color: #fff; }
+.flc-d.art { background: #6b4b8a; color: #fff; }
+.flc-fix summary { font-size: 11px; color: #7a7470; cursor: pointer; }
