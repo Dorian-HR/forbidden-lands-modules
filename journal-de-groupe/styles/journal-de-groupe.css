@@ -1,0 +1,11 @@
+.jdg-buttons {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin: 4px 0;
+}
+.jdg-buttons button {
+  flex: 1;
+  white-space: nowrap;
+  font-size: 0.85em;
+}

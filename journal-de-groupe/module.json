@@ -1,0 +1,25 @@
+{
+  "id": "journal-de-groupe",
+  "title": "Journal de groupe",
+  "description": "Un journal partagé où tous les joueurs peuvent écrire. Fonctionne avec tous les systèmes de jeu.",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "name": "DAC 3D"
+    }
+  ],
+  "compatibility": {
+    "minimum": "11",
+    "verified": "13"
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/journal-de-groupe.css"
+  ],
+  "languages": [],
+  "url": "https://github.com/Dorian-HR/forbidden-lands-modules",
+  "manifest": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/journal-de-groupe/module.json",
+  "download": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/dist/journal-de-groupe.zip"
+}
