@@ -25,6 +25,7 @@ const OUTILS = [
   ["fl-regles", "Rappel des règles", "fa-solid fa-scroll", () => globalThis.FLRegles?.open?.()],
   ["fl-lieux", "Ambiances et musique", "fa-solid fa-landmark", () => globalThis.flLieux?.open?.(), true],
   ["fl-campagne", "Suivi de campagne", "fa-solid fa-feather", () => globalThis.flCampagne?.open?.(), true],
+  ["journal-de-groupe", "Journal de groupe", "fa-solid fa-book-open", () => globalThis.JournalDeGroupe?.open?.()],
   ["fl-compagnons", "Compagnons de route", "fa-solid fa-people-group", () => globalThis.FLCompagnons?.open?.()],
   ["fl-marchand", "Le Marchand", "fa-solid fa-scale-balanced", () => globalThis.FLMarchand?.open?.()],
   ["fl-villages", "Villages et comptoirs", "fa-solid fa-house-chimney", () => globalThis.FLVillages?.open?.(), true],

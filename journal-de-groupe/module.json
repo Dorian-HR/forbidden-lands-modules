@@ -1,8 +1,8 @@
 {
   "id": "journal-de-groupe",
   "title": "Journal de groupe",
-  "description": "Un journal partagé où tous les joueurs peuvent écrire. Fonctionne avec tous les systèmes de jeu.",
-  "version": "1.0.0",
+  "description": "Un journal partagé où tous les joueurs peuvent écrire, même en même temps. Bouton « Nouvelle entrée » (page datée au nom du joueur), Maj+J, /journal et /entree dans le chat, bouton livre dans l'onglet des jetons. Fonctionne avec tous les systèmes de jeu.",
+  "version": "1.1.0",
   "authors": [
     {
       "name": "DAC 3D"

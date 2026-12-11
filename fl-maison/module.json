@@ -1,8 +1,8 @@
 {
   "id": "fl-maison",
   "title": "Forbidden Lands – La Maison",
-  "version": "1.6.0",
-  "description": "Ajoute un onglet « Maison » dans la barre de gauche, avec un bouton pour chacun de vos modules maison : Temps, Almanach, Rappel des règles, Toxicité, Ambiances, Campagne, Compagnons, Marchand, Villages, Pièges, Danger, Barre d'actions, sons des Effets, réglages. Un module installé mais pas activé apparaît en grisé. Le même menu s'ouvre aussi depuis l'onglet des jetons (bouton maison) ou avec Alt/⌥+H.",
+  "version": "1.7.0",
+  "description": "Ajoute un onglet « Maison » dans la barre de gauche, avec un bouton pour chacun de vos modules maison : Temps, Almanach, Rappel des règles, Toxicité, Ambiances, Campagne, Compagnons, Journal de groupe, Marchand, Villages, Pièges, Danger, Barre d'actions, sons des Effets, réglages. Un module installé mais pas activé apparaît en grisé. Le même menu s'ouvre aussi depuis l'onglet des jetons (bouton maison) ou avec Alt/⌥+H.",
   "authors": [
     {
       "name": "DAC 3D"
