@@ -46,3 +46,20 @@
 .fl-lieux .fll-music-bas a.fll-a-faire { opacity: 1; font-weight: bold; color: #7a1f12; }
 .fl-lieux .fll-music-aide { margin: 0; font-size: 11px; padding: 4px 6px; border-radius: 4px; background: rgba(122, 31, 18, .1); }
 .fl-lieux .fll-morceau.ecarte span { text-decoration: line-through; opacity: .5; }
+
+/* Bruitages */
+.fl-bruitages .window-content { padding: 6px 8px; }
+.flb { display: flex; flex-direction: column; height: 100%; font-family: "IM Fell DW Pica", Georgia, serif; }
+.flb-barre { display: flex; gap: 4px; }
+.flb-barre input { flex: 1; }
+.flb-barre .flb-stop { flex: 0 0 34px; color: #a00404; }
+.flb-reglages { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
+.flb-reglages label { display: flex; align-items: center; gap: 4px; }
+.flb-reglages input[type=range] { width: 120px; }
+.flb-liste { flex: 1; overflow-y: auto; }
+.flb h3 { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", serif; font-size: 15px; border-bottom: 1px solid #d8d2c8; margin: 10px 0 4px; }
+.flb h3 i { color: #a00404; width: 18px; }
+.flb-grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+.flb-grille button { justify-content: flex-start; text-align: left; font-family: "IM Fell DW Pica", serif; font-size: 14px; line-height: 1.2; padding: 4px 6px; }
+.flb-grille button i { font-size: 10px; color: #a00404; }
+.flb-grille button.joue { background: #a00404; color: #fff; } .flb-grille button.joue i { color: #fff; }

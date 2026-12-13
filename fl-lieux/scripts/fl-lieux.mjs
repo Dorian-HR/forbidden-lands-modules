@@ -5,6 +5,7 @@
  */
 import { LIEUX, GROUPS, BOOK_SCENES, COMBATS } from "./lieux.mjs";
 import * as Musique from "./musique.mjs";
+import * as Bruitages from "./bruitages.mjs";
 
 const MOD = "fl-lieux";
 const SRC = (f) => `modules/${MOD}/assets/sons/${f}.ogg`;
@@ -204,7 +205,8 @@ class LieuxApp extends HandlebarsApplicationMixin(ApplicationV2) {
       musiqueListe: function () { this.listeOuverte = !this.listeOuverte; this.render(); },
       musiqueMorceau: (e, t) => Musique.jouer(null, t.dataset.path),
       cloche: () => ringBell("cloche"),
-      glas: () => ringBell("glas")
+      glas: () => ringBell("glas"),
+      bruitages: () => Bruitages.ouvrir()
     }
   };
   ouverts = new Set();
@@ -381,6 +383,7 @@ Hooks.once("init", () => {
   game.settings.register(MOD, "suggest", { name: "Proposer l'ambiance des scènes des livres", hint: "À l'ouverture d'une scène des livres (Les Fossés, Âprepierre, Pélagie…), le MJ reçoit un message pour lui donner son ambiance.", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MOD, "ecoute", { name: "Qui entend les ambiances et la musique", hint: "« Seulement le MJ » : les ambiances des lieux, la tension, les cloches et la musique ne sortent que sur l'ordinateur du MJ (pratique si vous jouez autour d'une table ou partagez votre son). « Toute la table » : chaque joueur les entend chez lui.", scope: "world", config: true, type: String, choices: { mj: "Seulement le MJ", tous: "Toute la table" }, default: "mj", requiresReload: true });
   Musique.enregistrerReglages(() => app?.rendered && app.render());
+  Bruitages.enregistrer();
   patchEcoute();
   game.settings.register(MOD, "combatAuto", { name: "Musique de combat automatique", hint: "Quand le MJ lance un combat (Commencer le combat), une musique de combat démarre au hasard ; elle s'arrête quand le combat est terminé.", scope: "world", config: true, type: Boolean, default: true });
 });
@@ -417,7 +420,7 @@ function patchEcoute() {
 Hooks.once("ready", () => {
   if (game.user.isGM) Musique.indexer();
   Musique.onMusique(() => app?.rendered && app.render());
-  globalThis.flLieux = { open, ringBell, toggleTension, toggleCombat, stopCombat, sync, LIEUX, musique: Musique };
+  globalThis.flLieux = { open, bruitages: Bruitages.ouvrir, jouerBruitage: Bruitages.jouer, ringBell, toggleTension, toggleCombat, stopCombat, sync, LIEUX, musique: Musique };
   sync(); suggestForBookScene();
 });
 

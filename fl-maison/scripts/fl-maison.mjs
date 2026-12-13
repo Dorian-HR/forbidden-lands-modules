@@ -23,6 +23,7 @@ const OUTILS = [
   [null, "Centrer les tuiles sur la grille", "fa-solid fa-crosshairs", () => centrerTuiles(), true],
   ["fl-toxicite", "Toxicité : poisons et maladies", "fa-solid fa-flask", () => globalThis.FLToxicite?.open?.()],
   ["fl-regles", "Rappel des règles", "fa-solid fa-scroll", () => globalThis.FLRegles?.open?.()],
+  ["fl-lieux", "Bruitages en un clic", "fa-solid fa-volume-high", () => globalThis.flLieux?.bruitages?.(), true],
   ["fl-lieux", "Ambiances et musique", "fa-solid fa-landmark", () => globalThis.flLieux?.open?.(), true],
   ["fl-campagne", "Suivi de campagne", "fa-solid fa-feather", () => globalThis.flCampagne?.open?.(), true],
   ["journal-de-groupe", "Journal de groupe", "fa-solid fa-book-open", () => globalThis.JournalDeGroupe?.open?.()],
