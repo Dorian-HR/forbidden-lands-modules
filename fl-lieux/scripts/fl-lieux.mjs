@@ -405,7 +405,7 @@ Hooks.on("deleteCombat", () => {
  * ne sont jamais audibles. Les autres sons d'ambiance de Foundry ne changent pas.
  */
 function patchEcoute() {
-  if (game.user?.isGM || ecouteTous()) return;
+  // À l'« init », Foundry ne sait pas encore qui est connecté : on décide à chaque fois, au moment d'écouter.
   const cls = foundry.canvas?.placeables?.AmbientSound ?? CONFIG.AmbientSound?.objectClass;
   if (!cls) return;
   let proto = cls.prototype, desc = null;
@@ -413,7 +413,7 @@ function patchEcoute() {
   if (!desc?.get) return console.warn("fl-lieux | impossible de réserver les ambiances au MJ (isAudible introuvable)");
   Object.defineProperty(cls.prototype, "isAudible", {
     configurable: true,
-    get() { return this.document?.flags?.[MOD] ? false : desc.get.call(this); }
+    get() { return this.document?.flags?.[MOD] && !game.user?.isGM && !ecouteTous() ? false : desc.get.call(this); }
   });
 }
 
