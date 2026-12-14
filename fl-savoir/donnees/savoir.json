@@ -1,6 +1,6 @@
 {
  "format": "fl-savoir",
- "version": 1,
+ "version": 2,
  "dossier": "Ce que savent les PJ",
  "journaux": [
   {
@@ -13,67 +13,67 @@
     },
     {
      "name": "Le partage du monde",
-     "html": "<h2>Le partage du monde</h2><p>Au commencement, le Corbeau a guidé les premiers hommes par-delà la mer. Il a soulevé les montagnes pour couper la terre en deux : le nord aux elfes et aux nains, le sud aux humains. C'est ce jour-là que commence le compte des années, « après la Fracture ». Beaucoup disent que nos ancêtres ont débarqué ici même, au Corvan.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le partage du monde</h2><p>Au commencement, le Corbeau a guidé les premiers hommes par-delà la mer. Il a soulevé les montagnes pour couper la terre en deux : le nord aux elfes et aux nains, le sud aux humains. C'est ce jour-là que commence le compte des années, « après la Fracture ». Beaucoup disent que nos ancêtres ont débarqué ici même, au Corvan.</p>"
     },
     {
      "name": "Les Ailanders et les Sœurs du Corbeau",
-     "html": "<h2>Les Ailanders et les Sœurs du Corbeau</h2><p>Nos ancêtres vivaient au sud, où on les persécutait à cause de leur foi. Les Sœurs du Corbeau les ont menés à travers les montagnes, par des chemins secrets que le Corbeau leur montrait. Les elfes et les nains les ont laissés s'installer. Depuis, les Sœurs aident les villages : les récoltes, les naissances, les fièvres.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les Ailanders et les Sœurs du Corbeau</h2><p>Nos ancêtres vivaient au sud, où on les persécutait à cause de leur foi. Les Sœurs du Corbeau les ont menés à travers les montagnes, par des chemins secrets que le Corbeau leur montrait. Les elfes et les nains les ont laissés s'installer. Depuis, les Sœurs aident les villages : les récoltes, les naissances, les fièvres.</p>"
     },
     {
      "name": "Les orques",
-     "html": "<h2>Les orques</h2><p>Les orques ont été pétris dans la boue pour servir les elfes et les nains. Ce sont des pillards sans foi ni loi, qui ne vivent que pour la guerre.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les orques</h2><p>Les orques ont été pétris dans la boue pour servir les elfes et les nains. Ce sont des pillards sans foi ni loi, qui ne vivent que pour la guerre.</p>"
     },
     {
      "name": "Les cavaliers et le Cornu",
-     "html": "<h2>Les cavaliers et le Cornu</h2><p>Les cavaliers aux cheveux de feu sont venus de l'ouest, par un col des montagnes, chercher de l'or. Leurs chevaux sont nés du volcan du Cornu, avec des crinières de flammes. C'est pour ça que, pour leurs fêtes, ils allument de grands brasiers.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les cavaliers et le Cornu</h2><p>Les cavaliers aux cheveux de feu sont venus de l'ouest, par un col des montagnes, chercher de l'or. Leurs chevaux sont nés du volcan du Cornu, avec des crinières de flammes. C'est pour ça que, pour leurs fêtes, ils allument de grands brasiers.</p>"
     },
     {
      "name": "L'or maudit",
-     "html": "<h2>L'or maudit</h2><p>L'or porte malheur. Celui qui en garde chez lui attire la mort et les voleurs. Les vieux disent qu'il y a quelque part dans les montagnes des mines d'or abandonnées, pleines de trésors, mais que personne n'en revient.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>L'or maudit</h2><p>L'or porte malheur. Celui qui en garde chez lui attire la mort et les voleurs. Les vieux disent qu'il y a quelque part dans les montagnes des mines d'or abandonnées, pleines de trésors, mais que personne n'en revient.</p>"
     },
     {
      "name": "La Femme de Fer",
-     "html": "<h2>La Femme de Fer</h2><p>Quand le vent sent la chair brûlée, il faut fuir. C'est la Femme de Fer, une sainte du Rouillé que les nains ont fait rôtir dans son armure. Elle ne meurt pas et elle cherche encore des ennemis à tuer.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>La Femme de Fer</h2><p>Quand le vent sent la chair brûlée, il faut fuir. C'est la Femme de Fer, une sainte du Rouillé que les nains ont fait rôtir dans son armure. Elle ne meurt pas et elle cherche encore des ennemis à tuer.</p>"
     },
     {
      "name": "Les guerres contre le Sud",
-     "html": "<h2>Les guerres contre le Sud</h2><p>Il y a longtemps, les gens du Sud sont venus avec de grandes armées pour voler nos terres. Ils ont brûlé les Sœurs du Corbeau. Les elfes et les nains ont lâché les orques sur eux, puis ils se sont enfuis dans le nord. Les gens du Sud ont fini par repartir chez eux.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les guerres contre le Sud</h2><p>Il y a longtemps, les gens du Sud sont venus avec de grandes armées pour voler nos terres. Ils ont brûlé les Sœurs du Corbeau. Les elfes et les nains ont lâché les orques sur eux, puis ils se sont enfuis dans le nord. Les gens du Sud ont fini par repartir chez eux.</p>"
     },
     {
      "name": "Zygofer, le sorcier",
-     "html": "<h2>Zygofer, le sorcier</h2><p>Zygofer était un sorcier fou venu du Sud. Il a ouvert les portes de l'enfer et lâché les démons sur le monde. Il est mort depuis des siècles.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Zygofer, le sorcier</h2><p>Zygofer était un sorcier fou venu du Sud. Il a ouvert les portes de l'enfer et lâché les démons sur le monde. Il est mort depuis des siècles.</p>"
     },
     {
      "name": "Zytéra",
-     "html": "<h2>Zytéra</h2><p>Zytéra est le prophète du Rouillé. Les Frères disent qu'il veille sur le pays et le protège des démons, et qu'il faut lui en être reconnaissant.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Zytéra</h2><p>Zytéra est le prophète du Rouillé. Les Frères disent qu'il veille sur le pays et le protège des démons, et qu'il faut lui en être reconnaissant.</p>"
     },
     {
      "name": "Les Frères du Rouillé",
-     "html": "<h2>Les Frères du Rouillé</h2><p>Les Frères du Rouillé nous protègent des orques et des bêtes. En échange, il faut payer le tribut et donner ce qu'ils demandent, sinon la récolte pourrit. Le fer rouillé éloigne les démons.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les Frères du Rouillé</h2><p>Les Frères du Rouillé nous protègent des orques et des bêtes. En échange, il faut payer le tribut et donner ce qu'ils demandent, sinon la récolte pourrit. Le fer rouillé éloigne les démons.</p>"
     },
     {
      "name": "La Brume Écarlate",
-     "html": "<h2>La Brume Écarlate</h2><p>La Brume Écarlate était le souffle de la déesse Hème, envoyé pour punir les impies. Ceux qui s'y aventuraient la nuit disparaissaient. Seuls les vrais croyants du Rouillé pouvaient la traverser.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>La Brume Écarlate</h2><p>La Brume Écarlate était le souffle de la déesse Hème, envoyé pour punir les impies. Ceux qui s'y aventuraient la nuit disparaissaient. Seuls les vrais croyants du Rouillé pouvaient la traverser.</p>"
     },
     {
      "name": "Rester chez soi",
-     "html": "<h2>Rester chez soi</h2><p>Tant qu'on restait chez soi, la Brume ne pouvait rien contre nous. Elle ne prenait que les voyageurs et les étrangers. C'est pour ça qu'on ne s'éloignait jamais à plus d'une demi-journée, pour être rentré avant la nuit.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Rester chez soi</h2><p>Tant qu'on restait chez soi, la Brume ne pouvait rien contre nous. Elle ne prenait que les voyageurs et les étrangers. C'est pour ça qu'on ne s'éloignait jamais à plus d'une demi-journée, pour être rentré avant la nuit.</p>"
     },
     {
      "name": "Pourquoi la Brume est partie",
-     "html": "<h2>Pourquoi la Brume est partie</h2><p>La Brume s'est levée il y a cinq ans. Pour les fidèles du Corbeau, c'est le dieu qui a enfin entendu nos prières. Pour les Frères du Rouillé, Hème a retiré son souffle, et elle reviendra si l'on cesse de lui obéir.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Pourquoi la Brume est partie</h2><p>La Brume s'est levée il y a cinq ans. Pour les fidèles du Corbeau, c'est le dieu qui a enfin entendu nos prières. Pour les Frères du Rouillé, Hème a retiré son souffle, et elle reviendra si l'on cesse de lui obéir.</p>"
     },
     {
      "name": "Au-delà des montagnes du sud",
-     "html": "<h2>Au-delà des montagnes du sud</h2><p>Au-delà des montagnes du sud, il n'y a plus rien. Le monde s'arrête là. Tous ceux qui vivaient de l'autre côté sont morts depuis longtemps.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Au-delà des montagnes du sud</h2><p>Au-delà des montagnes du sud, il n'y a plus rien. Le monde s'arrête là. Tous ceux qui vivaient de l'autre côté sont morts depuis longtemps.</p>"
     },
     {
      "name": "Le barde aux yeux d'or",
-     "html": "<h2>Le barde aux yeux d'or</h2><p>Les enfants qui naissent avec des yeux d'or sont marqués. On dit que leur père, ou leur mère, est un étranger trop beau qui passe une nuit au village et disparaît au matin.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le barde aux yeux d'or</h2><p>Les enfants qui naissent avec des yeux d'or sont marqués. On dit que leur père, ou leur mère, est un étranger trop beau qui passe une nuit au village et disparaît au matin.</p>"
     },
     {
      "name": "Le Boucher de Vond",
-     "html": "<h2>Le Boucher de Vond</h2><p>À l'ouest, dans la vieille forteresse de Vond, règne le Boucher, un démon gros comme une colline. Les gens que les Frères du Rouillé emmènent pour le sacrifice finissent dans son ventre.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le Boucher de Vond</h2><p>À l'ouest, dans la vieille forteresse de Vond, règne le Boucher, un démon gros comme une colline. Les gens que les Frères du Rouillé emmènent pour le sacrifice finissent dans son ventre.</p>"
     }
    ]
   },
@@ -87,27 +87,31 @@
     },
     {
      "name": "Les Ailanders et les Sœurs du Corbeau",
-     "html": "<h2>Les Ailanders et les Sœurs du Corbeau</h2><p>Tu sais aussi qu'en échange, les humains ont dû jurer de respecter la Loi de la Terre, et qu'à l'origine ils ne devaient pas s'installer au nord de certaines rivières. Tu sais que des Sœurs du Corbeau existent encore, cachées, et que les Frères du Rouillé paient cher pour en capturer une.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les Ailanders et les Sœurs du Corbeau</h2><p>Tu sais aussi qu'en échange, les humains ont dû jurer de respecter la Loi de la Terre, et qu'à l'origine ils ne devaient pas s'installer au nord de certaines rivières. Tu sais que des Sœurs du Corbeau existent encore, cachées, et que les Frères du Rouillé paient cher pour en capturer une.</p>"
+    },
+    {
+     "name": "Les montagnes qui bougent",
+     "html": "<h2>Les montagnes qui bougent</h2><p>On t'a appris qu'il y a très longtemps, pour empêcher les humains du sud de passer, les elfes ont fait surgir une montagne de la terre : le mont Bilica. Plus tard, d'autres humains sont arrivés par l'ouest, et on a bâti un grand mur pour les arrêter, dont on voit encore les ruines.</p>"
     },
     {
      "name": "Les demi-elfes",
-     "html": "<h2>Les demi-elfes</h2><p>On t'a dit que les demi-elfes du Corvan descendent d'humains qui ont vécu parmi les elfes, il y a très longtemps. Tu sais que vous vivez bien plus longtemps que les humains. Tu as aussi entendu parler d'autres demi-elfes, de l'autre côté des montagnes, qui auraient mal tourné.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les demi-elfes</h2><p>On t'a dit que les demi-elfes du Corvan descendent d'humains qui ont vécu parmi les elfes, il y a très longtemps. Tu sais que vous vivez bien plus longtemps que les humains. Tu as aussi entendu parler d'autres demi-elfes, de l'autre côté des montagnes, qui auraient mal tourné.</p>"
     },
     {
      "name": "Les Frères du Rouillé",
-     "html": "<h2>Les Frères du Rouillé</h2><p>Tu sais que ce qu'ils demandent, parfois, ce sont des gens. Tu as vu des familles pleurer un fils ou une fille choisis pour le sacrifice.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les Frères du Rouillé</h2><p>Tu sais que ce qu'ils demandent, parfois, ce sont des gens. Tu as vu des familles pleurer un fils ou une fille choisis pour le sacrifice.</p>"
     },
     {
      "name": "La Brume Écarlate",
-     "html": "<h2>La Brume Écarlate</h2><p>Tu as remarqué ce que les villageois oublient : les bêtes, les enfants et les elfes n'avaient rien à craindre de la Brume. Tu ne t'es jamais expliqué pourquoi.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>La Brume Écarlate</h2><p>Tu as remarqué ce que les villageois oublient : les bêtes, les enfants et les elfes n'avaient rien à craindre de la Brume. Tu ne t'es jamais expliqué pourquoi.</p>"
     },
     {
      "name": "Le cœur des elfes",
-     "html": "<h2>Le cœur des elfes</h2><p>Tu sais que les elfes portent un rubis dans la poitrine, qui garde leur âme et répare leur corps, et que si la pierre est brisée, l'elfe est perdu pour toujours.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le cœur des elfes</h2><p>Tu sais que les elfes portent un rubis dans la poitrine, qui garde leur âme et répare leur corps, et que si la pierre est brisée, l'elfe est perdu pour toujours.</p>"
     },
     {
      "name": "Les Brumes Éternelles",
-     "html": "<h2>Les Brumes Éternelles</h2><p>On dit que les plus vieux elfes, quand ils sont las du monde, s'en vont dans des brumes blanches, au-delà du monde, d'où ils ne reviennent jamais.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les Brumes Éternelles</h2><p>On dit que les plus vieux elfes, quand ils sont las du monde, s'en vont dans des brumes blanches, au-delà du monde, d'où ils ne reviennent jamais.</p>"
     }
    ]
   },
@@ -117,31 +121,55 @@
    "pages": [
     {
      "name": "Aërin",
-     "html": "<h2>Aërin</h2><p class=\"fls-sous\">Demi-elfe, disciple du druide</p><p>Tu as grandi à Cornechamps, entre les herbes de Naëlor et les histoires qu'on se chuchote à la veillée. Ce sont toujours les mêmes qui te restent : celles des sorciers, du sang et des morts qui se relèvent. Tu les as écoutées plus souvent que les autres, et tu y as parfois rajouté ce que tu voulais y entendre.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+     "html": "<h2>Aërin</h2><p class=\"fls-sous\">Demi-elfe, disciple du druide</p><p>Tu as grandi à Cornechamps, entre les herbes de Naëlor et les histoires qu'on se chuchote à la veillée. Et tu as beaucoup lu : tout ce qui te tombait sous la main, chroniques, vieux récits, livres de sorciers. Tu connais les guerres d'autrefois mieux que la plupart des gens. Mais ce sont toujours les mêmes histoires qui te restent : celles des sorciers, du sang et des morts qui se relèvent.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
     },
     {
      "name": "Les demi-elfes",
-     "html": "<h2>Les demi-elfes</h2><p>Au village, on dit que les demi-elfes sont des enfants dont les elfes n'ont pas voulu, trop humains pour eux, et que c'est pour ça qu'ils vivent parmi les hommes.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les demi-elfes</h2><p>Au village, on dit que les demi-elfes sont des enfants dont les elfes n'ont pas voulu, trop humains pour eux, et que c'est pour ça qu'ils vivent parmi les hommes.</p>"
     },
     {
      "name": "La Femme de Fer",
-     "html": "<h2>La Femme de Fer</h2><p>On t'a raconté que son dieu a répondu à ses prières au milieu des braises, et qu'elle s'est relevée. Tu te demandes ce qu'on peut obtenir d'un dieu quand on lui offre assez.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>La Femme de Fer</h2><p>On t'a raconté que son dieu a répondu à ses prières au milieu des braises, et qu'elle s'est relevée. Tu te demandes ce qu'on peut obtenir d'un dieu quand on lui offre assez.</p>"
+    },
+    {
+     "name": "Les guerres, dans l'ordre",
+     "html": "<h2>Les guerres, dans l'ordre</h2><p>Tu as lu les chroniques. Tout commence en 800 après la Fracture : la prêtresse Téramalda franchit les montagnes avec trois mille hommes et les idoles du Rouillé et de Hème, brûle les Sœurs du Corbeau et soumet les plaines d'Harga. En 820, elle attaque les mines naines de Lumra : c'est la première guerre aulnoise, et les chroniques disent que les humains l'ont gagnée.</p><p>En 825, le roi Alvagard arrive avec sept mille soldats et prend la forteresse naine de Vond. La deuxième guerre dure jusqu'en 833 : les nains envoient les orques se battre à leur place. Après une trêve trahie, la troisième guerre jette aussi les elfes dans la bataille, jusqu'en 845.</p><p>Ensuite, les chroniques se taisent pendant près de trente ans, jusqu'à la quatrième guerre, en 872 : un jeune roi vient du sud pour renverser le sorcier Zygofer, et son armée est dévorée par les démons en 874.</p>"
+    },
+    {
+     "name": "Paix et trahison",
+     "html": "<h2>Paix et trahison</h2><p>En 833, les elfes et les nains envoient une ambassade à Alneroc pour faire la paix. Les Aulnois cachent des armes dans leurs bagages pour les accuser de meurtre, et les exécutent presque tous. Une seule survit, une magicienne elfe nommée Martéa, qui savait parler aux bêtes et aux morts. Zygofer la prend de force pour épouse, et elle lui donne trois enfants : Zertorme, puis les jumelles Marga et Thérania.</p>"
+    },
+    {
+     "name": "La fuite de Martéa",
+     "html": "<h2>La fuite de Martéa</h2><p>Martéa a fini par avoir peur de son mari. Une nuit, elle s'est enfuie d'Alneroc avec deux de ses enfants. Zygofer les a poursuivis jusqu'aux mines naines de Lumra et, dans sa colère, il a tout détruit et tué tout le monde. Depuis, personne n'entre plus dans ces mines. On ne sait pas ce que Martéa est devenue.</p>"
+    },
+    {
+     "name": "La grande purge et Varassa",
+     "html": "<h2>La grande purge et Varassa</h2><p>Après la fuite de sa famille, Zygofer a juré d'exterminer jusqu'au dernier elfe, nain et orque. Sa fille Thérania relevait les morts et les envoyait au combat. Leurs armées, mêlées de monstres, ont rasé la cité elfique de Varassa, dans la forêt d'Arina, et l'ont noyée dans le sang. Tu as relu ce passage plus souvent que tu ne l'avouerais.</p>"
+    },
+    {
+     "name": "Le roi mort",
+     "html": "<h2>Le roi mort</h2><p>Le dernier roi venu du sud, Algarod, a été capturé par Thérania, la fille de Zygofer. On raconte qu'ils s'aimaient : elle lui a offert l'éternité en le relevant d'entre les morts, et depuis il commande une forteresse en son nom. Tu trouves cette histoire belle.</p>"
+    },
+    {
+     "name": "Zertorme, le fils",
+     "html": "<h2>Zertorme, le fils</h2><p>Zertorme est le fils aîné de Zygofer. Il a trahi son père et levé les gens de l'est contre lui. Les livres disent qu'il est mort depuis longtemps.</p>"
     },
     {
      "name": "Zygofer, le sorcier",
-     "html": "<h2>Zygofer, le sorcier</h2><p>On l'appelait Zygofer aux Mille Murmures, parce qu'il entendait la nuit des voix venues d'autres mondes. Il parlait aux morts et commandait aux démons. On raconte qu'il buvait le sang de ses ennemis pour garder sa jeunesse, et que c'est comme ça qu'il a vécu si longtemps.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Zygofer, le sorcier</h2><p>On l'appelait Zygofer aux Mille Murmures, parce qu'il entendait la nuit des voix venues d'autres mondes. Il parlait aux morts et commandait aux démons. On raconte qu'il buvait le sang de ses ennemis pour garder sa jeunesse, et que c'est comme ça qu'il a vécu si longtemps.</p>"
     },
     {
      "name": "Zytéra",
-     "html": "<h2>Zytéra</h2><p>On chuchote que Zytéra est une araignée géante avec deux visages humains, et que c'est un dieu. Tu te demandes ce qu'il faut sacrifier pour devenir comme ça.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Zytéra</h2><p>On chuchote que Zytéra est une araignée géante avec deux visages humains, et que c'est un dieu. Tu te demandes ce qu'il faut sacrifier pour devenir comme ça.</p>"
     },
     {
      "name": "Le barde aux yeux d'or",
-     "html": "<h2>Le barde aux yeux d'or</h2><p>On t'a parlé de Merigall, le barde dont le chant ensorcelle les hommes, les bêtes et même les pierres. On dit qu'il suffit de chanter son nom à minuit, seul, pour qu'il vienne. Tu ne l'as jamais essayé.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le barde aux yeux d'or</h2><p>On t'a parlé de Merigall, le barde dont le chant ensorcelle les hommes, les bêtes et même les pierres. On dit qu'il suffit de chanter son nom à minuit, seul, pour qu'il vienne. Tu ne l'as jamais essayé.</p>"
     },
     {
      "name": "Les monstres fabriqués",
-     "html": "<h2>Les monstres fabriqués</h2><p>On dit qu'avec la bonne magie, on peut mêler un homme et une bête. Tu as entendu ça d'un colporteur, qui l'avait entendu d'un autre.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les monstres fabriqués</h2><p>On dit qu'avec la bonne magie, on peut mêler un homme et une bête. Tu as entendu ça d'un colporteur, qui l'avait entendu d'un autre.</p>"
     }
    ]
   },
@@ -151,39 +179,71 @@
    "pages": [
     {
      "name": "Orya",
-     "html": "<h2>Orya</h2><p class=\"fls-sous\">Chasseur élevé chez les humains</p><p>Tu as été élevé par des humains, et tu as appris le monde comme eux : au coin du feu, dans les relais de chasse, auprès des pisteurs et des trappeurs. Ce sont des histoires de bêtes, de pistes et de lieux où il ne faut pas aller. Les chasseurs se trompent souvent sur le pourquoi. Rarement sur le danger.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+     "html": "<h2>Orya</h2><p class=\"fls-sous\">Chasseur élevé chez les humains</p><p>Tu as été élevé par des humains, et tu as appris le monde comme eux : au coin du feu, dans les relais de chasse, auprès des pisteurs et des trappeurs. Ce sont des histoires de bêtes, de pistes et de lieux où il ne faut pas aller. Les chasseurs se trompent souvent sur le pourquoi. Rarement sur le danger. Et tu as beaucoup lu, surtout les chroniques de guerre : tu connais l'histoire du pays mieux que bien des gens. Ces livres-là ont été écrits par des humains.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+    },
+    {
+     "name": "Les montagnes qui bougent",
+     "html": "<h2>Les montagnes qui bougent</h2><p>Les vieux pisteurs disent que certaines montagnes du Corvan n'étaient pas là autrefois, et qu'il ne faut pas y chercher de passage.</p>"
     },
     {
      "name": "Les orques",
-     "html": "<h2>Les orques</h2><p>Les chasseurs disent qu'un orque seul est un voleur, et dix orques une armée. Ils disent aussi que ce sont les nains qui leur ont appris à se battre, et qu'ils les ont abandonnés quand ça a mal tourné.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les orques</h2><p>Les chasseurs disent qu'un orque seul est un voleur, et dix orques une armée. Ils disent aussi que ce sont les nains qui leur ont appris à se battre, et qu'ils les ont abandonnés quand ça a mal tourné.</p>"
     },
     {
      "name": "L'or maudit",
-     "html": "<h2>L'or maudit</h2><p>Un vieux trappeur t'a juré avoir vu des pépites dans un torrent de montagne, et ne jamais y être retourné. Tous ceux qui en parlent finissent par mal tourner, disait-il.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>L'or maudit</h2><p>Un vieux trappeur t'a juré avoir vu des pépites dans un torrent de montagne, et ne jamais y être retourné. Tous ceux qui en parlent finissent par mal tourner, disait-il.</p>"
     },
     {
      "name": "La Femme de Fer",
-     "html": "<h2>La Femme de Fer</h2><p>Les chasseurs disent qu'elle s'en prend surtout aux nains, et à ceux qui portent du fer. On dit que les bêtes la sentent avant les hommes.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>La Femme de Fer</h2><p>Les chasseurs disent qu'elle s'en prend surtout aux nains, et à ceux qui portent du fer. On dit que les bêtes la sentent avant les hommes.</p>"
+    },
+    {
+     "name": "Les guerres, dans l'ordre",
+     "html": "<h2>Les guerres, dans l'ordre</h2><p>Tu as lu les chroniques de guerre, celles qui passent de main en main chez les soldats et les marchands. Tout commence en 800 après la Fracture : la prêtresse Téramalda franchit les montagnes avec trois mille hommes et soumet les plaines d'Harga. En 820, elle attaque les mines naines de Lumra : c'est la première guerre aulnoise, et les chroniques disent que les humains l'ont gagnée.</p><p>En 825, le roi Alvagard arrive avec sept mille soldats et prend la forteresse naine de Vond. La deuxième guerre dure jusqu'en 833 : les nains arment les orques et les envoient en première ligne. Après une trêve trahie, la troisième guerre jette aussi les elfes dans la bataille, jusqu'en 845.</p><p>Ensuite, les chroniques se taisent pendant près de trente ans, jusqu'à la quatrième guerre, en 872 : un jeune roi vient du sud pour renverser le sorcier Zygofer, et son armée est dévorée par les démons en 874.</p>"
+    },
+    {
+     "name": "La purge d'Harga",
+     "html": "<h2>La purge d'Harga</h2><p>Les chroniques racontent la croisade de Téramalda sans rien cacher, comme une victoire. Les Sœurs du Corbeau étaient brûlées sur des bûchers. On perçait leurs corps de lames rouillées et de lances de bois pour que leur sang coule sur les idoles du Rouillé et de Hème. Les villageois devaient jurer d'honorer ces dieux et payer un tribut chaque année, sinon on brûlait leurs maisons. Ceux qui refusaient étaient tués sur-le-champ. C'est l'Église de la Rouille qui a fondé la ville d'Alneroc.</p>"
+    },
+    {
+     "name": "Paix et trahison",
+     "html": "<h2>Paix et trahison</h2><p>Les chroniques disent qu'en 833 les elfes et les nains ont tenté d'assassiner les chefs humains pendant les négociations de paix, et qu'on a trouvé des armes dans leurs bagages. Les traîtres ont été exécutés. C'est ce qui a relancé la guerre.</p>"
+    },
+    {
+     "name": "La chute de Fort Hurleur",
+     "html": "<h2>La chute de Fort Hurleur</h2><p>Fort Hurleur était la grande cité des nains. Les chroniques disent que l'armée de Zygofer l'a prise d'assaut en 867, après un long siège, et que c'est la plus belle victoire humaine de toutes les guerres.</p>"
+    },
+    {
+     "name": "La grande purge et Varassa",
+     "html": "<h2>La grande purge et Varassa</h2><p>Tu as lu que Zygofer a voulu exterminer les elfes, les nains et les orques, et que ses armées ont rasé la cité elfique de Varassa, dans la forêt d'Arina. Les chroniques en parlent comme d'une victoire. La page t'a laissé un malaise que tu ne t'expliques pas.</p>"
+    },
+    {
+     "name": "Le Val des Cendres",
+     "html": "<h2>Le Val des Cendres</h2><p>À l'ouest, il y avait autrefois un pays de cavaliers, l'Aslénie. Les démons lâchés par Zygofer l'ont ravagé de fond en comble ; on l'appelle aujourd'hui le Val des Cendres. Les survivants, les Galdanes, ont traversé le col de la Porte Noire au milieu des démons et sont allés jusqu'à l'est, où ils ont juré fidélité à Zertorme en échange de terres.</p>"
+    },
+    {
+     "name": "Zertorme, le fils",
+     "html": "<h2>Zertorme, le fils</h2><p>Les chroniques parlent d'un Zertorme qui commandait les terres de l'est après les guerres, et que les cavaliers servaient. Elles ne disent pas ce qu'il est devenu.</p>"
     },
     {
      "name": "Au-delà des montagnes du sud",
-     "html": "<h2>Au-delà des montagnes du sud</h2><p>Les chasseurs ne s'approchent pas des montagnes du sud. Ceux qui sont allés trop loin ne sont jamais revenus.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Au-delà des montagnes du sud</h2><p>Les chasseurs ne s'approchent pas des montagnes du sud. Ceux qui sont allés trop loin ne sont jamais revenus.</p>"
     },
     {
      "name": "Le Boucher de Vond",
-     "html": "<h2>Le Boucher de Vond</h2><p>Les pisteurs disent que les bêtes elles-mêmes évitent les routes de l'ouest.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le Boucher de Vond</h2><p>Les pisteurs disent que les bêtes elles-mêmes évitent les routes de l'ouest.</p>"
     },
     {
      "name": "Les monstres fabriqués",
-     "html": "<h2>Les monstres fabriqués</h2><p>Les vieux chasseurs disent que les minotaures, les harpies et les manticores ne sont pas des bêtes comme les autres. Un sorcier les aurait fabriqués avec des prisonniers, et ils se seraient enfuis. C'est pour ça qu'ils tuent sans faim.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les monstres fabriqués</h2><p>Les vieux chasseurs disent que les minotaures, les harpies et les manticores ne sont pas des bêtes comme les autres. Un sorcier les aurait fabriqués avec des prisonniers, et ils se seraient enfuis. C'est pour ça qu'ils tuent sans faim.</p>"
     },
     {
      "name": "Les hommes-loups",
-     "html": "<h2>Les hommes-loups</h2><p>Les chasseurs disent que les hommes-loups sont des gens que la Brume a changés en bêtes, et qu'ils ne sortent jamais des forêts parce que c'est là qu'ils sont devenus fous.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les hommes-loups</h2><p>Les chasseurs disent que les hommes-loups sont des gens que la Brume a changés en bêtes, et qu'ils ne sortent jamais des forêts parce que c'est là qu'ils sont devenus fous.</p>"
     },
     {
      "name": "Le cœur des elfes",
-     "html": "<h2>Le cœur des elfes</h2><p>On raconte que les elfes n'ont pas de cœur, mais une pierre précieuse dans la poitrine, qui vaut plus qu'un village entier. C'est pour ça que des gens les chassent. Tu n'en as jamais vu un de près.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le cœur des elfes</h2><p>On raconte que les elfes n'ont pas de cœur, mais une pierre précieuse dans la poitrine, qui vaut plus qu'un village entier. C'est pour ça que des gens les chassent. Tu n'en as jamais vu un de près.</p>"
     }
    ]
   },
@@ -197,43 +257,43 @@
     },
     {
      "name": "Le partage du monde",
-     "html": "<h2>Le partage du monde</h2><p>Dans tes souvenirs, le Corvan n'a jamais appartenu qu'aux elfes et aux nains. Tu n'y as jamais vu un seul humain. Quand on te parle de la Fracture, tu ne sais pas de quoi il s'agit : c'est arrivé pendant ton sommeil.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le partage du monde</h2><p>Dans tes souvenirs, le Corvan n'a jamais appartenu qu'aux elfes et aux nains. Tu n'y as jamais vu un seul humain. Quand on te parle de la Fracture, tu ne sais pas de quoi il s'agit : c'est arrivé pendant ton sommeil.</p>"
     },
     {
      "name": "Les orques",
-     "html": "<h2>Les orques</h2><p>Tu n'avais jamais vu d'orque avant ton réveil. Dans ton Corvan, il n'y en avait pas.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les orques</h2><p>Tu n'avais jamais vu d'orque avant ton réveil. Dans ton Corvan, il n'y en avait pas.</p>"
     },
     {
      "name": "Les cavaliers et le Cornu",
-     "html": "<h2>Les cavaliers et le Cornu</h2><p>Dans ta compagnie, beaucoup priaient le Cornu, et tu as fini par dire que tu l'honorais toi aussi. Ils disent que le dieu dort sous un volcan, que ses colères brûlent tout, mais que ses cendres rendent la terre riche.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les cavaliers et le Cornu</h2><p>Dans ta compagnie, beaucoup priaient le Cornu, et tu as fini par dire que tu l'honorais toi aussi. Ils disent que le dieu dort sous un volcan, que ses colères brûlent tout, mais que ses cendres rendent la terre riche.</p>"
     },
     {
      "name": "Zygofer, le sorcier",
-     "html": "<h2>Zygofer, le sorcier</h2><p>Dans la compagnie, les soldats juraient par son nom comme on jure par un démon. Tu n'as jamais compris s'il était un homme, un dieu ou une bête.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Zygofer, le sorcier</h2><p>Dans la compagnie, les soldats juraient par son nom comme on jure par un démon. Tu n'as jamais compris s'il était un homme, un dieu ou une bête.</p>"
     },
     {
      "name": "Zytéra",
-     "html": "<h2>Zytéra</h2><p>Des soldats disaient qu'il vivait dans une forteresse à l'ouest, au bord d'un col maudit, et que ses créatures parcouraient tout le pays.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Zytéra</h2><p>Des soldats disaient qu'il vivait dans une forteresse à l'ouest, au bord d'un col maudit, et que ses créatures parcouraient tout le pays.</p>"
     },
     {
      "name": "Pourquoi la Brume est partie",
-     "html": "<h2>Pourquoi la Brume est partie</h2><p>On t'a dit que la Brume venait de se lever l'année de ton réveil. Tu te demandes si c'est un hasard.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Pourquoi la Brume est partie</h2><p>On t'a dit que la Brume venait de se lever l'année de ton réveil. Tu te demandes si c'est un hasard.</p>"
     },
     {
      "name": "Au-delà des montagnes du sud",
-     "html": "<h2>Au-delà des montagnes du sud</h2><p>Dans la compagnie, un vieux soldat parlait d'un mur sans porte, quelque part au sud, d'où personne ne revient jamais.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Au-delà des montagnes du sud</h2><p>Dans la compagnie, un vieux soldat parlait d'un mur sans porte, quelque part au sud, d'où personne ne revient jamais.</p>"
     },
     {
      "name": "Le cœur des elfes",
-     "html": "<h2>Le cœur des elfes</h2><p>Tu le sais mieux que personne : ton rubis a dormi des siècles, et les anciens t'ont refait un corps autour de lui. Ce que tu as appris depuis ton réveil, c'est que les humains les arrachent pour en faire des bijoux.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le cœur des elfes</h2><p>Tu le sais mieux que personne : ton rubis a dormi des siècles, et les anciens t'ont refait un corps autour de lui. Ce que tu as appris depuis ton réveil, c'est que les humains les arrachent pour en faire des bijoux.</p>"
     },
     {
      "name": "Les Brumes Éternelles",
-     "html": "<h2>Les Brumes Éternelles</h2><p>Tu t'es réveillé là-bas, dans une brume blanche et silencieuse, entouré de silhouettes très anciennes. Elles t'ont renvoyé dans le monde sans explication. Tu ne saurais pas comment y retourner.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Les Brumes Éternelles</h2><p>Tu t'es réveillé là-bas, dans une brume blanche et silencieuse, entouré de silhouettes très anciennes. Elles t'ont renvoyé dans le monde sans explication. Tu ne saurais pas comment y retourner.</p>"
     },
     {
      "name": "Le Corvan d'avant",
-     "html": "<h2>Le Corvan d'avant</h2><p>Ton Corvan : des forêts sans fin, des nains qui bâtissent sous la terre, des elfes qui veillent sur tout ce qui pousse. Pas de routes, pas de villages, pas de dieux humains. Une paix si ancienne que personne ne se souvenait de son début.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+     "html": "<h2>Le Corvan d'avant</h2><p>Ton Corvan : des forêts sans fin, des nains qui bâtissent sous la terre, des elfes qui veillent sur tout ce qui pousse. Pas de routes, pas de villages, pas de dieux humains. Une paix si ancienne que personne ne se souvenait de son début.</p>"
     }
    ]
   },
@@ -243,7 +303,7 @@
    "pages": [
     {
      "name": "Qui sait quoi",
-     "html": "<h2>Le vrai et le faux</h2><p>Ce journal est réservé au MJ. Pour chaque sujet : ce que croient les personnages, ce qui est vrai d'après les livres, et comment s'en servir en jeu.</p><p>Les croyances des personnages sont écrites pour la table (récits maison). La vérité, elle, ne dit que ce que disent le Guide du MJ et Le Châtiment du Corbeau, avec les pages.</p><table class=\"fls-table\"><thead><tr><th>Sujet</th><th>Tous</th><th>Naëlor</th><th>Aërin</th><th>Orya</th><th>Jhaën</th><th>Verdict</th></tr></thead><tbody><tr><td>Le partage du monde</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les Ailanders et les Sœurs du Corbeau</td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les demi-elfes</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les orques</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les cavaliers et le Cornu</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-flou\">Légende</span></td></tr><tr><td>L'or maudit</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La Femme de Fer</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les guerres contre le Sud</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Zygofer, le sorcier</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Zytéra</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les Frères du Rouillé</td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La Brume Écarlate</td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-faux\">Faux</span></td></tr><tr><td>Rester chez soi</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Pourquoi la Brume est partie</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-faux\">Faux</span></td></tr><tr><td>Au-delà des montagnes du sud</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-faux\">Faux</span></td></tr><tr><td>Le barde aux yeux d'or</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Le Boucher de Vond</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les monstres fabriqués</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les hommes-loups</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-flou\">Personne ne sait</span></td></tr><tr><td>Le cœur des elfes</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les Brumes Éternelles</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Le Corvan d'avant</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">Vrai, mais dépassé</span></td></tr></tbody></table><p class=\"fls-note\">« Tous » : le journal commun, que tous les joueurs voient.</p>"
+     "html": "<h2>Le vrai et le faux</h2><p>Ce journal est réservé au MJ. Pour chaque sujet : ce que croient les personnages, ce qui est vrai d'après les livres, et comment s'en servir en jeu.</p><p>Les croyances des personnages sont écrites pour la table (récits maison). La vérité, elle, ne dit que ce que disent le Guide du MJ et Le Châtiment du Corbeau, avec les pages.</p><table class=\"fls-table\"><thead><tr><th>Sujet</th><th>Tous</th><th>Naëlor</th><th>Aërin</th><th>Orya</th><th>Jhaën</th><th>Verdict</th></tr></thead><tbody><tr><td>Le partage du monde</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les Ailanders et les Sœurs du Corbeau</td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les montagnes qui bougent</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les demi-elfes</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les orques</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les cavaliers et le Cornu</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-flou\">Légende</span></td></tr><tr><td>L'or maudit</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La Femme de Fer</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les guerres contre le Sud</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les guerres, dans l'ordre</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La purge d'Harga</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Paix et trahison</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La fuite de Martéa</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La chute de Fort Hurleur</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La grande purge et Varassa</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Le roi mort</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Le Val des Cendres</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Zertorme, le fils</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Zygofer, le sorcier</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Zytéra</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les Frères du Rouillé</td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La Brume Écarlate</td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-faux\">Faux</span></td></tr><tr><td>Rester chez soi</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Pourquoi la Brume est partie</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-faux\">Faux</span></td></tr><tr><td>Au-delà des montagnes du sud</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-faux\">Faux</span></td></tr><tr><td>Le barde aux yeux d'or</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Le Boucher de Vond</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les monstres fabriqués</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les hommes-loups</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-flou\">Personne ne sait</span></td></tr><tr><td>Le cœur des elfes</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les Brumes Éternelles</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Le Corvan d'avant</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">Vrai, mais dépassé</span></td></tr></tbody></table><p class=\"fls-note\">« Tous » : le journal commun, que tous les joueurs voient.</p>"
     },
     {
      "name": "Le partage du monde",
@@ -252,6 +312,10 @@
     {
      "name": "Les Ailanders et les Sœurs du Corbeau",
      "html": "<h2>Les Ailanders et les Sœurs du Corbeau</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Nos ancêtres vivaient au sud, où on les persécutait à cause de leur foi. Les Sœurs du Corbeau les ont menés à travers les montagnes, par des chemins secrets que le Corbeau leur montrait. Les elfes et les nains les ont laissés s'installer. Depuis, les Sœurs aident les villages : les récoltes, les naissances, les fièvres.</li><li><b>Naëlor.</b> Tu sais aussi qu'en échange, les humains ont dû jurer de respecter la Loi de la Terre, et qu'à l'origine ils ne devaient pas s'installer au nord de certaines rivières. Tu sais que des Sœurs du Corbeau existent encore, cachées, et que les Frères du Rouillé paient cher pour en capturer une.</li></ul><h3>Ce qui est vrai</h3><p>Vers 510 A.F., les Ailanders, persécutés en Aulnan par la Congrégation du Serpent, ont franchi les montagnes, menés par la prêtresse Jamharda des Sœurs du Corbeau. Les elfes ont convaincu les nains de les accepter, à condition qu'ils respectent la Loi de la Terre : entre autres, rester au sud des rivières Seystre et Elya. Les Ailanders vénèrent Wyrm sous le nom de Corbeau. Les Sœurs du Corbeau existent toujours et les Frères du Rouillé les traquent.</p><p class=\"fls-source\">Source : Guide du MJ p. 20, 37.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Une Sœur du Corbeau est une alliée naturelle pour Naëlor et Aërin.</p></div>"
+    },
+    {
+     "name": "Les montagnes qui bougent",
+     "html": "<h2>Les montagnes qui bougent</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Naëlor.</b> On t'a appris qu'il y a très longtemps, pour empêcher les humains du sud de passer, les elfes ont fait surgir une montagne de la terre : le mont Bilica. Plus tard, d'autres humains sont arrivés par l'ouest, et on a bâti un grand mur pour les arrêter, dont on voit encore les ruines.</li><li><b>Orya.</b> Les vieux pisteurs disent que certaines montagnes du Corvan n'étaient pas là autrefois, et qu'il ne faut pas y chercher de passage.</li></ul><h3>Ce qui est vrai</h3><p>En 550 A.F., excédés par l'arrivée de nouveaux Ailanders, ce sont les nains, pas les elfes, qui ont invoqué le mont Bilica pour bloquer le passage entre le Corvan et l'Aulnan. En 620, les nains ont aussi bâti le mur et la forteresse de Vond au col de la Porte Noire, pour stopper la migration des Aslènes. Les ruines sont encore visibles.</p><p class=\"fls-source\">Source : Guide du MJ p. 21-22.</p>"
     },
     {
      "name": "Les demi-elfes",
@@ -276,6 +340,42 @@
     {
      "name": "Les guerres contre le Sud",
      "html": "<h2>Les guerres contre le Sud</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Il y a longtemps, les gens du Sud sont venus avec de grandes armées pour voler nos terres. Ils ont brûlé les Sœurs du Corbeau. Les elfes et les nains ont lâché les orques sur eux, puis ils se sont enfuis dans le nord. Les gens du Sud ont fini par repartir chez eux.</li></ul><h3>Ce qui est vrai</h3><p>Les Aulnois sont venus à plusieurs reprises : la croisade de Téramalda en 800, qui a brûlé les Sœurs du Corbeau, puis l'invasion du roi Alvagard en 825 et quatre guerres aulnoises jusqu'en 874. Les nains, puis les elfes, ont armé les orques. Les elfes et les nains se sont ensuite retirés dans le nord.</p><p>Ce qui est faux : les Aulnois ne sont pas tous repartis. Des colons venus d'Aulnan se sont installés en Harga, dans la forêt d'Arina et jusqu'en Moldéna et Margelda. Beaucoup de villages du Corvan descendent de ces envahisseurs. Seule l'armée du roi Algarod a été anéantie en 874 ; ses rares survivants sont rentrés en Aulnan.</p><p class=\"fls-source\">Source : Guide du MJ p. 22-31.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Les villageois qui maudissent « ceux du Sud » sont souvent leurs descendants.</p></div>"
+    },
+    {
+     "name": "Les guerres, dans l'ordre",
+     "html": "<h2>Les guerres, dans l'ordre</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Aërin.</b> Tu as lu les chroniques. Tout commence en 800 après la Fracture : la prêtresse Téramalda franchit les montagnes avec trois mille hommes et les idoles du Rouillé et de Hème, brûle les Sœurs du Corbeau et soumet les plaines d'Harga. En 820, elle attaque les mines naines de Lumra : c'est la première guerre aulnoise, et les chroniques disent que les humains l'ont gagnée.\n\nEn 825, le roi Alvagard arrive avec sept mille soldats et prend la forteresse naine de Vond. La deuxième guerre dure jusqu'en 833 : les nains envoient les orques se battre à leur place. Après une trêve trahie, la troisième guerre jette aussi les elfes dans la bataille, jusqu'en 845.\n\nEnsuite, les chroniques se taisent pendant près de trente ans, jusqu'à la quatrième guerre, en 872 : un jeune roi vient du sud pour renverser le sorcier Zygofer, et son armée est dévorée par les démons en 874.</li><li><b>Orya.</b> Tu as lu les chroniques de guerre, celles qui passent de main en main chez les soldats et les marchands. Tout commence en 800 après la Fracture : la prêtresse Téramalda franchit les montagnes avec trois mille hommes et soumet les plaines d'Harga. En 820, elle attaque les mines naines de Lumra : c'est la première guerre aulnoise, et les chroniques disent que les humains l'ont gagnée.\n\nEn 825, le roi Alvagard arrive avec sept mille soldats et prend la forteresse naine de Vond. La deuxième guerre dure jusqu'en 833 : les nains arment les orques et les envoient en première ligne. Après une trêve trahie, la troisième guerre jette aussi les elfes dans la bataille, jusqu'en 845.\n\nEnsuite, les chroniques se taisent pendant près de trente ans, jusqu'à la quatrième guerre, en 872 : un jeune roi vient du sud pour renverser le sorcier Zygofer, et son armée est dévorée par les démons en 874.</li></ul><h3>Ce qui est vrai</h3><p>Les dates et l'ordre sont justes : croisade de Téramalda en 800, première guerre aulnoise en 820-821, invasion d'Alvagard en 825, deuxième guerre de 826 à 833, troisième de 833 à 845, quatrième de 872 à 874.</p><p>Deux erreurs. La première guerre, ce sont les nains qui l'ont gagnée : ils ont capturé Téramalda, et l'Église de la Rouille est rentrée en Aulnan la queue entre les jambes. Et les trente ans « de silence » ont été les pires : la répression (845-857), la fuite de Martéa et la chute de Lumra (852), l'abandon de Fort Hurleur (865-867), la grande purge et la destruction de Varassa (868-874).</p><p class=\"fls-source\">Source : Guide du MJ p. 22-31.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Les chroniques que lisent Aërin et Orya ont été écrites par les vainqueurs humains : elles taisent leurs défaites et leurs crimes.</p></div>"
+    },
+    {
+     "name": "La purge d'Harga",
+     "html": "<h2>La purge d'Harga</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Orya.</b> Les chroniques racontent la croisade de Téramalda sans rien cacher, comme une victoire. Les Sœurs du Corbeau étaient brûlées sur des bûchers. On perçait leurs corps de lames rouillées et de lances de bois pour que leur sang coule sur les idoles du Rouillé et de Hème. Les villageois devaient jurer d'honorer ces dieux et payer un tribut chaque année, sinon on brûlait leurs maisons. Ceux qui refusaient étaient tués sur-le-champ. C'est l'Église de la Rouille qui a fondé la ville d'Alneroc.</li></ul><h3>Ce qui est vrai</h3><p>Tout est exact : c'est la purge d'Harga, de 800 à 810. L'Église de la Rouille a établi sa résidence au nord-ouest des plaines et fondé Alneroc. Téramalda a ensuite fortifié les plaines pendant des années.</p><p class=\"fls-source\">Source : Guide du MJ p. 23.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Le tribut et les idoles existent encore : les Frères du Rouillé ont repris ces effigies en 883.</p></div>"
+    },
+    {
+     "name": "Paix et trahison",
+     "html": "<h2>Paix et trahison</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Aërin.</b> En 833, les elfes et les nains envoient une ambassade à Alneroc pour faire la paix. Les Aulnois cachent des armes dans leurs bagages pour les accuser de meurtre, et les exécutent presque tous. Une seule survit, une magicienne elfe nommée Martéa, qui savait parler aux bêtes et aux morts. Zygofer la prend de force pour épouse, et elle lui donne trois enfants : Zertorme, puis les jumelles Marga et Thérania.</li><li><b>Orya.</b> Les chroniques disent qu'en 833 les elfes et les nains ont tenté d'assassiner les chefs humains pendant les négociations de paix, et qu'on a trouvé des armes dans leurs bagages. Les traîtres ont été exécutés. C'est ce qui a relancé la guerre.</li></ul><h3>Ce qui est vrai</h3><p>C'était un piège des diplomates du roi Alvagard : ils ont glissé des armes et des talismans dans les bagages de la délégation pour l'accuser de tentative de meurtre. La plupart des envoyés ont été torturés puis exécutés. La délégation était faite de Bourgeons, accompagnant des diplomates nains.</p><p>Ce qui est faux dans la version d'Aërin : Martéa n'a pas été prise de force. Elle et Zygofer ont eu un coup de foudre, elle a cru les accusations fondées et a choisi de rester. Ils sont partis en lune de miel dans la vallée des Morts, où elle lui a appris la nécromancie. Zertorme est né en 834, les jumelles en 841.</p><p>Ce qui est faux dans la version d'Orya : c'est la propagande aulnoise, il n'y a jamais eu de tentative de meurtre.</p><p class=\"fls-source\">Source : Guide du MJ p. 26-27.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Les deux PJ ont lu des livres différents : l'un pleure les elfes, l'autre les accuse. Une bonne dispute.</p></div>"
+    },
+    {
+     "name": "La fuite de Martéa",
+     "html": "<h2>La fuite de Martéa</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Aërin.</b> Martéa a fini par avoir peur de son mari. Une nuit, elle s'est enfuie d'Alneroc avec deux de ses enfants. Zygofer les a poursuivis jusqu'aux mines naines de Lumra et, dans sa colère, il a tout détruit et tué tout le monde. Depuis, personne n'entre plus dans ces mines. On ne sait pas ce que Martéa est devenue.</li></ul><h3>Ce qui est vrai</h3><p>En 852, Martéa s'est enfuie avec Zertorme et Marga ; Thérania est restée avec son père. Pourchassés, ils se sont réfugiés aux mines de Lumra. Quand Zygofer est arrivé, il n'y a trouvé personne : un démon qui possédait Marga s'était réveillé et dévorait tous ceux qui approchaient, nains comme soldats. Ce n'est donc pas Zygofer qui a tué tout le monde. Nul ne sait ce qu'est devenue Martéa ; Zertorme, lui, a reparu en 869.</p><p>Attention : le Guide du MJ place cet épisode à Lumra, Le Châtiment du Corbeau aux mines de Tisseroche. Pour la campagne, suivez le Châtiment.</p><p class=\"fls-source\">Source : Guide du MJ p. 27-28 ; Le Châtiment du Corbeau p. 147.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Ce que les livres d’Aërin ignorent : le démon Merigall a aidé Martéa à fuir, en secret (Le Châtiment du Corbeau).</p></div>"
+    },
+    {
+     "name": "La chute de Fort Hurleur",
+     "html": "<h2>La chute de Fort Hurleur</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Orya.</b> Fort Hurleur était la grande cité des nains. Les chroniques disent que l'armée de Zygofer l'a prise d'assaut en 867, après un long siège, et que c'est la plus belle victoire humaine de toutes les guerres.</li></ul><h3>Ce qui est vrai</h3><p>Les nains méromanniens, lassés de la guerre, ont abandonné Fort Hurleur de leur plein gré, entre 865 et 867, pour se réfugier dans les montagnes du Belderand. Ils y ont laissé une garnison d'orques qui, sans nains pour la commander, est tombée. L'armée de Zygofer a pris la cité en 867 et ouvert la route aux colons. Pas de grand siège, donc. Les Méromanniens sont devenus revanchards : depuis la fin de la Brume, leurs armées attaquent humains et orques pour reprendre leurs terres.</p><p class=\"fls-source\">Source : Guide du MJ p. 28, 58.</p>"
+    },
+    {
+     "name": "La grande purge et Varassa",
+     "html": "<h2>La grande purge et Varassa</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Aërin.</b> Après la fuite de sa famille, Zygofer a juré d'exterminer jusqu'au dernier elfe, nain et orque. Sa fille Thérania relevait les morts et les envoyait au combat. Leurs armées, mêlées de monstres, ont rasé la cité elfique de Varassa, dans la forêt d'Arina, et l'ont noyée dans le sang. Tu as relu ce passage plus souvent que tu ne l'avouerais.</li><li><b>Orya.</b> Tu as lu que Zygofer a voulu exterminer les elfes, les nains et les orques, et que ses armées ont rasé la cité elfique de Varassa, dans la forêt d'Arina. Les chroniques en parlent comme d'une victoire. La page t'a laissé un malaise que tu ne t'expliques pas.</li></ul><h3>Ce qui est vrai</h3><p>Tout est exact. De 868 à 871, Zygofer a lancé la grande purge contre toutes les villes et forteresses du nord. Thérania, devenue nécromancienne, envoyait les morts au combat. Les elfes et les nains ont reculé et laissé les orques défendre leurs terres. Les armées de Zygofer ont conquis puis rasé Varassa et l'ont noyée dans le sang de sa population.</p><p class=\"fls-source\">Source : Guide du MJ p. 28-30.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Orya est elfe sans le savoir : son malaise n'est pas un hasard.</p></div>"
+    },
+    {
+     "name": "Le roi mort",
+     "html": "<h2>Le roi mort</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Aërin.</b> Le dernier roi venu du sud, Algarod, a été capturé par Thérania, la fille de Zygofer. On raconte qu'ils s'aimaient : elle lui a offert l'éternité en le relevant d'entre les morts, et depuis il commande une forteresse en son nom. Tu trouves cette histoire belle.</li></ul><h3>Ce qui est vrai</h3><p>En 874, après l'anéantissement de son armée, le jeune roi Algarod a été capturé par Thérania. Elle a promis de l'épargner s'il devenait son mari et son esclave. Il a refusé : elle l'a fait exécuter, l'a ramené à la vie par la nécrokinésie et en a fait son amant. Puis, lassée de son étreinte glacée, elle l'a envoyé commander le fort d'Âprepierre. Il n'y avait pas d'amour, du moins pas de son côté à lui.</p><p class=\"fls-source\">Source : Guide du MJ p. 30-31.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Âprepierre est un site du Châtiment du Corbeau : les PJ pourraient y croiser le roi mort.</p></div>"
+    },
+    {
+     "name": "Le Val des Cendres",
+     "html": "<h2>Le Val des Cendres</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Orya.</b> À l'ouest, il y avait autrefois un pays de cavaliers, l'Aslénie. Les démons lâchés par Zygofer l'ont ravagé de fond en comble ; on l'appelle aujourd'hui le Val des Cendres. Les survivants, les Galdanes, ont traversé le col de la Porte Noire au milieu des démons et sont allés jusqu'à l'est, où ils ont juré fidélité à Zertorme en échange de terres.</li></ul><h3>Ce qui est vrai</h3><p>En 875, Merigall a envoyé les démons, dont Krasylla, ravager l'Aslénie. En 876, le clan galdane a franchi le col de la Porte Noire et rejoint Margelda, où il a juré de servir Zertorme s'il le laissait rester. En 877, le nexus a été refermé, mais l'Aslénie n'était plus qu'un champ de ruines. Les Galdanes haïssent toujours Zygofer, les démons et les lycans, et rêvent de reconquérir le Val des Cendres.</p><p class=\"fls-source\">Source : Guide du MJ p. 30-31, 49.</p>"
+    },
+    {
+     "name": "Zertorme, le fils",
+     "html": "<h2>Zertorme, le fils</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Aërin.</b> Zertorme est le fils aîné de Zygofer. Il a trahi son père et levé les gens de l'est contre lui. Les livres disent qu'il est mort depuis longtemps.</li><li><b>Orya.</b> Les chroniques parlent d'un Zertorme qui commandait les terres de l'est après les guerres, et que les cavaliers servaient. Elles ne disent pas ce qu'il est devenu.</li></ul><h3>Ce qui est vrai</h3><p>Zertorme, né en 834, s'est enfui avec sa mère en 852. En 869, il a reparu chez les Bourgeons de Vivend, avec des révélations sur les secrets de son père, et beaucoup d'humains d'Harga l'ont rejoint. Les Galdanes lui ont juré fidélité en 876. Puis, rongé par la mélancolie, il s'est retiré en ermite au bord de l'océan.</p><p>Ce qui est faux : il n'est pas mort. Il est demi-elfe et vit toujours, au pic d'Ambre, masqué. Les cavaliers aslènes voient en lui l'élu du Cornu.</p><p class=\"fls-source\">Source : Guide du MJ p. 29, 31-32, 42 ; Le Châtiment du Corbeau p. 42, 78.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Le Châtiment le présente comme un allié, mais il joue double jeu : à garder pour la fin de la campagne.</p></div>"
     },
     {
      "name": "Zygofer, le sorcier",
