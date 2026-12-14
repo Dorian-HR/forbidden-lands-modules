@@ -60,6 +60,36 @@ async function chargerCatalogue() {
   return catalogue;
 }
 
+/* ---------- Les descriptions ---------- */
+// Talents : la description de l'objet (compendium ou fiche), avec tous ses rangs. Rien n'est écrit ici.
+const descriptions = new Map();
+async function descriptionTalent(uuid) {
+  if (descriptions.has(uuid)) return descriptions.get(uuid);
+  const doc = await fromUuid(uuid);
+  const brut = doc?.system?.description || "";
+  const TE = foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
+  const html = brut ? await TE.enrichHTML(brut, { async: true }) : "<p class='flx-vide'>Pas de description pour ce talent.</p>";
+  descriptions.set(uuid, html);
+  return html;
+}
+// Compétences : le résumé du module « Rappel des règles » (fl-regles), s'il est activé.
+let resumes = null;
+async function resumesCompetences() {
+  if (resumes) return resumes;
+  resumes = {};
+  if (!game.modules.get("fl-regles")?.active) return resumes;
+  try {
+    const route = foundry.utils.getRoute("modules/fl-regles/scripts/contenu.mjs");
+    const { CHAPITRES } = await import(new URL(route, window.location.origin).href);
+    const ch = CHAPITRES.find((c) => c.id === "competences");
+    for (const s of ch?.sections ?? []) for (const m of s.h.matchAll(/<li><b>([^<]+)<\/b>\s*:\s*([\s\S]*?)<\/li>/g)) {
+      const ref = s.h.match(/<p class="flr-ref">([^<]+)<\/p>/)?.[1] ?? "";
+      resumes[norm(m[1])] = `<p>${m[2].replace(/flr-r/g, "flx-r").replace(/flr-e/g, "flx-e")}</p>${ref ? `<p class="flx-ref">${ref}</p>` : ""}`;
+    }
+  } catch (e) { console.warn(`${MOD} | résumés des compétences illisibles`, e); }
+  return resumes;
+}
+
 /* ---------- Historique, chat ---------- */
 const historique = (a) => a.getFlag(MOD, "historique") ?? [];
 async function noter(actor, entree) {
@@ -175,7 +205,7 @@ const persos = () => game.actors.filter((a) => a.type === "character" && (game.u
 
 class Experience extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = { id: "fl-experience-fenetre", classes: ["fl-experience"], window: { title: "L'Expérience (Alt/⌥+X)", icon: "fa-solid fa-arrow-up-right-dots", resizable: true }, position: { width: 560, height: 640 } };
-  acteur = null; onglet = "competences"; maitre = false; professeur = false; filtre = "";
+  acteur = null; onglet = "competences"; maitre = false; professeur = false; filtre = ""; ouverts = new Set();
 
   get actor() {
     const l = persos();
@@ -187,6 +217,8 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     const a = this.actor, l = persos();
     if (!a) { el.innerHTML = `<p class="flx-vide">Aucun personnage à faire progresser.</p>`; return el; }
     this.acteur = a.id;
+    this.resumes = await resumesCompetences();
+    for (const u of this.ouverts) if (!u.startsWith("comp:")) await descriptionTalent(u);
     const choix = l.map((x) => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${H(x.name)}</option>`).join("");
     const onglets = [["competences", "Compétences", "fa-dice-d6"], ["talents", "Talents", "fa-star"], ["nouveau", "Nouveau talent", "fa-plus"], ["historique", "Historique", "fa-clock-rotate-left"]]
       .map(([k, n, i]) => `<button type="button" data-onglet="${k}" class="${this.onglet === k ? "actif" : ""}"><i class="fa-solid ${i}"></i> ${n}</button>`).join("");
@@ -216,22 +248,38 @@ class Experience extends foundry.applications.api.ApplicationV2 {
       if (t) await apprendreTalent(a, t, { professeur: this.professeur, maitre: this.maitre }); this.render();
     }));
     const f = el.querySelector("input[name=filtre]");
-    f?.addEventListener("input", () => { this.filtre = f.value; el.querySelectorAll("[data-nom]").forEach((tr) => { tr.hidden = !!this.filtre && !tr.dataset.nom.includes(norm(this.filtre)); }); });
+    f?.addEventListener("input", () => { this.filtre = f.value; el.querySelectorAll("[data-nom]").forEach((tr) => { tr.hidden = !!this.filtre && !tr.dataset.nom.includes(norm(this.filtre)); const d = tr.nextElementSibling; if (d?.classList.contains("flx-desc")) d.hidden = tr.hidden; }); });
+    el.querySelectorAll("[data-desc]").forEach((b) => b.addEventListener("click", async () => {
+      const u = b.dataset.desc;
+      if (this.ouverts.has(u)) this.ouverts.delete(u); else { this.ouverts.add(u); if (!u.startsWith("comp:")) await descriptionTalent(u); }
+      this.render();
+    }));
     el.querySelectorAll("[data-annuler]").forEach((b) => b.addEventListener("click", async () => { await annuler(a, b.dataset.annuler); this.render(); }));
     return el;
   }
   _replaceHTML(result, content) { content.replaceChildren(result); }
 
+  /** Le nom cliquable, et la ligne de description dépliée en dessous. */
+  nom(cle, texte) { return `<a class="flx-nom ${this.ouverts.has(cle) ? "ouvert" : ""}" data-desc="${H(cle)}" title="Voir la description"><i class="fa-solid fa-caret-${this.ouverts.has(cle) ? "down" : "right"}"></i> ${H(texte)}</a>`; }
+  desc(cle, cols) {
+    if (!this.ouverts.has(cle)) return "";
+    let html;
+    if (cle.startsWith("comp:")) html = this.resumes?.[norm(cle.slice(5))] ?? (game.modules.get("fl-regles")?.active
+      ? "<p class='flx-vide'>Pas de résumé pour cette compétence.</p>" : "<p class='flx-vide'>Activez le module « Rappel des règles » (fl-regles) pour voir ce que fait chaque compétence.</p>");
+    else html = descriptions.get(cle) ?? "<p class='flx-vide'>Chargement…</p>";
+    return `<tr class="flx-desc"><td colspan="${cols}">${html}</td></tr>`;
+  }
+
   competences(a) {
     const x = exp(a);
     const lignes = COMPETENCES.map(([k, nom, att]) => {
       const n = niveau(a, k), cout = (n + 1) * 5, max = n >= 5;
-      return `<tr><td>${H(nom)} <small>${ATTR[att]}</small></td><td class="flx-c">${n}</td>
+      return `<tr><td>${this.nom(`comp:${nom}`, nom)} <small>${ATTR[att]}</small></td><td class="flx-c">${n}</td>
         <td class="flx-c">${max ? "–" : `${cout}`}</td>
         <td>${!max && n === 0 ? `<label class="flx-cond" title="Réussie cette session sans la posséder, ou leçon d'un Quart de jour avec un professeur ayant au moins 1 niveau"><input type="checkbox" data-condition="${k}"> condition</label>` : ""}</td>
-        <td class="flx-d">${max ? "" : `<button type="button" data-competence="${k}" ${x < cout ? "disabled" : ""}>${n ? `→ ${n + 1}` : "Apprendre"}</button>`}</td></tr>`;
+        <td class="flx-d">${max ? "" : `<button type="button" data-competence="${k}" ${x < cout ? "disabled" : ""}>${n ? `→ ${n + 1}` : "Apprendre"}</button>`}</td></tr>${this.desc(`comp:${nom}`, 5)}`;
     }).join("");
-    return `<p class="flx-regle">Niveau visé × 5 EXP, un niveau à la fois. Une nouvelle compétence coûte 5 EXP : il faut l'avoir réussie cette session sans la posséder, ou avoir pris une leçon d'un Quart de jour avec un professeur.</p>
+    return `<p class="flx-regle">Cliquez sur un nom pour voir ce que fait la compétence. Niveau visé × 5 EXP, un niveau à la fois. Une nouvelle compétence coûte 5 EXP : il faut l'avoir réussie cette session sans la posséder, ou avoir pris une leçon d'un Quart de jour avec un professeur.</p>
       <table class="flx-t"><thead><tr><th>Compétence</th><th>Niv.</th><th>Coût</th><th></th><th></th></tr></thead><tbody>${lignes}</tbody></table>`;
   }
 
@@ -242,16 +290,18 @@ class Experience extends foundry.applications.api.ApplicationV2 {
   talents(a) {
     const x = exp(a);
     const liste = talents(a).filter((i) => categorie(i) !== "kin").sort((p, q) => p.name.localeCompare(q.name, "fr"));
-    const peuple = talents(a).filter((i) => categorie(i) === "kin").map((i) => H(i.name)).join(", ");
+    const kin = talents(a).filter((i) => categorie(i) === "kin");
+    const peuple = kin.map((i) => H(i.name)).join(", ");
     const lignes = liste.map((i) => {
       const r = Number(i.system.rank) || 1, magie = estMagique(i.name), cout = (r + 1) * 3 * (magie && !this.maitre ? 3 : 1), max = r >= 3;
-      return `<tr><td>${H(i.name)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""} <small>${categorie(i) === "profession" ? "profession" : "général"}</small></td>
+      return `<tr><td>${this.nom(i.uuid, i.name)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""} <small>${categorie(i) === "profession" ? "profession" : "général"}</small></td>
         <td class="flx-c">${r}</td><td class="flx-c">${max ? "–" : cout}</td>
-        <td class="flx-d">${max ? "" : `<button type="button" data-rang="${i.id}" ${x < cout ? "disabled" : ""}>→ ${r + 1}</button>`}</td></tr>`;
+        <td class="flx-d">${max ? "" : `<button type="button" data-rang="${i.id}" ${x < cout ? "disabled" : ""}>→ ${r + 1}</button>`}</td></tr>${this.desc(i.uuid, 4)}`;
     }).join("");
-    return `<p class="flx-regle">Rang visé × 3 EXP (rang 3 au plus). Talents magiques : il faut un maître de rang supérieur, sinon le coût est triplé.${peuple ? ` Le talent de peuple (${peuple}) n'a qu'un rang.` : ""}</p>
+    return `<p class="flx-regle">Cliquez sur un nom pour voir le talent et tous ses rangs. Rang visé × 3 EXP (rang 3 au plus). Talents magiques : il faut un maître de rang supérieur, sinon le coût est triplé.${peuple ? ` Le talent de peuple (${peuple}) n'a qu'un rang.` : ""}</p>
       ${this.maitreCase()}
-      ${liste.length ? `<table class="flx-t"><thead><tr><th>Talent</th><th>Rang</th><th>Coût</th><th></th></tr></thead><tbody>${lignes}</tbody></table>` : `<p class="flx-vide">Aucun talent à monter.</p>`}`;
+      ${liste.length ? `<table class="flx-t"><thead><tr><th>Talent</th><th>Rang</th><th>Coût</th><th></th></tr></thead><tbody>${lignes}</tbody></table>` : `<p class="flx-vide">Aucun talent à monter.</p>`}
+      ${kin.length ? `<h2>Talent de peuple</h2><table class="flx-t"><tbody>${kin.map((i) => `<tr><td>${this.nom(i.uuid, i.name)}</td><td class="flx-d">rang unique</td></tr>${this.desc(i.uuid, 2)}`).join("")}</tbody></table>` : ""}`;
   }
 
   async nouveau(a) {
@@ -263,12 +313,13 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     });
     const ligne = (t) => {
       const magie = estMagique(t.nom), cout = 3 * (magie && !this.maitre ? 3 : 1);
-      return `<tr data-nom="${H(norm(t.nom))}" ${this.filtre && !norm(t.nom).includes(norm(this.filtre)) ? "hidden" : ""}><td>${H(t.nom)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""}</td>
-        <td class="flx-c">${cout}</td><td class="flx-d"><button type="button" data-apprendre="${H(t.uuid)}" ${x < cout ? "disabled" : ""}>Apprendre</button></td></tr>`;
+      const cache = this.filtre && !norm(t.nom).includes(norm(this.filtre)) ? "hidden" : "";
+      return `<tr data-nom="${H(norm(t.nom))}" ${cache}><td>${this.nom(t.uuid, t.nom)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""}</td>
+        <td class="flx-c">${cout}</td><td class="flx-d"><button type="button" data-apprendre="${H(t.uuid)}" ${x < cout ? "disabled" : ""}>Apprendre</button></td></tr>${cache ? "" : this.desc(t.uuid, 3)}`;
     };
     const profs = dispo.filter((t) => t.cat === "profession"), gens = dispo.filter((t) => t.cat !== "profession");
     const avert = prof ? "" : `<p class="flx-avert">Profession non reconnue (« ${H(a.system?.bio?.profession?.value || "vide")} ») : tous les talents de profession sont listés. On ne peut apprendre que ceux de sa profession.</p>`;
-    return `<p class="flx-regle">3 EXP par nouveau talent, au rang 1. Il faut s'entraîner un Quart de jour et réussir un jet d'Esprit (une tentative par Quart de jour) ; avec un professeur, pas de jet. Jamais les talents des autres professions ni des autres peuples.</p>
+    return `<p class="flx-regle">Cliquez sur un nom pour voir le talent et tous ses rangs. 3 EXP par nouveau talent, au rang 1. Il faut s'entraîner un Quart de jour et réussir un jet d'Esprit (une tentative par Quart de jour) ; avec un professeur, pas de jet. Jamais les talents des autres professions ni des autres peuples.</p>
       ${avert}
       <label class="flx-opt"><input type="checkbox" name="professeur" ${this.professeur ? "checked" : ""}> Avec un professeur (pas de jet d'Esprit)</label>
       ${this.maitreCase()}

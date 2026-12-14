@@ -45,3 +45,11 @@
 .flx-don input[type=number] { width: 70px; }
 .flx-chat h3 { font-family: "IM Fell DW Pica SC", Georgia, serif; border-bottom: 1px solid #a00404; margin-bottom: 4px; }
 .flx-chat h3 i { color: #a00404; }
+.flx .flx-nom { cursor: pointer; color: var(--flx-ink); }
+.flx .flx-nom i { width: 10px; color: var(--flx-accent); font-size: 12px; }
+.flx .flx-nom:hover, .flx .flx-nom.ouvert { color: var(--flx-accent); }
+.flx table.flx-t tr.flx-desc td { background: rgba(160, 4, 4, .05); padding: 4px 10px 8px 22px; font-size: 14px; border-left: 2px solid var(--flx-accent); }
+.flx tr.flx-desc p { margin: 3px 0; }
+.flx tr.flx-desc ul { margin: 3px 0 3px 18px; padding: 0; }
+.flx .flx-r { color: var(--flx-accent); } .flx .flx-e { color: var(--flx-ink); }
+.flx .flx-ref { font-size: 12px; color: var(--flx-g6); font-style: italic; text-align: right; }
