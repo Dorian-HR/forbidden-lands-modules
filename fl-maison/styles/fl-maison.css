@@ -1,5 +1,16 @@
 #scene-controls .fl-maison-off, .fl-maison-off { opacity: .35; }
 
-.fl-maison-fenetre .flmz-liste { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
-.fl-maison-fenetre .flmz-liste button { justify-content: flex-start; gap: 8px; text-align: left; font-family: "IM Fell English", serif; font-size: 15px; }
-.fl-maison-fenetre .flmz-liste button i { width: 20px; text-align: center; color: #b22; }
+/* La fenêtre « La Maison » : des rubriques, un bouton par outil sur une seule ligne, le raccourci à droite. */
+.fl-maison-fenetre .window-content { padding: 4px 8px 8px; }
+.fl-maison-fenetre .flmz-liste { display: flex; flex-direction: column; gap: 3px; }
+.fl-maison-fenetre .flmz-rubrique { font-family: "IM Fell DW Pica SC", "IM Fell English", Georgia, serif; font-size: 13px; font-weight: normal;
+  text-transform: uppercase; letter-spacing: 1px; color: #a00404; border: 0; border-bottom: 1px solid rgba(160, 4, 4, .35); margin: 8px 2px 2px; padding: 0 0 2px; }
+.fl-maison-fenetre .flmz-rubrique:first-child { margin-top: 2px; }
+.fl-maison-fenetre .flmz-liste button { display: flex; align-items: center; justify-content: flex-start; gap: 8px; height: auto; min-height: 30px;
+  padding: 3px 8px; line-height: 1.2; text-align: left; font-size: 15px; white-space: nowrap;
+  /* Le système impose ses petites capitales aux boutons : on les retire ici, sinon les noms débordent. */
+  font-family: "IM Fell English", "IM Fell Great Primer", Georgia, serif !important; font-variant: normal !important; text-transform: none !important; letter-spacing: normal !important; }
+.fl-maison-fenetre .flmz-liste button i { flex: 0 0 18px; text-align: center; color: #a00404; font-size: 14px; }
+.fl-maison-fenetre .flmz-nom { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.fl-maison-fenetre .flmz-touche { flex: 0 0 auto; font-family: inherit; font-size: 11px; color: #706a60; background: rgba(0, 0, 0, .06);
+  border: 1px solid rgba(0, 0, 0, .15); border-radius: 3px; padding: 0 4px; box-shadow: none; }
