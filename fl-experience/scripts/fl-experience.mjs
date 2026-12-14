@@ -50,16 +50,25 @@ const PEUPLES = new Set(["adaptation", "adaptive", "paix interieure", "inner pea
 const categorie = (i) => PEUPLES.has(norm(i.name)) ? "kin" : (i.system?.category || "general");
 
 /* ---------- Le catalogue des talents (compendiums + monde) ---------- */
+// Les compendiums contiennent aussi des capacités de monstres ou de PNJ rangées comme « talents » (Ailes…) :
+// on ne garde que les vrais talents de personnage, ceux qui ont des rangs, ou ceux de la liste du Manuel du joueur (p. 60-61).
+const GENERAUX = new Set(["ambidextre", "batisseur", "berserker", "bourreau", "chanceux", "charge percutante", "chasseur", "chef de camp", "combat a cheval",
+  "crochetage", "cuisinier", "defenseur", "empoisonneur", "explorateur", "facteur d arc", "forgeron", "frondeur", "herboriste", "impassible", "impitoyable",
+  "intimidation", "langue de vipere", "maitre des couteaux", "maitre des haches", "maitre des marteaux", "maitre du bouclier", "maitre epeiste", "maitre lancier",
+  "marin", "methodique", "pecheur", "pisteur", "poigne ferme", "preste", "pret a degainer", "pugilat", "reflexes fulgurants", "resistance a la douleur",
+  "sixieme sens", "stabilite", "tailleur", "tanneur", "tir rapide", "tireur d elite", "tueur de dragons", "vaillance"]);
+const aDesRangs = (desc) => /(rang|rank)\s*[123]/i.test(String(desc ?? "").replace(/<[^>]+>/g, " "));
+const talentDePersonnage = (nom, desc) => GENERAUX.has(norm(nom)) || !!professionDuTalent(nom) || PEUPLES.has(norm(nom)) || aDesRangs(desc);
 let catalogue = null;
 async function chargerCatalogue() {
   if (catalogue) return catalogue;
   const vus = new Map();
   const ajouter = (nom, uuid, cat) => { const k = norm(nom); if (k && !vus.has(k)) vus.set(k, { nom, uuid, cat: PEUPLES.has(k) ? "kin" : (cat || "general") }); };
-  for (const i of game.items.filter((i) => i.type === "talent")) ajouter(i.name, i.uuid, categorie(i));
+  for (const i of game.items.filter((i) => i.type === "talent" && talentDePersonnage(i.name, i.system?.description))) ajouter(i.name, i.uuid, categorie(i));
   for (const p of game.packs.filter((p) => p.documentName === "Item")) {
     try {
-      const index = await p.getIndex({ fields: ["type", "system.category"] });
-      for (const e of index) if (e.type === "talent") ajouter(e.name, e.uuid ?? `Compendium.${p.collection}.Item.${e._id}`, e.system?.category);
+      const index = await p.getIndex({ fields: ["type", "system.category", "system.description"] });
+      for (const e of index) if (e.type === "talent" && talentDePersonnage(e.name, e.system?.description)) ajouter(e.name, e.uuid ?? `Compendium.${p.collection}.Item.${e._id}`, e.system?.category);
     } catch (e) { console.warn(`${MOD} | compendium ${p.collection} illisible`, e); }
   }
   catalogue = [...vus.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
