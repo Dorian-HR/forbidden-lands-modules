@@ -18,31 +18,42 @@ async function centrerTuiles() {
 }
 
 const OUTILS = [
-  ["fl-temps", "Le Temps des Contrées", "fa-solid fa-hourglass-half", () => globalThis.FLTemps?.togglePanel?.()],
+  ["fl-temps", "Le Temps des Contrées", "fa-solid fa-hourglass-half", () => globalThis.FLTemps?.togglePanel?.(), false, "Maj+T"],
   ["fl-temps", "L'Almanach", "fa-solid fa-book-atlas", () => globalThis.FLTemps?.showAlmanac?.()],
   [null, "Centrer les tuiles sur la grille", "fa-solid fa-crosshairs", () => centrerTuiles(), true],
   ["fl-toxicite", "Toxicité : poisons et maladies", "fa-solid fa-flask", () => globalThis.FLToxicite?.open?.()],
-  ["fl-regles", "Rappel des règles", "fa-solid fa-scroll", () => globalThis.FLRegles?.open?.()],
-  ["fl-lieux", "Bruitages en un clic", "fa-solid fa-volume-high", () => globalThis.flLieux?.bruitages?.(), true],
-  ["fl-lieux", "Ambiances et musique", "fa-solid fa-landmark", () => globalThis.flLieux?.open?.(), true],
-  ["fl-campagne", "Suivi de campagne", "fa-solid fa-feather", () => globalThis.flCampagne?.open?.(), true],
-  ["journal-de-groupe", "Journal de groupe", "fa-solid fa-book-open", () => globalThis.JournalDeGroupe?.open?.()],
-  ["fl-compagnons", "Compagnons de route", "fa-solid fa-people-group", () => globalThis.FLCompagnons?.open?.()],
-  ["fl-marchand", "Le Marchand", "fa-solid fa-scale-balanced", () => globalThis.FLMarchand?.open?.()],
-  ["fl-villages", "Villages et comptoirs", "fa-solid fa-house-chimney", () => globalThis.FLVillages?.open?.(), true],
-  ["fl-pieges", "Pièges et énigmes", "fa-solid fa-puzzle-piece", () => globalThis.FLPieges?.open?.(), true],
-  ["fl-savoir", "Ce que savent les PJ", "fa-solid fa-book-bookmark", () => globalThis.FLSavoir?.open?.()],
+  ["fl-regles", "Rappel des règles", "fa-solid fa-scroll", () => globalThis.FLRegles?.open?.(), false, "Alt/⌥+R"],
+  ["reforged-power-sorts-fr", "Sorts de Reforged Power", "fa-solid fa-wand-sparkles", () => game.packs.get("reforged-power-sorts-fr.sorts-reforged-power")?.render(true)],
+  ["reforged-power-sorts-fr", "Guide de la magie", "fa-solid fa-hat-wizard", () => game.packs.get("reforged-power-sorts-fr.guide-magie")?.render(true)],
+  ["fl-savoir", "Ce que savent les PJ", "fa-solid fa-book-bookmark", () => globalThis.FLSavoir?.open?.(), false, "Alt/⌥+S"],
+  ["fl-lieux", "Bruitages en un clic", "fa-solid fa-volume-high", () => globalThis.flLieux?.bruitages?.(), true, "Maj+B"],
+  ["fl-lieux", "Ambiances et musique", "fa-solid fa-landmark", () => globalThis.flLieux?.open?.(), true, "Maj+L"],
+  ["fl-campagne", "Suivi de campagne", "fa-solid fa-feather", () => globalThis.flCampagne?.open?.(), true, "Alt/⌥+C"],
+  ["fl-cornechamps", "Cornechamps : le scénario", "fa-solid fa-wheat-awn", () => cornechamps(), true],
+  ["journal-de-groupe", "Journal de groupe", "fa-solid fa-book-open", () => globalThis.JournalDeGroupe?.open?.(), false, "Maj+J"],
+  ["fl-compagnons", "Compagnons de route", "fa-solid fa-people-group", () => globalThis.FLCompagnons?.open?.(), false, "Alt/⌥+K"],
+  ["fl-marchand", "Le Marchand", "fa-solid fa-scale-balanced", () => globalThis.FLMarchand?.open?.(), false, "Alt/⌥+M"],
+  ["fl-villages", "Villages et comptoirs", "fa-solid fa-house-chimney", () => globalThis.FLVillages?.open?.(), true, "Alt/⌥+V"],
+  ["fl-pieges", "Pièges et énigmes", "fa-solid fa-puzzle-piece", () => globalThis.FLPieges?.open?.(), true, "Alt/⌥+P"],
   ["fl-encyclopedie", "Encyclopédie du MJ", "fa-solid fa-book-skull", () => game.packs.get("fl-encyclopedie.encyclopedie")?.render(true), true],
-  ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true],
-  ["fl-actions", "Barre d'actions", "fa-solid fa-hand-fist", () => globalThis.flActions?.render?.()],
+  ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true, "Alt/⌥+D"],
+  ["fl-actions", "Barre d'actions", "fa-solid fa-hand-fist", () => globalThis.flActions?.render?.(), false, "Maj+H"],
   ["fl-effets", "Écouter les sons des effets", "fa-solid fa-volume-high", () => menu("fl-effets.ecouter")],
   [null, "Réglages des modules", "fa-solid fa-gears", () => (game.settings.sheet ?? new foundry.applications.settings.SettingsConfig()).render(true), true]
 ];
+/** Le journal du scénario de Cornechamps : l'ouvre s'il est installé, sinon propose de l'installer. */
+async function cornechamps() {
+  const j = game.journal.find((x) => x.getFlag?.("fl-cornechamps", "cree"));
+  if (j) return j.sheet.render(true);
+  const DV = foundry.applications.api.DialogV2;
+  if (await DV.confirm({ window: { title: "Cornechamps" }, content: "<p>Le scénario n'est pas encore installé dans ce monde. L'installer maintenant ?</p>" })) await globalThis.FLCornechamps?.installer?.();
+}
 function menu(cle) { const m = game.settings.menus.get(cle); if (m) new m.type().render(true); }
 
 /** Les outils accessibles à cet utilisateur, prêts à afficher. */
 function liste() {
-  return OUTILS.map(([id, title, icon, action, mj], i) => {
+  return OUTILS.map(([id, nom, icon, action, mj, touche], i) => {
+    const title = touche ? `${nom} (${touche})` : nom;
     if (mj && !game.user.isGM) return null;
     const on = !id || actif(id);
     return { i, on, icon, title: on ? title : `${title} (${game.modules.get(id) ? "module non activé" : "module non installé"})`,
@@ -52,7 +63,7 @@ function liste() {
 
 /** Petite fenêtre « La Maison » : un bouton par module, toujours accessible depuis l'onglet des jetons. */
 class Maison extends foundry.applications.api.ApplicationV2 {
-  static DEFAULT_OPTIONS = { id: "fl-maison-fenetre", classes: ["fl-maison-fenetre"], window: { title: "La Maison", icon: "fa-solid fa-house" }, position: { width: 300, height: "auto" } };
+  static DEFAULT_OPTIONS = { id: "fl-maison-fenetre", classes: ["fl-maison-fenetre"], window: { title: "La Maison (Alt/⌥+H)", icon: "fa-solid fa-house" }, position: { width: 300, height: "auto" } };
   async _renderHTML() {
     const el = document.createElement("div"); el.className = "flmz-liste";
     for (const o of liste()) {
@@ -73,7 +84,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
     selection: { name: "selection", order: 0, title: "Sélectionner les jetons", icon: "fa-solid fa-expand", visible: true }
   };
   for (const o of liste()) tools[`outil-${o.i}`] = { name: `outil-${o.i}`, order: o.i + 1, title: o.title, icon: o.on ? o.icon : `${o.icon} fl-maison-off`, button: true, visible: true, onChange: () => o.run() };
-  console.log("fl-maison 1.3 | boutons :", OUTILS.map(([id]) => `${id ?? "réglages"}=${id ? (actif(id) ? "actif" : game.modules.get(id) ? "inactif" : "absent") : "ok"}`).join(", "));
+  console.log("fl-maison 1.9 | boutons :", OUTILS.map(([id]) => `${id ?? "réglages"}=${id ? (actif(id) ? "actif" : game.modules.get(id) ? "inactif" : "absent") : "ok"}`).join(", "));
   controls.maison = {
     name: "maison", order: 99, title: "Maison : nos modules Forbidden Lands", icon: "fa-solid fa-house", visible: true,
     activeTool: "selection", tools,

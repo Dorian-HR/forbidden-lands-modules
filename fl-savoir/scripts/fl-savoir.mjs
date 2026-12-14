@@ -81,6 +81,7 @@ class MenuInstaller extends foundry.applications.api.ApplicationV2 {
 }
 
 Hooks.once("init", () => {
+  game.keybindings.register(MOD, "ouvrir", { name: "Ouvrir Ce que savent les PJ", editable: [{ key: "KeyS", modifiers: ["Alt"] }], onDown: () => { ouvrir(); return true; } });
   game.settings.register(MOD, "installe", { scope: "world", config: false, type: Number, default: 0 });
   game.settings.registerMenu(MOD, "installer", { name: "Journaux", label: "Ouvrir / installer",
     hint: "Installe ou met à jour les journaux : le savoir commun, une fiche par PJ, et le vrai et le faux pour le MJ.",
