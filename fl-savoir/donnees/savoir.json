@@ -1,6 +1,6 @@
 {
  "format": "fl-savoir",
- "version": 8,
+ "version": 9,
  "dossier": "Ce que savent les PJ",
  "journaux": [
   {
@@ -9,7 +9,7 @@
    "pages": [
     {
      "name": "À lire d'abord",
-     "html": "<h2>Ce que savent les gens du Corvan</h2><p>Voici ce qu'on raconte dans les villages du Corvan, à la veillée ou au marché. Pendant près de trois siècles, la Brume Écarlate a empêché tout voyage : on ne s'éloignait jamais à plus d'une demi-journée de chez soi. L'histoire du pays n'a survécu que sous forme d'histoires, souvent déformées. Ce sont des croyances, pas des certitudes.</p>"
+     "html": "<h2>Ce que savent les gens du Corvan</h2><p>Voici ce qu'on raconte dans les villages du Corvan, à la veillée ou au marché. Pendant près de trois siècles, la Brume Écarlate a empêché tout voyage : on ne s'éloignait jamais à plus d'une demi-journée de chez soi. Ce qu'on sait du passé, on le tient des anciens.</p>"
     },
     {
      "name": "Le partage du monde",
@@ -79,7 +79,7 @@
    "pages": [
     {
      "name": "Naëlor",
-     "html": "<h2>Naëlor</h2><p class=\"fls-sous\">Demi-elfe, druide guérisseur de Cornechamps</p><p>Tu as soigné des générations de villageois. On vient te voir pour une fièvre, un enfant qui ne naît pas, une bête malade, et on te raconte tout.</p><p>Celle qui t'a tout appris, la guérisseuse du village avant toi, t'a transmis les plantes, les bêtes, les sortilèges et les histoires du pays, jusqu'à ce qu'elle disparaisse dans la Brume. Certaines de ces histoires sont vraies, d'autres non. Tu ne sais pas toujours lesquelles.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+     "html": "<h2>Naëlor</h2><p class=\"fls-sous\">Demi-elfe, druide guérisseur de Cornechamps</p><p>Tu as soigné des générations de villageois. On vient te voir pour une fièvre, un enfant qui ne naît pas, une bête malade, et on te raconte tout.</p><p>Celle qui t'a tout appris, la guérisseuse du village avant toi, t'a transmis les plantes, les bêtes, les sortilèges et les histoires du pays, jusqu'à ce qu'elle disparaisse dans la Brume.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
     },
     {
      "name": "Les Sœurs du Corbeau",
@@ -121,7 +121,7 @@
    "pages": [
     {
      "name": "Aërin",
-     "html": "<h2>Aërin</h2><p class=\"fls-sous\">Demi-elfe, disciple de Naëlor</p><p>Naëlor t'a élevé et t'a tout appris. Tu as lu tous ses livres, et tu passes tes journées à les recopier. Tu connais les chroniques d'autrefois mieux que la plupart des gens. Le peu que tu as eu le temps de lire dans les livres de la bourgade abandonnée, avant que Naëlor te retrouve, ne t'a jamais quitté.</p><p>Et parce que tu veux partir plus que tout, tu as interrogé chaque voyageur qui passait par Cornechamps depuis que la Brume s'est levée : marchands, colporteurs, soldats, pèlerins. Ils t'ont raconté le monde de dehors. Ils n'avaient pas toujours raison.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+     "html": "<h2>Aërin</h2><p class=\"fls-sous\">Demi-elfe, disciple de Naëlor</p><p>Naëlor t'a élevé et t'a tout appris. Tu as lu tous ses livres, et tu passes tes journées à les recopier. Tu connais les chroniques d'autrefois mieux que la plupart des gens. Le peu que tu as eu le temps de lire dans les livres de la bourgade abandonnée, avant que Naëlor te retrouve, ne t'a jamais quitté.</p><p>Et parce que tu veux partir plus que tout, tu as interrogé chaque voyageur qui passait par Cornechamps depuis que la Brume s'est levée : marchands, colporteurs, soldats, pèlerins. Ils t'ont raconté le monde de dehors.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
     },
     {
      "name": "Les demi-elfes",
@@ -191,7 +191,7 @@
    "pages": [
     {
      "name": "Orya",
-     "html": "<h2>Orya</h2><p class=\"fls-sous\">Élevé par la doyenne d'un village humain</p><p>La doyenne qui t'a recueilli te gardait presque toujours enfermé chez elle. Personne au village ne te parlait vraiment : les histoires qu'on se raconte à la veillée, on ne te les a jamais racontées. Mais sa maison abritait une immense bibliothèque. Tu y as appris les langues anciennes, les noms oubliés, et l'histoire d'un monde que tu ne pensais jamais voir.</p><p>Ce que tu sais vient donc des livres, surtout des chroniques de guerre. Elles sont précises sur les dates et les batailles. Elles ont été écrites par des humains.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+     "html": "<h2>Orya</h2><p class=\"fls-sous\">Élevé par la doyenne d'un village humain</p><p>La doyenne qui t'a recueilli te gardait presque toujours enfermé chez elle. Personne au village ne te parlait vraiment : les histoires qu'on se raconte à la veillée, on ne te les a jamais racontées. Mais sa maison abritait une immense bibliothèque. Tu y as appris les langues anciennes, les noms oubliés, et l'histoire d'un monde que tu ne pensais jamais voir.</p><p>Ce que tu sais vient donc des livres, surtout des chroniques de guerre.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
     },
     {
      "name": "Le partage du monde",
@@ -207,7 +207,7 @@
     },
     {
      "name": "La Femme de Fer",
-     "html": "<h2>La Femme de Fer</h2><p>Les chroniques de l'Église de la Rouille font de Téramalda une sainte : brûlée vive dans son armure par un seigneur nain, à Lumra, elle se serait relevée au milieu des braises par la grâce du Rouillé. Tu n'as jamais su si c'était une histoire pieuse ou un fait.</p>"
+     "html": "<h2>La Femme de Fer</h2><p>Les chroniques de l'Église de la Rouille font de Téramalda une sainte : brûlée vive dans son armure par un seigneur nain, à Lumra, elle se serait relevée au milieu des braises par la grâce du Rouillé.</p>"
     },
     {
      "name": "Les guerres, dans l'ordre",
@@ -255,7 +255,7 @@
     },
     {
      "name": "Les monstres fabriqués",
-     "html": "<h2>Les monstres fabriqués</h2><p>Un vieux traité de la bibliothèque décrivait les minotaures, les harpies et les manticores comme des créatures fabriquées par un sorcier, à partir de prisonniers. Tu l'avais lu comme une fable.</p>"
+     "html": "<h2>Les monstres fabriqués</h2><p>Un vieux traité de la bibliothèque décrivait les minotaures, les harpies et les manticores comme des créatures fabriquées par un sorcier, à partir de prisonniers.</p>"
     },
     {
      "name": "Le cœur des elfes",
@@ -269,7 +269,7 @@
    "pages": [
     {
      "name": "Jhaën",
-     "html": "<h2>Jhaën</h2><p class=\"fls-sous\">Elfe très ancien, réveillé il y a environ six ans</p><p>Tu te souviens d'un Corvan que personne d'autre ne connaît : celui d'avant ton long sommeil, il y a peut-être deux mille ans. Ce souvenir est vrai, mais il n'a plus grand-chose à voir avec le monde d'aujourd'hui. Depuis ton réveil, tu as appris le reste sur la route et dans une compagnie de soldats, par bribes, sans jamais oser poser trop de questions.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+     "html": "<h2>Jhaën</h2><p class=\"fls-sous\">Elfe très ancien, réveillé il y a environ six ans</p><p>Tu te souviens d'un Corvan que personne d'autre ne connaît : celui d'avant ton long sommeil, il y a peut-être deux mille ans. Mais le monde a bien changé depuis. Depuis ton réveil, tu as appris le reste sur la route et dans une compagnie de soldats, par bribes, sans jamais oser poser trop de questions.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
     },
     {
      "name": "Le partage du monde",
@@ -351,7 +351,7 @@
     },
     {
      "name": "La Femme de Fer",
-     "html": "<h2>La Femme de Fer</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Quand le vent sent la chair brûlée, il faut fuir. C'est la Femme de Fer, une sainte du Rouillé que les nains ont fait rôtir dans son armure. Elle ne meurt pas et elle cherche encore des ennemis à tuer.</li><li><b>Orya.</b> Les chroniques de l'Église de la Rouille font de Téramalda une sainte : brûlée vive dans son armure par un seigneur nain, à Lumra, elle se serait relevée au milieu des braises par la grâce du Rouillé. Tu n'as jamais su si c'était une histoire pieuse ou un fait.</li><li><b>Aërin.</b> On t'a raconté que son dieu a répondu à ses prières au milieu des braises, et qu'elle s'est relevée. Tu te demandes ce qu'on peut obtenir d'un dieu quand on lui offre assez.</li></ul><h3>Ce qui est vrai</h3><p>Téramalda, ferronne de l'Église de la Rouille, a mené la croisade de 800. En 820-821, elle a marché sur les mines naines de Lumra et y a été capturée. Le seigneur nain Garmar Quatrebarbes l'a fait jeter sur des charbons ardents dans son armure. L'armure s'est libérée de ses chaînes, elle s'est relevée et a tué Garmar et ses gardes. Depuis, elle erre dans le Corvan et cherche des ennemis à massacrer. Quand le vent souffle dans le bon sens, on sent l'odeur de sa chair brûlée. Certains disent que le Rouillé s'est incarné dans l'armure. Le Châtiment du Corbeau précise qu'une pointe de fer magique plantée dans sa poitrine la maintient en vie.</p><p class=\"fls-source\">Source : Guide du MJ p. 23-24 ; Le Châtiment du Corbeau p. 41.</p>"
+     "html": "<h2>La Femme de Fer</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Quand le vent sent la chair brûlée, il faut fuir. C'est la Femme de Fer, une sainte du Rouillé que les nains ont fait rôtir dans son armure. Elle ne meurt pas et elle cherche encore des ennemis à tuer.</li><li><b>Orya.</b> Les chroniques de l'Église de la Rouille font de Téramalda une sainte : brûlée vive dans son armure par un seigneur nain, à Lumra, elle se serait relevée au milieu des braises par la grâce du Rouillé.</li><li><b>Aërin.</b> On t'a raconté que son dieu a répondu à ses prières au milieu des braises, et qu'elle s'est relevée. Tu te demandes ce qu'on peut obtenir d'un dieu quand on lui offre assez.</li></ul><h3>Ce qui est vrai</h3><p>Téramalda, ferronne de l'Église de la Rouille, a mené la croisade de 800. En 820-821, elle a marché sur les mines naines de Lumra et y a été capturée. Le seigneur nain Garmar Quatrebarbes l'a fait jeter sur des charbons ardents dans son armure. L'armure s'est libérée de ses chaînes, elle s'est relevée et a tué Garmar et ses gardes. Depuis, elle erre dans le Corvan et cherche des ennemis à massacrer. Quand le vent souffle dans le bon sens, on sent l'odeur de sa chair brûlée. Certains disent que le Rouillé s'est incarné dans l'armure. Le Châtiment du Corbeau précise qu'une pointe de fer magique plantée dans sa poitrine la maintient en vie.</p><p class=\"fls-source\">Source : Guide du MJ p. 23-24 ; Le Châtiment du Corbeau p. 41.</p>"
     },
     {
      "name": "Les guerres contre le Sud",
@@ -435,7 +435,7 @@
     },
     {
      "name": "Les monstres fabriqués",
-     "html": "<h2>Les monstres fabriqués</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Orya.</b> Un vieux traité de la bibliothèque décrivait les minotaures, les harpies et les manticores comme des créatures fabriquées par un sorcier, à partir de prisonniers. Tu l'avais lu comme une fable.</li><li><b>Aërin.</b> Le peu que tu as lu dans les livres de la bourgade abandonnée parlait de mêler la chair d'un homme et celle d'une bête par le sang. Tu n'as pas eu le temps d'en lire plus.</li></ul><h3>Ce qui est vrai</h3><p>Entre 869 et 874, Zygofer, Merigall et Thérania ont mené des expériences sur des criminels et des prisonniers de guerre. Ils ont créé des hybrides mi-humains mi-animaux, avec des traits démoniaques : minotaures, harpies, manticores. Ces abominations étaient si sauvages qu'elles ont fui et chassent depuis sans distinction. Plus tard, d'autres créatures se sont échappées des laboratoires de Zytéra.</p><p class=\"fls-source\">Source : Guide du MJ p. 29, 33.</p>"
+     "html": "<h2>Les monstres fabriqués</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Orya.</b> Un vieux traité de la bibliothèque décrivait les minotaures, les harpies et les manticores comme des créatures fabriquées par un sorcier, à partir de prisonniers.</li><li><b>Aërin.</b> Le peu que tu as lu dans les livres de la bourgade abandonnée parlait de mêler la chair d'un homme et celle d'une bête par le sang. Tu n'as pas eu le temps d'en lire plus.</li></ul><h3>Ce qui est vrai</h3><p>Entre 869 et 874, Zygofer, Merigall et Thérania ont mené des expériences sur des criminels et des prisonniers de guerre. Ils ont créé des hybrides mi-humains mi-animaux, avec des traits démoniaques : minotaures, harpies, manticores. Ces abominations étaient si sauvages qu'elles ont fui et chassent depuis sans distinction. Plus tard, d'autres créatures se sont échappées des laboratoires de Zytéra.</p><p class=\"fls-source\">Source : Guide du MJ p. 29, 33.</p>"
     },
     {
      "name": "Les hommes-loups",
