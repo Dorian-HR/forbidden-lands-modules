@@ -1,0 +1,83 @@
+/* Forbidden Lands – Ce que savent les PJ : mise en page des journaux, reprise du système Forbidden Lands
+   (papier, encre noire, rouge sang, polices IM Fell, cadres encrés du système installé). */
+.fls-page {
+  --fls-ink: var(--color-theme-text, #222020);
+  --fls-paper: var(--color-theme-background, #fff);
+  --fls-accent: var(--color-theme-accent, #a00404);
+  --fls-g2: var(--color-theme-gray-200, #dddddd);
+  --fls-g6: var(--color-theme-gray-600, #707070);
+  --fls-sand: var(--color-theme-alt-1000, #bcb192);
+  --fls-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --fls-title: "IM Fell Three Line Pica", "IM Fell DW Pica", Georgia, serif;
+  --fls-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  --fls-ui: Author, Signika, "Helvetica Neue", sans-serif;
+  font-family: var(--fls-text); font-size: 15px; line-height: 1.45; color: var(--fls-ink);
+}
+.fls-page h2 { font-family: var(--fls-title); font-size: 20px; text-transform: uppercase; text-align: center; border: 0; margin: 16px 0 6px; color: var(--fls-ink); }
+.fls-page h2::after {
+  content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
+}
+.fls-page h3 { font-family: var(--fls-head); font-size: 16px; text-transform: uppercase; letter-spacing: .4px; color: var(--fls-accent); border: 0; margin: 4px 0; }
+.fls-page h4 { font-family: var(--fls-ui); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--fls-g6); border: 0; margin: 0 0 4px; }
+.fls-page p { text-align: justify; margin: 6px 0; }
+.fls-page .fls-petit { font-size: 13.5px; color: var(--fls-g6); }
+.fls-page ul { margin: 4px 0 8px; padding-left: 20px; list-style-type: "✥  "; }
+.fls-page ul li { margin: 4px 0; }
+.fls-page ul li::marker { color: var(--fls-accent); }
+.fls-encart {
+  margin: 12px 0; padding: 8px 14px; background: color-mix(in srgb, var(--fls-sand) 14%, var(--fls-paper));
+  border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+.fls-encart.fls-read { background: color-mix(in srgb, var(--fls-sand) 24%, var(--fls-paper)); }
+.fls-encart.fls-read p { font-size: 16px; }
+.fls-encart.fls-read h4 { color: var(--fls-accent); }
+.fls-encart.fls-tuto { background: color-mix(in srgb, var(--fls-sand) 6%, var(--fls-paper)); border-left: 3px solid var(--fls-ink); }
+.fls-encart.fls-quete h4 { color: var(--fls-accent); }
+.fls-encart.fls-stat { background: transparent; }
+.fls-page table.fls-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 8px 0; font-size: 14px; }
+.fls-page .fls-table :is(thead, tbody, tr) { background: transparent; border: 0; }
+.fls-page .fls-table th { text-align: left; padding: 5px 8px; font-family: var(--fls-ui); font-size: 12px; text-transform: uppercase; color: var(--fls-ink); background: transparent; border: 0; border-bottom: 2px solid var(--fls-ink); text-shadow: none; }
+.fls-page .fls-table td { padding: 5px 8px; vertical-align: top; border: 0; border-bottom: 1px solid var(--fls-g2); color: var(--fls-ink); }
+.fls-page .fls-table.fls-legende td:first-child { width: 2em; font-family: var(--fls-head); color: var(--fls-accent); }
+.fls-page .fls-carte { text-align: center; }
+.fls-page .fls-carte img {
+  max-width: 100%; height: auto; border: 6px solid transparent;
+  border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
+}
+
+/* 1.0.1 : le système met les listes et l'italique des journaux en majuscules sur une ligne ;
+   on rend au texte du scénario un aspect normal, et un fond papier lisible en thème sombre comme clair. */
+.fls-page { background: #f7f4ee; color: #222020 !important; padding: 6px 14px; border-radius: 2px; }
+.fls-page :is(p, li, td, th, i, em, b, strong, u) {
+  white-space: normal !important; text-transform: none !important; overflow-wrap: break-word !important;
+  text-overflow: clip !important; overflow: visible !important; max-width: none !important;
+}
+.fls-page :is(p, li, td) { font-family: var(--fls-text) !important; font-size: 15px !important; color: #222020 !important; letter-spacing: normal !important; }
+.fls-page :is(i, em) { font-family: inherit !important; font-style: italic !important; color: inherit !important; text-decoration: none !important; }
+.fls-page u { text-decoration: underline; }
+.fls-page :is(h2) { color: #222020 !important; }
+.fls-page h3 { color: #a00404 !important; }
+.fls-page h4 { color: #707070 !important; }
+.fls-page .fls-table th { color: #222020 !important; font-family: var(--fls-ui) !important; text-transform: uppercase !important; }
+.fls-page .fls-petit { color: #707070 !important; font-size: 13.5px !important; }
+
+/* Ce que savent les PJ : sous-titre, notes, verdicts, légendes, tableau, fenêtre. */
+.fls-page .fls-sous { text-align: center; font-style: italic; color: #707070 !important; }
+.fls-page .fls-note, .fls-page .fls-source { font-size: 13px !important; color: #707070 !important; font-style: italic; text-align: left; }
+.fls-page .fls-legende { margin: 10px 0; padding: 8px 14px; background: color-mix(in srgb, #bcb192 24%, #f7f4ee);
+  border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat; }
+.fls-page .fls-legende p { font-size: 16px !important; font-style: italic; }
+.fls-page .fls-verdict { text-align: center !important; font-family: var(--fls-head) !important; font-size: 15px !important; text-transform: uppercase !important; letter-spacing: .6px; margin: 0 0 10px; }
+.fls-page .fls-mini { font-family: var(--fls-ui); font-size: 11px; text-transform: uppercase; white-space: nowrap; }
+.fls-page :is(.fls-verdict, .fls-mini).fls-vrai { color: #2f5d2a !important; }
+.fls-page :is(.fls-verdict, .fls-mini).fls-faux { color: #a00404 !important; }
+.fls-page :is(.fls-verdict, .fls-mini).fls-partie { color: #8a5a00 !important; }
+.fls-page :is(.fls-verdict, .fls-mini).fls-flou { color: #707070 !important; }
+.fls-page .fls-table td.fls-c { text-align: center; color: #a00404 !important; width: 3.5em; }
+.fls-page .fls-table th { font-size: 11px !important; }
+.fl-savoir-fenetre .fls-liste { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
+.fl-savoir-fenetre .fls-liste button { justify-content: flex-start; gap: 8px; text-align: left; font-family: "IM Fell English", serif; font-size: 15px; }
+.fl-savoir-fenetre .fls-liste button i { width: 20px; text-align: center; color: #b22; }
+.fl-savoir-fenetre .fls-liste button.fls-installer { margin-top: 6px; font-family: inherit; font-size: 13px; }
+.fl-savoir-fenetre .fls-liste p { margin: 4px; font-style: italic; }

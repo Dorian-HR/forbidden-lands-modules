@@ -1,0 +1,339 @@
+{
+ "format": "fl-savoir",
+ "version": 1,
+ "dossier": "Ce que savent les PJ",
+ "journaux": [
+  {
+   "nom": "Ce que savent les gens du Corvan",
+   "joueurs": true,
+   "pages": [
+    {
+     "name": "À lire d'abord",
+     "html": "<h2>Ce que savent les gens du Corvan</h2><p>Voici ce qu'on raconte dans les villages du Corvan, à la veillée ou au marché. Pendant près de trois siècles, la Brume Écarlate a empêché tout voyage : on ne s'éloignait jamais à plus d'une demi-journée de chez soi. L'histoire du pays n'a survécu que sous forme d'histoires, souvent déformées. Ce sont des croyances, pas des certitudes.</p>"
+    },
+    {
+     "name": "Le partage du monde",
+     "html": "<h2>Le partage du monde</h2><p>Au commencement, le Corbeau a guidé les premiers hommes par-delà la mer. Il a soulevé les montagnes pour couper la terre en deux : le nord aux elfes et aux nains, le sud aux humains. C'est ce jour-là que commence le compte des années, « après la Fracture ». Beaucoup disent que nos ancêtres ont débarqué ici même, au Corvan.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les Ailanders et les Sœurs du Corbeau",
+     "html": "<h2>Les Ailanders et les Sœurs du Corbeau</h2><p>Nos ancêtres vivaient au sud, où on les persécutait à cause de leur foi. Les Sœurs du Corbeau les ont menés à travers les montagnes, par des chemins secrets que le Corbeau leur montrait. Les elfes et les nains les ont laissés s'installer. Depuis, les Sœurs aident les villages : les récoltes, les naissances, les fièvres.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les orques",
+     "html": "<h2>Les orques</h2><p>Les orques ont été pétris dans la boue pour servir les elfes et les nains. Ce sont des pillards sans foi ni loi, qui ne vivent que pour la guerre.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les cavaliers et le Cornu",
+     "html": "<h2>Les cavaliers et le Cornu</h2><p>Les cavaliers aux cheveux de feu sont venus de l'ouest, par un col des montagnes, chercher de l'or. Leurs chevaux sont nés du volcan du Cornu, avec des crinières de flammes. C'est pour ça que, pour leurs fêtes, ils allument de grands brasiers.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "L'or maudit",
+     "html": "<h2>L'or maudit</h2><p>L'or porte malheur. Celui qui en garde chez lui attire la mort et les voleurs. Les vieux disent qu'il y a quelque part dans les montagnes des mines d'or abandonnées, pleines de trésors, mais que personne n'en revient.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "La Femme de Fer",
+     "html": "<h2>La Femme de Fer</h2><p>Quand le vent sent la chair brûlée, il faut fuir. C'est la Femme de Fer, une sainte du Rouillé que les nains ont fait rôtir dans son armure. Elle ne meurt pas et elle cherche encore des ennemis à tuer.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les guerres contre le Sud",
+     "html": "<h2>Les guerres contre le Sud</h2><p>Il y a longtemps, les gens du Sud sont venus avec de grandes armées pour voler nos terres. Ils ont brûlé les Sœurs du Corbeau. Les elfes et les nains ont lâché les orques sur eux, puis ils se sont enfuis dans le nord. Les gens du Sud ont fini par repartir chez eux.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Zygofer, le sorcier",
+     "html": "<h2>Zygofer, le sorcier</h2><p>Zygofer était un sorcier fou venu du Sud. Il a ouvert les portes de l'enfer et lâché les démons sur le monde. Il est mort depuis des siècles.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Zytéra",
+     "html": "<h2>Zytéra</h2><p>Zytéra est le prophète du Rouillé. Les Frères disent qu'il veille sur le pays et le protège des démons, et qu'il faut lui en être reconnaissant.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les Frères du Rouillé",
+     "html": "<h2>Les Frères du Rouillé</h2><p>Les Frères du Rouillé nous protègent des orques et des bêtes. En échange, il faut payer le tribut et donner ce qu'ils demandent, sinon la récolte pourrit. Le fer rouillé éloigne les démons.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "La Brume Écarlate",
+     "html": "<h2>La Brume Écarlate</h2><p>La Brume Écarlate était le souffle de la déesse Hème, envoyé pour punir les impies. Ceux qui s'y aventuraient la nuit disparaissaient. Seuls les vrais croyants du Rouillé pouvaient la traverser.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Rester chez soi",
+     "html": "<h2>Rester chez soi</h2><p>Tant qu'on restait chez soi, la Brume ne pouvait rien contre nous. Elle ne prenait que les voyageurs et les étrangers. C'est pour ça qu'on ne s'éloignait jamais à plus d'une demi-journée, pour être rentré avant la nuit.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Pourquoi la Brume est partie",
+     "html": "<h2>Pourquoi la Brume est partie</h2><p>La Brume s'est levée il y a cinq ans. Pour les fidèles du Corbeau, c'est le dieu qui a enfin entendu nos prières. Pour les Frères du Rouillé, Hème a retiré son souffle, et elle reviendra si l'on cesse de lui obéir.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Au-delà des montagnes du sud",
+     "html": "<h2>Au-delà des montagnes du sud</h2><p>Au-delà des montagnes du sud, il n'y a plus rien. Le monde s'arrête là. Tous ceux qui vivaient de l'autre côté sont morts depuis longtemps.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Le barde aux yeux d'or",
+     "html": "<h2>Le barde aux yeux d'or</h2><p>Les enfants qui naissent avec des yeux d'or sont marqués. On dit que leur père, ou leur mère, est un étranger trop beau qui passe une nuit au village et disparaît au matin.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Le Boucher de Vond",
+     "html": "<h2>Le Boucher de Vond</h2><p>À l'ouest, dans la vieille forteresse de Vond, règne le Boucher, un démon gros comme une colline. Les gens que les Frères du Rouillé emmènent pour le sacrifice finissent dans son ventre.</p><p class=\"fls-note\">Ce qu'on raconte. Ce n'est pas forcément la vérité.</p>"
+    }
+   ]
+  },
+  {
+   "nom": "Ce que sait Naëlor",
+   "joueurs": true,
+   "pages": [
+    {
+     "name": "Naëlor",
+     "html": "<h2>Naëlor</h2><p class=\"fls-sous\">Demi-elfe, druide guérisseur de Cornechamps</p><p>Tu as soigné des générations de villageois. On vient te voir pour une fièvre, un enfant qui ne naît pas, une bête malade, et on te raconte tout. Ce que tu sais, tu le tiens des anciens, des malades et des voyageurs, et de ce que les plantes et les bêtes t'ont appris. Certaines de ces histoires sont vraies, d'autres non. Tu ne sais pas toujours lesquelles.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+    },
+    {
+     "name": "Les Ailanders et les Sœurs du Corbeau",
+     "html": "<h2>Les Ailanders et les Sœurs du Corbeau</h2><p>Tu sais aussi qu'en échange, les humains ont dû jurer de respecter la Loi de la Terre, et qu'à l'origine ils ne devaient pas s'installer au nord de certaines rivières. Tu sais que des Sœurs du Corbeau existent encore, cachées, et que les Frères du Rouillé paient cher pour en capturer une.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les demi-elfes",
+     "html": "<h2>Les demi-elfes</h2><p>On t'a dit que les demi-elfes du Corvan descendent d'humains qui ont vécu parmi les elfes, il y a très longtemps. Tu sais que vous vivez bien plus longtemps que les humains. Tu as aussi entendu parler d'autres demi-elfes, de l'autre côté des montagnes, qui auraient mal tourné.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les Frères du Rouillé",
+     "html": "<h2>Les Frères du Rouillé</h2><p>Tu sais que ce qu'ils demandent, parfois, ce sont des gens. Tu as vu des familles pleurer un fils ou une fille choisis pour le sacrifice.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "La Brume Écarlate",
+     "html": "<h2>La Brume Écarlate</h2><p>Tu as remarqué ce que les villageois oublient : les bêtes, les enfants et les elfes n'avaient rien à craindre de la Brume. Tu ne t'es jamais expliqué pourquoi.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Le cœur des elfes",
+     "html": "<h2>Le cœur des elfes</h2><p>Tu sais que les elfes portent un rubis dans la poitrine, qui garde leur âme et répare leur corps, et que si la pierre est brisée, l'elfe est perdu pour toujours.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les Brumes Éternelles",
+     "html": "<h2>Les Brumes Éternelles</h2><p>On dit que les plus vieux elfes, quand ils sont las du monde, s'en vont dans des brumes blanches, au-delà du monde, d'où ils ne reviennent jamais.</p><p class=\"fls-note\">Ce que croit Naëlor. Ce n'est pas forcément la vérité.</p>"
+    }
+   ]
+  },
+  {
+   "nom": "Ce que sait Aërin",
+   "joueurs": true,
+   "pages": [
+    {
+     "name": "Aërin",
+     "html": "<h2>Aërin</h2><p class=\"fls-sous\">Demi-elfe, disciple du druide</p><p>Tu as grandi à Cornechamps, entre les herbes de Naëlor et les histoires qu'on se chuchote à la veillée. Ce sont toujours les mêmes qui te restent : celles des sorciers, du sang et des morts qui se relèvent. Tu les as écoutées plus souvent que les autres, et tu y as parfois rajouté ce que tu voulais y entendre.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+    },
+    {
+     "name": "Les demi-elfes",
+     "html": "<h2>Les demi-elfes</h2><p>Au village, on dit que les demi-elfes sont des enfants dont les elfes n'ont pas voulu, trop humains pour eux, et que c'est pour ça qu'ils vivent parmi les hommes.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "La Femme de Fer",
+     "html": "<h2>La Femme de Fer</h2><p>On t'a raconté que son dieu a répondu à ses prières au milieu des braises, et qu'elle s'est relevée. Tu te demandes ce qu'on peut obtenir d'un dieu quand on lui offre assez.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Zygofer, le sorcier",
+     "html": "<h2>Zygofer, le sorcier</h2><p>On l'appelait Zygofer aux Mille Murmures, parce qu'il entendait la nuit des voix venues d'autres mondes. Il parlait aux morts et commandait aux démons. On raconte qu'il buvait le sang de ses ennemis pour garder sa jeunesse, et que c'est comme ça qu'il a vécu si longtemps.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Zytéra",
+     "html": "<h2>Zytéra</h2><p>On chuchote que Zytéra est une araignée géante avec deux visages humains, et que c'est un dieu. Tu te demandes ce qu'il faut sacrifier pour devenir comme ça.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Le barde aux yeux d'or",
+     "html": "<h2>Le barde aux yeux d'or</h2><p>On t'a parlé de Merigall, le barde dont le chant ensorcelle les hommes, les bêtes et même les pierres. On dit qu'il suffit de chanter son nom à minuit, seul, pour qu'il vienne. Tu ne l'as jamais essayé.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les monstres fabriqués",
+     "html": "<h2>Les monstres fabriqués</h2><p>On dit qu'avec la bonne magie, on peut mêler un homme et une bête. Tu as entendu ça d'un colporteur, qui l'avait entendu d'un autre.</p><p class=\"fls-note\">Ce que croit Aërin. Ce n'est pas forcément la vérité.</p>"
+    }
+   ]
+  },
+  {
+   "nom": "Ce que sait Orya",
+   "joueurs": true,
+   "pages": [
+    {
+     "name": "Orya",
+     "html": "<h2>Orya</h2><p class=\"fls-sous\">Chasseur élevé chez les humains</p><p>Tu as été élevé par des humains, et tu as appris le monde comme eux : au coin du feu, dans les relais de chasse, auprès des pisteurs et des trappeurs. Ce sont des histoires de bêtes, de pistes et de lieux où il ne faut pas aller. Les chasseurs se trompent souvent sur le pourquoi. Rarement sur le danger.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+    },
+    {
+     "name": "Les orques",
+     "html": "<h2>Les orques</h2><p>Les chasseurs disent qu'un orque seul est un voleur, et dix orques une armée. Ils disent aussi que ce sont les nains qui leur ont appris à se battre, et qu'ils les ont abandonnés quand ça a mal tourné.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "L'or maudit",
+     "html": "<h2>L'or maudit</h2><p>Un vieux trappeur t'a juré avoir vu des pépites dans un torrent de montagne, et ne jamais y être retourné. Tous ceux qui en parlent finissent par mal tourner, disait-il.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "La Femme de Fer",
+     "html": "<h2>La Femme de Fer</h2><p>Les chasseurs disent qu'elle s'en prend surtout aux nains, et à ceux qui portent du fer. On dit que les bêtes la sentent avant les hommes.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Au-delà des montagnes du sud",
+     "html": "<h2>Au-delà des montagnes du sud</h2><p>Les chasseurs ne s'approchent pas des montagnes du sud. Ceux qui sont allés trop loin ne sont jamais revenus.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Le Boucher de Vond",
+     "html": "<h2>Le Boucher de Vond</h2><p>Les pisteurs disent que les bêtes elles-mêmes évitent les routes de l'ouest.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les monstres fabriqués",
+     "html": "<h2>Les monstres fabriqués</h2><p>Les vieux chasseurs disent que les minotaures, les harpies et les manticores ne sont pas des bêtes comme les autres. Un sorcier les aurait fabriqués avec des prisonniers, et ils se seraient enfuis. C'est pour ça qu'ils tuent sans faim.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les hommes-loups",
+     "html": "<h2>Les hommes-loups</h2><p>Les chasseurs disent que les hommes-loups sont des gens que la Brume a changés en bêtes, et qu'ils ne sortent jamais des forêts parce que c'est là qu'ils sont devenus fous.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Le cœur des elfes",
+     "html": "<h2>Le cœur des elfes</h2><p>On raconte que les elfes n'ont pas de cœur, mais une pierre précieuse dans la poitrine, qui vaut plus qu'un village entier. C'est pour ça que des gens les chassent. Tu n'en as jamais vu un de près.</p><p class=\"fls-note\">Ce que croit Orya. Ce n'est pas forcément la vérité.</p>"
+    }
+   ]
+  },
+  {
+   "nom": "Ce que sait Jhaën",
+   "joueurs": true,
+   "pages": [
+    {
+     "name": "Jhaën",
+     "html": "<h2>Jhaën</h2><p class=\"fls-sous\">Elfe très ancien, réveillé il y a environ six ans</p><p>Tu te souviens d'un Corvan que personne d'autre ne connaît : celui d'avant ton long sommeil, il y a peut-être deux mille ans. Ce souvenir est vrai, mais il n'a plus grand-chose à voir avec le monde d'aujourd'hui. Depuis ton réveil, tu as appris le reste sur la route et dans une compagnie de soldats, par bribes, sans jamais oser poser trop de questions.</p><p class=\"fls-note\">Ce que savent aussi tous les gens du Corvan est dans le journal « Ce que savent les gens du Corvan ».</p>"
+    },
+    {
+     "name": "Le partage du monde",
+     "html": "<h2>Le partage du monde</h2><p>Dans tes souvenirs, le Corvan n'a jamais appartenu qu'aux elfes et aux nains. Tu n'y as jamais vu un seul humain. Quand on te parle de la Fracture, tu ne sais pas de quoi il s'agit : c'est arrivé pendant ton sommeil.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les orques",
+     "html": "<h2>Les orques</h2><p>Tu n'avais jamais vu d'orque avant ton réveil. Dans ton Corvan, il n'y en avait pas.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les cavaliers et le Cornu",
+     "html": "<h2>Les cavaliers et le Cornu</h2><p>Dans ta compagnie, beaucoup priaient le Cornu, et tu as fini par dire que tu l'honorais toi aussi. Ils disent que le dieu dort sous un volcan, que ses colères brûlent tout, mais que ses cendres rendent la terre riche.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Zygofer, le sorcier",
+     "html": "<h2>Zygofer, le sorcier</h2><p>Dans la compagnie, les soldats juraient par son nom comme on jure par un démon. Tu n'as jamais compris s'il était un homme, un dieu ou une bête.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Zytéra",
+     "html": "<h2>Zytéra</h2><p>Des soldats disaient qu'il vivait dans une forteresse à l'ouest, au bord d'un col maudit, et que ses créatures parcouraient tout le pays.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Pourquoi la Brume est partie",
+     "html": "<h2>Pourquoi la Brume est partie</h2><p>On t'a dit que la Brume venait de se lever l'année de ton réveil. Tu te demandes si c'est un hasard.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Au-delà des montagnes du sud",
+     "html": "<h2>Au-delà des montagnes du sud</h2><p>Dans la compagnie, un vieux soldat parlait d'un mur sans porte, quelque part au sud, d'où personne ne revient jamais.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Le cœur des elfes",
+     "html": "<h2>Le cœur des elfes</h2><p>Tu le sais mieux que personne : ton rubis a dormi des siècles, et les anciens t'ont refait un corps autour de lui. Ce que tu as appris depuis ton réveil, c'est que les humains les arrachent pour en faire des bijoux.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Les Brumes Éternelles",
+     "html": "<h2>Les Brumes Éternelles</h2><p>Tu t'es réveillé là-bas, dans une brume blanche et silencieuse, entouré de silhouettes très anciennes. Elles t'ont renvoyé dans le monde sans explication. Tu ne saurais pas comment y retourner.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    },
+    {
+     "name": "Le Corvan d'avant",
+     "html": "<h2>Le Corvan d'avant</h2><p>Ton Corvan : des forêts sans fin, des nains qui bâtissent sous la terre, des elfes qui veillent sur tout ce qui pousse. Pas de routes, pas de villages, pas de dieux humains. Une paix si ancienne que personne ne se souvenait de son début.</p><p class=\"fls-note\">Ce que croit Jhaën. Ce n'est pas forcément la vérité.</p>"
+    }
+   ]
+  },
+  {
+   "nom": "Le vrai et le faux (MJ)",
+   "joueurs": false,
+   "pages": [
+    {
+     "name": "Qui sait quoi",
+     "html": "<h2>Le vrai et le faux</h2><p>Ce journal est réservé au MJ. Pour chaque sujet : ce que croient les personnages, ce qui est vrai d'après les livres, et comment s'en servir en jeu.</p><p>Les croyances des personnages sont écrites pour la table (récits maison). La vérité, elle, ne dit que ce que disent le Guide du MJ et Le Châtiment du Corbeau, avec les pages.</p><table class=\"fls-table\"><thead><tr><th>Sujet</th><th>Tous</th><th>Naëlor</th><th>Aërin</th><th>Orya</th><th>Jhaën</th><th>Verdict</th></tr></thead><tbody><tr><td>Le partage du monde</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les Ailanders et les Sœurs du Corbeau</td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les demi-elfes</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les orques</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les cavaliers et le Cornu</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-flou\">Légende</span></td></tr><tr><td>L'or maudit</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La Femme de Fer</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les guerres contre le Sud</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Zygofer, le sorcier</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Zytéra</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Les Frères du Rouillé</td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>La Brume Écarlate</td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-faux\">Faux</span></td></tr><tr><td>Rester chez soi</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Pourquoi la Brume est partie</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-faux\">Faux</span></td></tr><tr><td>Au-delà des montagnes du sud</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-faux\">Faux</span></td></tr><tr><td>Le barde aux yeux d'or</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-partie\">En partie vrai</span></td></tr><tr><td>Le Boucher de Vond</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les monstres fabriqués</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les hommes-loups</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td><span class=\"fls-mini fls-flou\">Personne ne sait</span></td></tr><tr><td>Le cœur des elfes</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Les Brumes Éternelles</td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-vrai\">Vrai</span></td></tr><tr><td>Le Corvan d'avant</td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\"></td><td class=\"fls-c\">✥</td><td><span class=\"fls-mini fls-partie\">Vrai, mais dépassé</span></td></tr></tbody></table><p class=\"fls-note\">« Tous » : le journal commun, que tous les joueurs voient.</p>"
+    },
+    {
+     "name": "Le partage du monde",
+     "html": "<h2>Le partage du monde</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Au commencement, le Corbeau a guidé les premiers hommes par-delà la mer. Il a soulevé les montagnes pour couper la terre en deux : le nord aux elfes et aux nains, le sud aux humains. C'est ce jour-là que commence le compte des années, « après la Fracture ». Beaucoup disent que nos ancêtres ont débarqué ici même, au Corvan.</li><li><b>Jhaën.</b> Dans tes souvenirs, le Corvan n'a jamais appartenu qu'aux elfes et aux nains. Tu n'y as jamais vu un seul humain. Quand on te parle de la Fracture, tu ne sais pas de quoi il s'agit : c'est arrivé pendant ton sommeil.</li></ul><h3>Ce qui est vrai</h3><p>Il y a environ 1165 ans, les humains ont traversé la mer et accosté à Solehavre, guidés par le dieu Wyrm sous la forme d'un grand corbeau tenant un serpent. Pour éviter la guerre avec les nains et les elfes, Wyrm a séparé le continent par la Barrière : le Corvan au nord pour les elfes et les nains, l'Aulnan au sud pour les humains. Les peuples ont échangé des otages. C'est l'an zéro, la Fracture.</p><p>Ce qui est faux : les ancêtres des villageois n'ont pas débarqué au Corvan. Ils sont restés en Aulnan pendant cinq siècles, et ne sont venus au nord qu'à partir de 510 A.F. Le « Corbeau » des villages est le nom que les Ailanders donnent à Wyrm.</p><p>Jhaën a raison sur son époque : avant la Fracture, il n'y avait pas d'humains au Corvan.</p><p class=\"fls-source\">Source : Guide du MJ p. 16, 18-19.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Le souvenir de Jhaën et la croyance des autres se contredisent : les deux ont une part de vrai. Un bon sujet de dispute au coin du feu.</p></div>"
+    },
+    {
+     "name": "Les Ailanders et les Sœurs du Corbeau",
+     "html": "<h2>Les Ailanders et les Sœurs du Corbeau</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Nos ancêtres vivaient au sud, où on les persécutait à cause de leur foi. Les Sœurs du Corbeau les ont menés à travers les montagnes, par des chemins secrets que le Corbeau leur montrait. Les elfes et les nains les ont laissés s'installer. Depuis, les Sœurs aident les villages : les récoltes, les naissances, les fièvres.</li><li><b>Naëlor.</b> Tu sais aussi qu'en échange, les humains ont dû jurer de respecter la Loi de la Terre, et qu'à l'origine ils ne devaient pas s'installer au nord de certaines rivières. Tu sais que des Sœurs du Corbeau existent encore, cachées, et que les Frères du Rouillé paient cher pour en capturer une.</li></ul><h3>Ce qui est vrai</h3><p>Vers 510 A.F., les Ailanders, persécutés en Aulnan par la Congrégation du Serpent, ont franchi les montagnes, menés par la prêtresse Jamharda des Sœurs du Corbeau. Les elfes ont convaincu les nains de les accepter, à condition qu'ils respectent la Loi de la Terre : entre autres, rester au sud des rivières Seystre et Elya. Les Ailanders vénèrent Wyrm sous le nom de Corbeau. Les Sœurs du Corbeau existent toujours et les Frères du Rouillé les traquent.</p><p class=\"fls-source\">Source : Guide du MJ p. 20, 37.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Une Sœur du Corbeau est une alliée naturelle pour Naëlor et Aërin.</p></div>"
+    },
+    {
+     "name": "Les demi-elfes",
+     "html": "<h2>Les demi-elfes</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Naëlor.</b> On t'a dit que les demi-elfes du Corvan descendent d'humains qui ont vécu parmi les elfes, il y a très longtemps. Tu sais que vous vivez bien plus longtemps que les humains. Tu as aussi entendu parler d'autres demi-elfes, de l'autre côté des montagnes, qui auraient mal tourné.</li><li><b>Aërin.</b> Au village, on dit que les demi-elfes sont des enfants dont les elfes n'ont pas voulu, trop humains pour eux, et que c'est pour ça qu'ils vivent parmi les hommes.</li></ul><h3>Ce qui est vrai</h3><p>Les demi-elfes du Corvan, les Bourgeons, descendent des otages humains restés chez les elfes après la Fracture. Les elfes, qui ont du mal à avoir des enfants, les ont chéris : ils leur ont appris leurs arts et la magie, puis leur ont confié des responsabilités pour veiller sur la terre. Ils vivent trois fois plus longtemps que les humains.</p><p>De l'autre côté des montagnes, les demi-elfes d'Aulnan, les Rameaux, ont détourné la magie vers le pouvoir et la richesse. Zygofer était l'un d'eux.</p><p>Ce qui est faux : les elfes n'ont pas rejeté les Bourgeons, au contraire.</p><p class=\"fls-source\">Source : Guide du MJ p. 19-20, 50.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Aërin, attirée par la magie du sang, ressemble davantage aux Rameaux qu'aux Bourgeons. Les Bourgeons détestent les Rameaux.</p></div>"
+    },
+    {
+     "name": "Les orques",
+     "html": "<h2>Les orques</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Les orques ont été pétris dans la boue pour servir les elfes et les nains. Ce sont des pillards sans foi ni loi, qui ne vivent que pour la guerre.</li><li><b>Orya.</b> Les chasseurs disent qu'un orque seul est un voleur, et dix orques une armée. Ils disent aussi que ce sont les nains qui leur ont appris à se battre, et qu'ils les ont abandonnés quand ça a mal tourné.</li><li><b>Jhaën.</b> Tu n'avais jamais vu d'orque avant ton réveil. Dans ton Corvan, il n'y en avait pas.</li></ul><h3>Ce qui est vrai</h3><p>Après la Fracture, Wyrm a ordonné au dieu Argile de créer les orques à partir de glaise, pour servir les elfes et les nains, moins nombreux que les humains. Pendant les guerres aulnoises, les nains puis les elfes les ont armés et envoyés contre les humains, en leur promettant la liberté. Puis ils se sont retirés et les ont abandonnés. Depuis, les orques veulent prouver qu'ils sont un peuple libre. Ce ne sont pas de simples pillards : ils ont des clans, un sens aigu de l'honneur et du rang.</p><p>Jhaën a raison : les orques sont apparus après la Fracture, donc après son époque.</p><p class=\"fls-source\">Source : Guide du MJ p. 18, 25-26, 62.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>« Pétris dans la boue » est vrai à sa façon : c'est de l'argile.</p></div>"
+    },
+    {
+     "name": "Les cavaliers et le Cornu",
+     "html": "<h2>Les cavaliers et le Cornu</h2><p class=\"fls-verdict fls-flou\">Légende</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Les cavaliers aux cheveux de feu sont venus de l'ouest, par un col des montagnes, chercher de l'or. Leurs chevaux sont nés du volcan du Cornu, avec des crinières de flammes. C'est pour ça que, pour leurs fêtes, ils allument de grands brasiers.</li><li><b>Jhaën.</b> Dans ta compagnie, beaucoup priaient le Cornu, et tu as fini par dire que tu l'honorais toi aussi. Ils disent que le dieu dort sous un volcan, que ses colères brûlent tout, mais que ses cendres rendent la terre riche.</li></ul><h3>Ce qui est vrai</h3><p>Les Aslènes du clan Quarde sont arrivés vers 610 A.F. par le col de la Porte Noire, attirés par l'or de la rivière Limpide. Ils adorent le Cornu, incarné par un volcan de leur pays natal : ses éruptions détruisent tout, mais ses cendres fertilisent la terre. Les chevaux nés du volcan avec des crinières de feu, c'est leur propre légende : le livre ne dit pas si elle est vraie.</p><p>Aujourd'hui, l'Aslénie n'est plus qu'un pays dévasté, le Val des Cendres, ravagé par les démons en 875.</p><p class=\"fls-source\">Source : Guide du MJ p. 21, 31, 42, 49.</p>"
+    },
+    {
+     "name": "L'or maudit",
+     "html": "<h2>L'or maudit</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> L'or porte malheur. Celui qui en garde chez lui attire la mort et les voleurs. Les vieux disent qu'il y a quelque part dans les montagnes des mines d'or abandonnées, pleines de trésors, mais que personne n'en revient.</li><li><b>Orya.</b> Un vieux trappeur t'a juré avoir vu des pépites dans un torrent de montagne, et ne jamais y être retourné. Tous ceux qui en parlent finissent par mal tourner, disait-il.</li></ul><h3>Ce qui est vrai</h3><p>Vers 690 A.F., les Aslènes ont trouvé une riche veine d'or à Glethra, dans la chaîne de Thynde, sur un territoire interdit aux humains. Après des années d'escarmouches avec les nains, un accord a été trouvé. Les humains n'ont jamais pu écouler tout cet or : de nombreux trésors dorment encore dans le Corvan. Plus personne ne connaît l'emplacement des mines de Glethra. Les villageois tiennent l'or pour maudit, mais rien dans le livre ne dit qu'il l'est.</p><p class=\"fls-source\">Source : Guide du MJ p. 22.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Un bon prétexte de voyage : une piste vers les mines perdues de Glethra.</p></div>"
+    },
+    {
+     "name": "La Femme de Fer",
+     "html": "<h2>La Femme de Fer</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Quand le vent sent la chair brûlée, il faut fuir. C'est la Femme de Fer, une sainte du Rouillé que les nains ont fait rôtir dans son armure. Elle ne meurt pas et elle cherche encore des ennemis à tuer.</li><li><b>Orya.</b> Les chasseurs disent qu'elle s'en prend surtout aux nains, et à ceux qui portent du fer. On dit que les bêtes la sentent avant les hommes.</li><li><b>Aërin.</b> On t'a raconté que son dieu a répondu à ses prières au milieu des braises, et qu'elle s'est relevée. Tu te demandes ce qu'on peut obtenir d'un dieu quand on lui offre assez.</li></ul><h3>Ce qui est vrai</h3><p>Téramalda, ferronne de l'Église de la Rouille, a mené la croisade de 800. En 820-821, elle a marché sur les mines naines de Lumra et y a été capturée. Le seigneur nain Garmar Quatrebarbes l'a fait jeter sur des charbons ardents dans son armure. L'armure s'est libérée de ses chaînes, elle s'est relevée et a tué Garmar et ses gardes. Depuis, elle erre dans le Corvan et cherche des ennemis à massacrer. Quand le vent souffle dans le bon sens, on sent l'odeur de sa chair brûlée. Certains disent que le Rouillé s'est incarné dans l'armure. Le Châtiment du Corbeau précise qu'une pointe de fer magique plantée dans sa poitrine la maintient en vie.</p><p class=\"fls-source\">Source : Guide du MJ p. 23-24 ; Le Châtiment du Corbeau p. 41.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>La rumeur d'Orya sur le fer est une invention de chasseurs : le livre dit seulement qu'elle cherche des ennemis.</p></div>"
+    },
+    {
+     "name": "Les guerres contre le Sud",
+     "html": "<h2>Les guerres contre le Sud</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Il y a longtemps, les gens du Sud sont venus avec de grandes armées pour voler nos terres. Ils ont brûlé les Sœurs du Corbeau. Les elfes et les nains ont lâché les orques sur eux, puis ils se sont enfuis dans le nord. Les gens du Sud ont fini par repartir chez eux.</li></ul><h3>Ce qui est vrai</h3><p>Les Aulnois sont venus à plusieurs reprises : la croisade de Téramalda en 800, qui a brûlé les Sœurs du Corbeau, puis l'invasion du roi Alvagard en 825 et quatre guerres aulnoises jusqu'en 874. Les nains, puis les elfes, ont armé les orques. Les elfes et les nains se sont ensuite retirés dans le nord.</p><p>Ce qui est faux : les Aulnois ne sont pas tous repartis. Des colons venus d'Aulnan se sont installés en Harga, dans la forêt d'Arina et jusqu'en Moldéna et Margelda. Beaucoup de villages du Corvan descendent de ces envahisseurs. Seule l'armée du roi Algarod a été anéantie en 874 ; ses rares survivants sont rentrés en Aulnan.</p><p class=\"fls-source\">Source : Guide du MJ p. 22-31.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Les villageois qui maudissent « ceux du Sud » sont souvent leurs descendants.</p></div>"
+    },
+    {
+     "name": "Zygofer, le sorcier",
+     "html": "<h2>Zygofer, le sorcier</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Zygofer était un sorcier fou venu du Sud. Il a ouvert les portes de l'enfer et lâché les démons sur le monde. Il est mort depuis des siècles.</li><li><b>Aërin.</b> On l'appelait Zygofer aux Mille Murmures, parce qu'il entendait la nuit des voix venues d'autres mondes. Il parlait aux morts et commandait aux démons. On raconte qu'il buvait le sang de ses ennemis pour garder sa jeunesse, et que c'est comme ça qu'il a vécu si longtemps.</li><li><b>Jhaën.</b> Dans la compagnie, les soldats juraient par son nom comme on jure par un démon. Tu n'as jamais compris s'il était un homme, un dieu ou une bête.</li></ul><h3>Ce qui est vrai</h3><p>Zygofer aux Mille Murmures était un jeune mage de guerre de la guilde des sorciers d'Aulnan, venu avec l'armée d'Alvagard en 825. Il prétendait entendre des voix venues de mondes lointains. Il avait du sang elfique : c'était un Rameau. Il a épousé Martéa, une Bourgeon, qui lui a appris la nécromancie, et a eu trois enfants : Zertorme, Marga et Thérania. Gouverneur d'Harga en 850, il a découvert un nexus, un portail entre les mondes, au col de la Porte Noire, et a créé des abominations. En 874, il a ouvert le nexus pour anéantir l'armée du roi Algarod.</p><p>Ce qui est faux : il ne buvait pas de sang (le livre n'en dit rien), et surtout il n'est pas mort. En 880, vieux et décrépit, il a été fusionné avec sa fille Thérania : c'est Zytéra.</p><p class=\"fls-source\">Source : Guide du MJ p. 24-32.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>« Il est mort depuis des siècles » : c'est le mensonge qui arrange le plus Zytéra.</p></div>"
+    },
+    {
+     "name": "Zytéra",
+     "html": "<h2>Zytéra</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Zytéra est le prophète du Rouillé. Les Frères disent qu'il veille sur le pays et le protège des démons, et qu'il faut lui en être reconnaissant.</li><li><b>Aërin.</b> On chuchote que Zytéra est une araignée géante avec deux visages humains, et que c'est un dieu. Tu te demandes ce qu'il faut sacrifier pour devenir comme ça.</li><li><b>Jhaën.</b> Des soldats disaient qu'il vivait dans une forteresse à l'ouest, au bord d'un col maudit, et que ses créatures parcouraient tout le pays.</li></ul><h3>Ce qui est vrai</h3><p>Zytéra est né en 880 d'un rituel mené par le démon Merigall : Zygofer et sa fille Thérania ont été fusionnés dos contre dos, puis greffés sur le corps d'une araignée géante. Ce n'est pas un dieu. Les Frères du Rouillé, fondés par Zytéra lui-même en 883, le tiennent pour le prophète de leur dieu, et prêchent qu'il protège le pays des démons et que cela mérite des sacrifices. Zytéra veut chasser les elfes et les nains, puis conquérir l'Aulnan.</p><p class=\"fls-source\">Source : Guide du MJ p. 17, 32-33 ; Le Châtiment du Corbeau p. 31-32.</p>"
+    },
+    {
+     "name": "Les Frères du Rouillé",
+     "html": "<h2>Les Frères du Rouillé</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Les Frères du Rouillé nous protègent des orques et des bêtes. En échange, il faut payer le tribut et donner ce qu'ils demandent, sinon la récolte pourrit. Le fer rouillé éloigne les démons.</li><li><b>Naëlor.</b> Tu sais que ce qu'ils demandent, parfois, ce sont des gens. Tu as vu des familles pleurer un fils ou une fille choisis pour le sacrifice.</li></ul><h3>Ce qui est vrai</h3><p>L'ordre a été fondé en 883 par Zytéra. Ses membres visitent les villages, exigent tributs, fidélité et sacrifices humains, et protègent en retour les paysans des orques et des créatures affamées. Mais ces créatures s'échappent des laboratoires de Zytéra : ils protègent les villages contre les bêtes de leur propre maître. Leur chef est le seigneur rouillé Kartorda ; beaucoup de grands prêtres sont des abominations. Que le fer rouillé éloigne les démons, c'est leur croyance.</p><p class=\"fls-source\">Source : Guide du MJ p. 32-33, 38-40.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Les villageois de Cornechamps honorent le Rouillé : les PJ qui en disent du mal peuvent s'attirer des ennuis.</p></div>"
+    },
+    {
+     "name": "La Brume Écarlate",
+     "html": "<h2>La Brume Écarlate</h2><p class=\"fls-verdict fls-faux\">Faux</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> La Brume Écarlate était le souffle de la déesse Hème, envoyé pour punir les impies. Ceux qui s'y aventuraient la nuit disparaissaient. Seuls les vrais croyants du Rouillé pouvaient la traverser.</li><li><b>Naëlor.</b> Tu as remarqué ce que les villageois oublient : les bêtes, les enfants et les elfes n'avaient rien à craindre de la Brume. Tu ne t'es jamais expliqué pourquoi.</li></ul><h3>Ce qui est vrai</h3><p>La Brume était faite des spores de démons gazeux, les sanguiens, sortis du nexus du col de la Porte Noire à la fin de la guerre. Ce n'était pas le souffle d'Hème : c'est la vision qu'a eue le seigneur rouillé Pyronax en 950. Les Frères survivaient dans la Brume parce que, persuadés que ces terres étaient leur domaine, ils n'y éprouvaient aucune peur. Les sanguiens lisent les émotions.</p><p>Naëlor a raison : les elfes, les animaux et les enfants étaient immunisés, et la Brume ne flétrissait pas les terres des elfes.</p><p class=\"fls-source\">Source : Guide du MJ p. 33-34.</p>"
+    },
+    {
+     "name": "Rester chez soi",
+     "html": "<h2>Rester chez soi</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Tant qu'on restait chez soi, la Brume ne pouvait rien contre nous. Elle ne prenait que les voyageurs et les étrangers. C'est pour ça qu'on ne s'éloignait jamais à plus d'une demi-journée, pour être rentré avant la nuit.</li></ul><h3>Ce qui est vrai</h3><p>C'est exact, même si personne ne sait pourquoi. Les sanguiens prenaient la peur et l'angoisse des gens loin de chez eux pour un désir d'en finir, et laissaient tranquilles ceux qui vivaient heureux dans leur demeure. Un étranger au même endroit risquait sa vie.</p><p class=\"fls-source\">Source : Guide du MJ p. 33-34.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>La peur de s'éloigner de chez soi est restée : beaucoup de villageois n'ont jamais dépassé la demi-journée de marche.</p></div>"
+    },
+    {
+     "name": "Pourquoi la Brume est partie",
+     "html": "<h2>Pourquoi la Brume est partie</h2><p class=\"fls-verdict fls-faux\">Faux</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> La Brume s'est levée il y a cinq ans. Pour les fidèles du Corbeau, c'est le dieu qui a enfin entendu nos prières. Pour les Frères du Rouillé, Hème a retiré son souffle, et elle reviendra si l'on cesse de lui obéir.</li><li><b>Jhaën.</b> On t'a dit que la Brume venait de se lever l'année de ton réveil. Tu te demandes si c'est un hasard.</li></ul><h3>Ce qui est vrai</h3><p>C'est Merigall, le démon, qui a mis fin à la Brume vers 1160. Il s'ennuyait depuis qu'elle recouvrait le pays. Il a appris la langue des sanguiens, leur a chanté la beauté de leur monde natal et la peine de l'exil, et a semé en eux une mélancolie qui les a poussés à s'entre-dévorer. La Brume s'est retirée peu à peu, en quelques années, au rythme de ses chansons. Il reste quelques sanguiens dans le pays. Les Frères du Rouillé appellent le retour de la Brume.</p><p class=\"fls-source\">Source : Guide du MJ p. 34, 38.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Le Guide dit aussi, plus haut (p. 17), que la Brume a disparu « du jour au lendemain » : c'est ce que croient les gens.</p></div>"
+    },
+    {
+     "name": "Au-delà des montagnes du sud",
+     "html": "<h2>Au-delà des montagnes du sud</h2><p class=\"fls-verdict fls-faux\">Faux</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Au-delà des montagnes du sud, il n'y a plus rien. Le monde s'arrête là. Tous ceux qui vivaient de l'autre côté sont morts depuis longtemps.</li><li><b>Orya.</b> Les chasseurs ne s'approchent pas des montagnes du sud. Ceux qui sont allés trop loin ne sont jamais revenus.</li><li><b>Jhaën.</b> Dans la compagnie, un vieux soldat parlait d'un mur sans porte, quelque part au sud, d'où personne ne revient jamais.</li></ul><h3>Ce qui est vrai</h3><p>L'Aulnan existe toujours et il est peuplé. En 878, le psychopompe de la Congrégation du Serpent a déclaré le Corvan terre maudite. Les Aulnois ont construit la Ceinture de Fer, un mur sans porte qui bloque le col, gardé par les Frères du Silence, qui tirent sur quiconque approche. On fait parfois descendre des criminels et des missionnaires de l'autre côté, mais personne n'en est jamais remonté. C'est depuis qu'on appelle le Corvan les Contrées Interdites : c'est lui qu'on a enfermé, pas le sud qui a disparu.</p><p class=\"fls-source\">Source : Guide du MJ p. 17, 31-32, 48.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Le vieux soldat de Jhaën a raison.</p></div>"
+    },
+    {
+     "name": "Le barde aux yeux d'or",
+     "html": "<h2>Le barde aux yeux d'or</h2><p class=\"fls-verdict fls-partie\">En partie vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> Les enfants qui naissent avec des yeux d'or sont marqués. On dit que leur père, ou leur mère, est un étranger trop beau qui passe une nuit au village et disparaît au matin.</li><li><b>Aërin.</b> On t'a parlé de Merigall, le barde dont le chant ensorcelle les hommes, les bêtes et même les pierres. On dit qu'il suffit de chanter son nom à minuit, seul, pour qu'il vienne. Tu ne l'as jamais essayé.</li></ul><h3>Ce qui est vrai</h3><p>Merigall est un démon d'une beauté surnaturelle, que personne ne sait dire homme ou femme. Son chant ensorcelle les humains, les plantes et les animaux, et il façonne la pierre à son gré. Il a servi Zygofer, a envoyé les démons ravager l'Aslénie, a créé Zytéra et a mis fin à la Brume. Son âme est liée à celle de Zygofer. Il a des descendants dans tout le pays, tous aux yeux dorés.</p><p>Ce qui est faux : rien dans le livre ne dit qu'on peut l'appeler en chantant son nom. C'est une histoire de veillée.</p><p class=\"fls-source\">Source : Guide du MJ p. 27, 31-32, 34 ; Le Châtiment du Corbeau p. 35-36.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Si Aërin essaie quand même, c'est à vous de voir si quelqu'un, ou quelque chose, répond.</p></div>"
+    },
+    {
+     "name": "Le Boucher de Vond",
+     "html": "<h2>Le Boucher de Vond</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Les gens du Corvan.</b> À l'ouest, dans la vieille forteresse de Vond, règne le Boucher, un démon gros comme une colline. Les gens que les Frères du Rouillé emmènent pour le sacrifice finissent dans son ventre.</li><li><b>Orya.</b> Les pisteurs disent que les bêtes elles-mêmes évitent les routes de l'ouest.</li></ul><h3>Ce qui est vrai</h3><p>Krasylla, un seigneur démon attiré par le nexus en 875, a été envoyé par Merigall ravager l'Aslénie : c'est le Boucher d'Aslénie. En 877, un pacte l'a installé dans l'ancienne forteresse naine de Vond, pour garder le col. En échange, on lui livre chaque année des otages humains, qu'il peut sacrifier ou réduire en esclavage. Il est devenu une masse de chair grande comme un éléphant.</p><p class=\"fls-source\">Source : Guide du MJ p. 30-31 ; Le Châtiment du Corbeau p. 37-38.</p>"
+    },
+    {
+     "name": "Les monstres fabriqués",
+     "html": "<h2>Les monstres fabriqués</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Orya.</b> Les vieux chasseurs disent que les minotaures, les harpies et les manticores ne sont pas des bêtes comme les autres. Un sorcier les aurait fabriqués avec des prisonniers, et ils se seraient enfuis. C'est pour ça qu'ils tuent sans faim.</li><li><b>Aërin.</b> On dit qu'avec la bonne magie, on peut mêler un homme et une bête. Tu as entendu ça d'un colporteur, qui l'avait entendu d'un autre.</li></ul><h3>Ce qui est vrai</h3><p>Entre 869 et 874, Zygofer, Merigall et Thérania ont mené des expériences sur des criminels et des prisonniers de guerre. Ils ont créé des hybrides mi-humains mi-animaux, avec des traits démoniaques : minotaures, harpies, manticores. Ces abominations étaient si sauvages qu'elles ont fui et chassent depuis sans distinction. Plus tard, d'autres créatures se sont échappées des laboratoires de Zytéra.</p><p class=\"fls-source\">Source : Guide du MJ p. 29, 33.</p>"
+    },
+    {
+     "name": "Les hommes-loups",
+     "html": "<h2>Les hommes-loups</h2><p class=\"fls-verdict fls-flou\">Personne ne sait</p><h3>Ce qu'ils croient</h3><ul><li><b>Orya.</b> Les chasseurs disent que les hommes-loups sont des gens que la Brume a changés en bêtes, et qu'ils ne sortent jamais des forêts parce que c'est là qu'ils sont devenus fous.</li></ul><h3>Ce qui est vrai</h3><p>Les lycans disent avoir retrouvé l'apparence de leurs premiers ancêtres. D'autres pensent qu'ils sont nés des expériences de Zygofer. Le livre ne tranche pas. Ils traversaient la Brume sans dommage, mais seulement en forêt, d'où leur peur des grands espaces. Ils vénèrent Hème sous le nom de la Chasseresse et sont liés aux Frères du Rouillé.</p><p>Ce qui est faux : la Brume ne les a pas changés en bêtes.</p><p class=\"fls-source\">Source : Guide du MJ p. 67.</p>"
+    },
+    {
+     "name": "Le cœur des elfes",
+     "html": "<h2>Le cœur des elfes</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Orya.</b> On raconte que les elfes n'ont pas de cœur, mais une pierre précieuse dans la poitrine, qui vaut plus qu'un village entier. C'est pour ça que des gens les chassent. Tu n'en as jamais vu un de près.</li><li><b>Naëlor.</b> Tu sais que les elfes portent un rubis dans la poitrine, qui garde leur âme et répare leur corps, et que si la pierre est brisée, l'elfe est perdu pour toujours.</li><li><b>Jhaën.</b> Tu le sais mieux que personne : ton rubis a dormi des siècles, et les anciens t'ont refait un corps autour de lui. Ce que tu as appris depuis ton réveil, c'est que les humains les arrachent pour en faire des bijoux.</li></ul><h3>Ce qui est vrai</h3><p>Chaque elfe a un rubis dans la poitrine. Il régénère son corps et peut en recréer un entier si le corps est détruit. Si le rubis est brisé, l'elfe est perdu à jamais. Les riches humains portent ces rubis en bijoux, Zytéra les brise pour renforcer ses créatures, et les Frères du Rouillé les sacrifient au marteau.</p><p class=\"fls-source\">Source : Guide du MJ p. 52.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Orya ne sait pas qu'il est elfe : sa rumeur le concerne directement. Gardez-le pour le bon moment.</p></div>"
+    },
+    {
+     "name": "Les Brumes Éternelles",
+     "html": "<h2>Les Brumes Éternelles</h2><p class=\"fls-verdict fls-vrai\">Vrai</p><h3>Ce qu'ils croient</h3><ul><li><b>Naëlor.</b> On dit que les plus vieux elfes, quand ils sont las du monde, s'en vont dans des brumes blanches, au-delà du monde, d'où ils ne reviennent jamais.</li><li><b>Jhaën.</b> Tu t'es réveillé là-bas, dans une brume blanche et silencieuse, entouré de silhouettes très anciennes. Elles t'ont renvoyé dans le monde sans explication. Tu ne saurais pas comment y retourner.</li></ul><h3>Ce qui est vrai</h3><p>Les Brumes Éternelles sont le lieu où se retirent les elfes les plus âgés pour la contemplation et la musique. C'est là, au grand temple de Rosenstaad, que l'on refait les corps des elfes à partir de leur rubis.</p><p>Ce qui est faux dans la version de Naëlor : certains en reviennent, comme Jhaën.</p><p class=\"fls-source\">Source : Guide du MJ p. 19-20, 52.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Pourquoi les anciens ont-ils réveillé Jhaën l'année où la Brume s'est levée ? C'est une piste à garder pour plus tard.</p></div>"
+    },
+    {
+     "name": "Le Corvan d'avant",
+     "html": "<h2>Le Corvan d'avant</h2><p class=\"fls-verdict fls-partie\">Vrai, mais dépassé</p><h3>Ce qu'ils croient</h3><ul><li><b>Jhaën.</b> Ton Corvan : des forêts sans fin, des nains qui bâtissent sous la terre, des elfes qui veillent sur tout ce qui pousse. Pas de routes, pas de villages, pas de dieux humains. Une paix si ancienne que personne ne se souvenait de son début.</li></ul><h3>Ce qui est vrai</h3><p>Avant la Fracture, les nains et les elfes vivaient en paix au Corvan depuis une éternité. Les nains continuaient de bâtir les strates du monde sous la terre, les elfes de veiller sur ce qui pousse à sa surface. Tout cela est vrai pour l'époque de Jhaën. Depuis : les humains sont arrivés, les nains ont construit des routes pavées (220-260 A.F.), les guerres ont tout ravagé, et les elfes et les nains se sont retirés dans le nord.</p><p class=\"fls-source\">Source : Guide du MJ p. 18-19, 31-32.</p><div class=\"fls-encart\"><h4>En jeu</h4><p>Sur un jet d'Érudition, Jhaën a des souvenirs magnifiques, mais faux pour aujourd'hui.</p></div>"
+    }
+   ]
+  }
+ ]
+}
