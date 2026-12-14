@@ -32,7 +32,9 @@ const PROFESSIONS = {
   sorcier: { noms: ["sorcier", "sorciere", "sorcerer"], talents: ["voie des signes", "path of signs", "voie de la pierre", "path of stone", "voie du sang", "path of blood", "voie de la mort", "path of death"] }
 };
 const MAGIQUES = new Set([...PROFESSIONS.druide.talents, ...PROFESSIONS.sorcier.talents]);
-const estMagique = (nom) => MAGIQUES.has(norm(nom));
+// Talents magiques : ceux du Druide et du Sorcier, et tout talent nommé « Magie … » (par exemple Magie du Feu).
+const estMagique = (nom) => MAGIQUES.has(norm(nom)) || norm(nom).startsWith("magie ");
+const MAGICIENS = ["druide", "sorcier"];
 const professionDe = (actor) => {
   const p = norm(actor?.system?.bio?.profession?.value);
   return Object.entries(PROFESSIONS).find(([, v]) => v.noms.some((n) => p === n || p.split(" ").includes(n)))?.[0] ?? null;
@@ -366,9 +368,13 @@ class Experience extends foundry.applications.api.ApplicationV2 {
   async nouveau(a) {
     const x = exp(a), prof = professionDe(a), deja = new Set(talents(a).map((i) => norm(i.name)));
     const cat = await chargerCatalogue();
+    // Talents de peuple : jamais. Talents de profession : seulement ceux de sa profession (aucun si la profession n'est pas reconnue).
+    // Magie : réservée aux Druides et aux Sorciers.
     const dispo = cat.filter((t) => !deja.has(norm(t.nom)) && t.cat !== "kin").filter((t) => {
+      if (estMagique(t.nom) && !MAGICIENS.includes(prof)) return false;
+      if (estMagique(t.nom) && !professionDuTalent(t.nom)) return true;
       const p = estDeProfession(t.nom, t.cat) ? (professionDuTalent(t.nom) ?? "?") : null;
-      return !p || (prof ? p === prof : true);
+      return !p || (prof && p === prof);
     });
     const ligne = (t) => {
       const magie = estMagique(t.nom), cout = 3 * (magie && !this.maitre ? 3 : 1);
@@ -377,8 +383,8 @@ class Experience extends foundry.applications.api.ApplicationV2 {
         <td class="flx-c">${cout}</td><td class="flx-d"><button type="button" data-apprendre="${H(t.uuid)}" ${x < cout ? "disabled" : ""}>Apprendre</button></td></tr>${cache ? "" : this.desc(t.uuid, 3)}`;
     };
     const profs = dispo.filter((t) => estDeProfession(t.nom, t.cat)), gens = dispo.filter((t) => !estDeProfession(t.nom, t.cat));
-    const avert = prof ? "" : `<p class="flx-avert">Profession non reconnue (« ${H(a.system?.bio?.profession?.value || "vide")} ») : tous les talents de profession sont listés. On ne peut apprendre que ceux de sa profession.</p>`;
-    return `<p class="flx-regle">Cliquez sur un nom pour voir le talent et tous ses rangs. 3 EXP par nouveau talent, au rang 1. Il faut s'entraîner un Quart de jour et réussir un jet d'Esprit (une tentative par Quart de jour) ; avec un professeur, pas de jet. Jamais les talents des autres professions ni des autres peuples.</p>
+    const avert = prof ? "" : `<p class="flx-avert">Profession non reconnue (« ${H(a.system?.bio?.profession?.value || "vide")} ») : aucun talent de profession ni de magie n'est proposé. Écrivez la profession sur la fiche (Druide, Sorcier, Guerrier, Chasseur, Ménestrel, Colporteur, Cavalier ou Voleur).</p>`;
+    return `<p class="flx-regle">Cliquez sur un nom pour voir le talent et tous ses rangs. 3 EXP par nouveau talent, au rang 1. Il faut s'entraîner un Quart de jour et réussir un jet d'Esprit (une tentative par Quart de jour) ; avec un professeur, pas de jet. Seuls sont proposés les talents généraux et ceux de la profession du personnage : jamais ceux des autres professions, jamais les talents de peuple (chacun n'a que celui de son peuple), et la magie est réservée aux Druides et aux Sorciers.</p>
       ${avert}
       <label class="flx-opt"><input type="checkbox" name="professeur" ${this.professeur ? "checked" : ""}> Avec un professeur (pas de jet d'Esprit)</label>
       ${this.maitreCase()}
