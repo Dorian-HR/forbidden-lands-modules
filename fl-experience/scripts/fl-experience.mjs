@@ -8,7 +8,8 @@
 //   On ne dépense ses EXP qu'en se reposant ou en dormant pendant un Quart de jour.
 const MOD = "fl-experience";
 const H = foundry.utils.escapeHTML ?? ((s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]));
-const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// On ignore ce qui est entre parenthèses : « Dur à cuire (Nain) » = « Dur à cuire ».
+const norm = (s) => String(s ?? "").replace(/\([^)]*\)/g, " ").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 /** Les seize compétences, dans l'ordre de la fiche, avec leur nom français (Manuel du joueur). */
 const COMPETENCES = [
