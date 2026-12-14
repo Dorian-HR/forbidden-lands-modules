@@ -96,6 +96,13 @@ async function resumesCompetences() {
   return resumes;
 }
 
+/* ---------- Compétences débloquées (réussie sans la posséder, ou leçon) : enregistrées sur le personnage ---------- */
+const debloquees = (a) => a.getFlag(MOD, "debloquees") ?? [];
+async function debloquer(a, k, oui) {
+  const l = new Set(debloquees(a)); oui ? l.add(k) : l.delete(k);
+  await a.setFlag(MOD, "debloquees", [...l]);
+}
+
 /* ---------- Historique, chat ---------- */
 const historique = (a) => a.getFlag(MOD, "historique") ?? [];
 async function noter(actor, entree) {
@@ -126,6 +133,7 @@ async function monterCompetence(actor, k, nouvelle) {
     + (nouvelle ? "<p>Nouvelle compétence : le personnage l'a réussie cette session sans la posséder, ou a pris une leçon d'un Quart de jour avec un professeur.</p>" : ""))) return;
   if (exp(actor) < cout) return ui.notifications.warn(`${actor.name} n'a que ${exp(actor)} EXP : il en faut ${cout}.`);
   await actor.update({ "system.bio.experience.value": exp(actor) - cout, [`system.skill.${k}.value`]: vise });
+  if (debloquees(actor).includes(k)) await debloquer(actor, k, false);
   await noter(actor, { quoi: "competence", cle: k, avant, cout, texte: `${nom} ${avant} → ${vise}` });
   await annoncer(actor, `<b>${H(actor.name)}</b> ${avant ? "monte" : "apprend"} <b>${H(nom)}</b> au niveau ${vise} (${cout} EXP).`);
 }
@@ -244,7 +252,7 @@ const persos = () => game.actors.filter((a) => a.type === "character" && (game.u
   .sort((a, b) => (b.hasPlayerOwner - a.hasPlayerOwner) || a.name.localeCompare(b.name, "fr"));
 
 class Experience extends foundry.applications.api.ApplicationV2 {
-  static DEFAULT_OPTIONS = { id: "fl-experience-fenetre", classes: ["fl-experience"], window: { title: "L'Expérience (Alt/⌥+X)", icon: "fa-solid fa-arrow-up-right-dots", resizable: true }, position: { width: 560, height: 640 } };
+  static DEFAULT_OPTIONS = { id: "fl-experience-fenetre", classes: ["fl-experience"], window: { title: "L'Expérience (Alt+X)", icon: "fa-solid fa-arrow-up-right-dots", resizable: true }, position: { width: 560, height: 640 } };
   acteur = null; onglet = "competences"; maitre = false; professeur = false; filtre = ""; ouverts = new Set();
 
   get actor() {
@@ -260,7 +268,7 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     this.resumes = await resumesCompetences();
     for (const u of this.ouverts) if (!u.startsWith("comp:")) await descriptionTalent(u);
     const choix = l.map((x) => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${H(x.name)}</option>`).join("");
-    const onglets = [["competences", "Compétences", "fa-dice-d6"], ["talents", "Talents", "fa-star"], ["nouveau", "Nouveau talent", "fa-plus"], ["historique", "Historique", "fa-clock-rotate-left"]]
+    const onglets = [["competences", "Compétences", "fa-dice-d6"], ["talents", "Talents", "fa-star"], ["nouveau", "Apprendre", "fa-plus"], ["historique", "Historique", "fa-clock-rotate-left"]]
       .map(([k, n, i]) => `<button type="button" data-onglet="${k}" class="${this.onglet === k ? "actif" : ""}"><i class="fa-solid ${i}"></i> ${n}</button>`).join("");
     el.innerHTML = `
       <header class="flx-tete">
@@ -276,10 +284,11 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     el.querySelectorAll("[data-onglet]").forEach((b) => b.addEventListener("click", () => { this.onglet = b.dataset.onglet; this.render(); }));
     el.querySelectorAll("[data-competence]").forEach((b) => b.addEventListener("click", async () => {
       const neuf = !niveau(a, b.dataset.competence);
-      if (neuf && !el.querySelector(`[data-condition="${b.dataset.competence}"]`)?.checked)
-        return ui.notifications.warn("Pour apprendre une nouvelle compétence, cochez d'abord la condition : réussie sans la posséder, ou leçon avec un professeur.");
+      if (neuf && !debloquees(a).includes(b.dataset.competence))
+        return ui.notifications.warn("Pour apprendre une nouvelle compétence, cochez d'abord « réussie ou leçon » : le personnage l'a réussie sans la posséder, ou a pris une leçon avec un professeur.");
       await monterCompetence(a, b.dataset.competence, neuf); this.render();
     }));
+    el.querySelectorAll("[data-condition]").forEach((c) => c.addEventListener("change", () => debloquer(a, c.dataset.condition, c.checked)));
     el.querySelectorAll("input[name=maitre]").forEach((c) => c.addEventListener("change", () => { this.maitre = c.checked; this.render(); }));
     el.querySelectorAll("input[name=professeur]").forEach((c) => c.addEventListener("change", () => { this.professeur = c.checked; this.render(); }));
     el.querySelectorAll("[data-rang]").forEach((b) => b.addEventListener("click", async () => { await monterTalent(a, a.items.get(b.dataset.rang), this.maitre); this.render(); }));
@@ -316,10 +325,10 @@ class Experience extends foundry.applications.api.ApplicationV2 {
       const n = niveau(a, k), cout = (n + 1) * 5, max = n >= 5;
       return `<tr><td>${this.nom(`comp:${nom}`, nom)} <small>${ATTR[att]}</small></td><td class="flx-c">${n}</td>
         <td class="flx-c">${max ? "–" : `${cout}`}</td>
-        <td>${!max && n === 0 ? `<label class="flx-cond" title="Réussie cette session sans la posséder, ou leçon d'un Quart de jour avec un professeur ayant au moins 1 niveau"><input type="checkbox" data-condition="${k}"> condition</label>` : ""}</td>
+        <td>${!max && n === 0 ? `<label class="flx-cond" title="À cocher si le personnage a réussi un jet de cette compétence sans la posséder, ou s'il a pris une leçon d'un Quart de jour avec un professeur ayant au moins 1 niveau. La case reste cochée jusqu'à l'achat."><input type="checkbox" data-condition="${k}" ${debloquees(a).includes(k) ? "checked" : ""}> réussie ou leçon</label>` : ""}</td>
         <td class="flx-d">${max ? "" : `<button type="button" data-competence="${k}" ${x < cout ? "disabled" : ""}>${n ? `→ ${n + 1}` : "Apprendre"}</button>`}</td></tr>${this.desc(`comp:${nom}`, 5)}`;
     }).join("");
-    return `<p class="flx-regle">Cliquez sur un nom pour voir ce que fait la compétence. Niveau visé × 5 EXP, un niveau à la fois. Une nouvelle compétence coûte 5 EXP : il faut l'avoir réussie cette session sans la posséder, ou avoir pris une leçon d'un Quart de jour avec un professeur.</p>
+    return `<p class="flx-regle">Cliquez sur un nom pour voir ce que fait la compétence. Niveau visé × 5 EXP, un niveau à la fois. Une nouvelle compétence coûte 5 EXP. Avant, il faut l'avoir réussie sans la posséder, ou avoir pris une leçon d'un Quart de jour avec un professeur : cochez alors « réussie ou leçon ». La case reste cochée d'une séance à l'autre, jusqu'à l'achat.</p>
       <table class="flx-t"><thead><tr><th>Compétence</th><th>Niv.</th><th>Coût</th><th></th><th></th></tr></thead><tbody>${lignes}</tbody></table>`;
   }
 

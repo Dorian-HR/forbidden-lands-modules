@@ -18,7 +18,7 @@
 .flx .flx-rappel { margin: 0 14px 6px; font-size: 13px; color: var(--flx-g6); font-style: italic; }
 .flx b { color: var(--flx-accent); font-weight: normal; font-family: var(--flx-head); letter-spacing: .3px; font-style: normal; }
 .flx .flx-onglets { display: flex; gap: 3px; padding: 0 14px 6px; border-bottom: 1px solid var(--flx-g2); }
-.flx .flx-onglets button { flex: 1; font-family: var(--flx-head); font-size: 14px; gap: 6px; }
+.flx .flx-onglets button { flex: 1; font-family: var(--flx-head); font-size: 14px; gap: 6px; white-space: nowrap; padding: 0 4px; }
 .flx .flx-onglets button i { color: var(--flx-accent); }
 .flx .flx-onglets button.actif { background: var(--flx-accent); color: #fff; }
 .flx .flx-onglets button.actif i { color: #fff; }
