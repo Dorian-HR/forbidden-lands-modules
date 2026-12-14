@@ -1,0 +1,318 @@
+// Forbidden Lands – L'Expérience
+// Dépenser ses points d'expérience selon le Manuel du joueur (p. 39-40, « Dépenser ses points d'expérience », et p. 116, « Apprentissage magique »).
+//   Compétence : niveau visé × 5 EXP, un seul niveau à la fois (max 5). Nouvelle compétence : 5 EXP, après l'avoir réussie sans la posséder
+//                ou après une leçon d'un Quart de jour avec un professeur.
+//   Talent : rang visé × 3 EXP (max 3). Nouveau talent : 3 EXP, un Quart de jour d'entraînement et un jet d'Esprit réussi
+//            (une tentative par Quart de jour) ; pas de jet avec un professeur. Jamais les talents des autres professions ni des autres peuples.
+//   Magie : sans maître de rang supérieur, le coût pour monter ou apprendre un talent magique est triplé.
+//   On ne dépense ses EXP qu'en se reposant ou en dormant pendant un Quart de jour.
+const MOD = "fl-experience";
+const H = foundry.utils.escapeHTML ?? ((s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]));
+const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Les seize compétences, dans l'ordre de la fiche, avec leur nom français (Manuel du joueur). */
+const COMPETENCES = [
+  ["might", "Vigueur", "strength"], ["endurance", "Endurance", "strength"], ["melee", "Mêlée", "strength"], ["crafting", "Artisanat", "strength"],
+  ["stealth", "Furtivité", "agility"], ["sleight-of-hand", "Dextérité", "agility"], ["move", "Souplesse", "agility"], ["marksmanship", "Tir", "agility"],
+  ["scouting", "Perception", "wits"], ["lore", "Érudition", "wits"], ["survival", "Survie", "wits"], ["insight", "Intuition", "wits"],
+  ["manipulation", "Manipulation", "empathy"], ["performance", "Représentation", "empathy"], ["healing", "Soins", "empathy"], ["animal-handling", "Dressage", "empathy"]
+];
+const ATTR = { strength: "Force", agility: "Agilité", wits: "Esprit", empathy: "Empathie" };
+
+/** Les talents de chaque profession (Manuel du joueur, chapitre IV), en français et en anglais. */
+const PROFESSIONS = {
+  druide: { noms: ["druide", "druidesse", "druid"], talents: ["voie de la guerison", "path of healing", "voie de la metamorphose", "path of shifting shapes", "voie de la clairvoyance", "path of sight"] },
+  guerrier: { noms: ["guerrier", "guerriere", "fighter", "warrior"], talents: ["voie de l epee", "path of the blade", "voie du bouclier", "path of the shield", "voie de l ennemi", "path of the enemy"] },
+  chasseur: { noms: ["chasseur", "chasseresse", "hunter"], talents: ["voie de la bete", "path of the beast", "voie de la fleche", "path of the arrow", "voie de la foret", "path of the forest"] },
+  menestrel: { noms: ["menestrel", "minstrel"], talents: ["voie du chant", "path of the song", "voie de l hymne", "path of the hymn", "voie du cri de guerre", "path of the warcry"] },
+  colporteur: { noms: ["colporteur", "colporteuse", "peddler"], talents: ["voie de l or", "path of gold", "voie de l abondance", "path of many things", "voie du mensonge", "path of lies"] },
+  cavalier: { noms: ["cavalier", "cavaliere", "rider"], talents: ["voie du compagnon", "path of the companion", "voie du chevalier", "path of the knight", "voie des plaines", "path of the plains"] },
+  voleur: { noms: ["voleur", "voleuse", "rogue"], talents: ["voie des masques", "path of the face", "voie du poison", "path of poison", "voie de l assassin", "path of the killer"] },
+  sorcier: { noms: ["sorcier", "sorciere", "sorcerer"], talents: ["voie des signes", "path of signs", "voie de la pierre", "path of stone", "voie du sang", "path of blood", "voie de la mort", "path of death"] }
+};
+const MAGIQUES = new Set([...PROFESSIONS.druide.talents, ...PROFESSIONS.sorcier.talents]);
+const estMagique = (nom) => MAGIQUES.has(norm(nom));
+const professionDe = (actor) => {
+  const p = norm(actor?.system?.bio?.profession?.value);
+  return Object.entries(PROFESSIONS).find(([, v]) => v.noms.some((n) => p === n || p.split(" ").includes(n)))?.[0] ?? null;
+};
+const professionDuTalent = (nom) => Object.entries(PROFESSIONS).find(([, v]) => v.talents.includes(norm(nom)))?.[0] ?? null;
+
+const exp = (a) => Number(a?.system?.bio?.experience?.value) || 0;
+const niveau = (a, k) => Number(a?.system?.skill?.[k]?.value) || 0;
+const talents = (a) => a.items.filter((i) => i.type === "talent");
+const categorie = (i) => i.system?.category || "general";
+
+/* ---------- Le catalogue des talents (compendiums + monde) ---------- */
+let catalogue = null;
+async function chargerCatalogue() {
+  if (catalogue) return catalogue;
+  const vus = new Map();
+  const ajouter = (nom, uuid, cat) => { const k = norm(nom); if (k && !vus.has(k)) vus.set(k, { nom, uuid, cat: cat || "general" }); };
+  for (const i of game.items.filter((i) => i.type === "talent")) ajouter(i.name, i.uuid, categorie(i));
+  for (const p of game.packs.filter((p) => p.documentName === "Item")) {
+    try {
+      const index = await p.getIndex({ fields: ["type", "system.category"] });
+      for (const e of index) if (e.type === "talent") ajouter(e.name, e.uuid ?? `Compendium.${p.collection}.Item.${e._id}`, e.system?.category);
+    } catch (e) { console.warn(`${MOD} | compendium ${p.collection} illisible`, e); }
+  }
+  catalogue = [...vus.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  return catalogue;
+}
+
+/* ---------- Historique, chat ---------- */
+const historique = (a) => a.getFlag(MOD, "historique") ?? [];
+async function noter(actor, entree) {
+  const h = [...historique(actor), { id: foundry.utils.randomID(), date: Date.now(), ...entree }].slice(-60);
+  await actor.setFlag(MOD, "historique", h);
+}
+async function annoncer(actor, texte) {
+  return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="flx-chat"><h3><i class="fa-solid fa-arrow-up-right-dots"></i> Expérience</h3><p>${texte}</p></div>` });
+}
+async function confirmer(titre, html) {
+  return foundry.applications.api.DialogV2.confirm({ window: { title: titre }, content: html, rejectClose: false });
+}
+
+/* ---------- Les achats ---------- */
+async function payer(actor, cout) {
+  const reste = exp(actor) - cout;
+  if (reste < 0) { ui.notifications.warn(`${actor.name} n'a que ${exp(actor)} EXP : il en faut ${cout}.`); return false; }
+  await actor.update({ "system.bio.experience.value": reste });
+  return true;
+}
+
+async function monterCompetence(actor, k, nouvelle) {
+  const [, nom] = COMPETENCES.find(([c]) => c === k);
+  const avant = niveau(actor, k), vise = avant + 1, cout = vise * 5;
+  if (vise > 5) return ui.notifications.warn("Une compétence ne dépasse pas le niveau 5.");
+  if (!await confirmer("Monter une compétence", `<p><b>${H(nom)}</b> : niveau ${avant} → ${vise}, pour <b>${cout} EXP</b>.</p>`
+    + (nouvelle ? "<p>Nouvelle compétence : le personnage l'a réussie cette session sans la posséder, ou a pris une leçon d'un Quart de jour avec un professeur.</p>" : ""))) return;
+  if (!await payer(actor, cout)) return;
+  await actor.update({ [`system.skill.${k}.value`]: vise });
+  await noter(actor, { quoi: "competence", cle: k, avant, cout, texte: `${nom} ${avant} → ${vise}` });
+  await annoncer(actor, `<b>${H(actor.name)}</b> ${avant ? "monte" : "apprend"} <b>${H(nom)}</b> au niveau ${vise} (${cout} EXP).`);
+}
+
+async function monterTalent(actor, item, maitre) {
+  const avant = Number(item.system.rank) || 1, vise = avant + 1, magie = estMagique(item.name);
+  const cout = vise * 3 * (magie && !maitre ? 3 : 1);
+  if (vise > 3) return ui.notifications.warn("Un talent ne dépasse pas le rang 3.");
+  if (!await confirmer("Monter un talent", `<p><b>${H(item.name)}</b> : rang ${avant} → ${vise}, pour <b>${cout} EXP</b>.</p>`
+    + (magie ? (maitre ? "<p>Avec un maître de rang supérieur.</p>" : "<p>Sans maître : coût triplé.</p>") : ""))) return;
+  if (!await payer(actor, cout)) return;
+  await item.update({ "system.rank": vise });
+  await noter(actor, { quoi: "rang", item: item.id, avant, cout, texte: `${item.name} rang ${avant} → ${vise}` });
+  await annoncer(actor, `<b>${H(actor.name)}</b> passe <b>${H(item.name)}</b> au rang ${vise} (${cout} EXP${magie && !maitre ? ", sans maître" : ""}).`);
+}
+
+async function apprendreTalent(actor, t, { professeur, maitre }) {
+  const magie = estMagique(t.nom), cout = 3 * (magie && !maitre ? 3 : 1);
+  const sansJet = professeur || (magie && maitre);
+  if (exp(actor) < cout) return ui.notifications.warn(`${actor.name} n'a que ${exp(actor)} EXP : il en faut ${cout}.`);
+  if (!await confirmer("Apprendre un talent", `<p><b>${H(t.nom)}</b> au rang 1, pour <b>${cout} EXP</b>${magie && !maitre ? " (sans maître : coût triplé)" : ""}.</p>`
+    + (sansJet ? "<p>Avec un professeur : pas de jet.</p>" : `<p>Un Quart de jour d'entraînement, puis un <b>jet d'Esprit</b> (${Number(actor.system?.attribute?.wits?.value) || 0} dés). Une seule tentative par Quart de jour. En cas d'échec, les EXP ne sont pas dépensés.</p>`))) return;
+  if (!sansJet) {
+    const n = Math.max(0, Number(actor.system?.attribute?.wits?.value) || 0);
+    let reussi = false;
+    if (n > 0) {
+      const r = await new Roll(`${n}d6`).evaluate();
+      reussi = r.dice[0].results.some((d) => d.result === 6);
+      await r.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `Entraînement : ${H(t.nom)} (jet d'Esprit) – ${reussi ? "réussi" : "raté"}` });
+    }
+    if (!reussi) { await noter(actor, { quoi: "echec", cout: 0, texte: `${t.nom} : entraînement raté` }); return ui.notifications.info(`${actor.name} n'a pas réussi à apprendre ${t.nom}. Nouvelle tentative possible au prochain Quart de jour.`); }
+  }
+  const doc = await fromUuid(t.uuid);
+  if (!doc) return ui.notifications.error(`Talent introuvable : ${t.nom}.`);
+  if (!await payer(actor, cout)) return;
+  const data = doc.toObject(); delete data._id; data.system.rank = 1;
+  const [cree] = await actor.createEmbeddedDocuments("Item", [data]);
+  await noter(actor, { quoi: "talent", item: cree?.id, cout, texte: `${t.nom} appris (rang 1)` });
+  await annoncer(actor, `<b>${H(actor.name)}</b> apprend le talent <b>${H(t.nom)}</b> (${cout} EXP).`);
+}
+
+/** Le MJ annule un achat : remet l'ancienne valeur et rend les EXP. */
+async function annuler(actor, id) {
+  if (!game.user.isGM) return;
+  const h = historique(actor), e = h.find((x) => x.id === id);
+  if (!e || e.annule) return;
+  if (!await confirmer("Annuler", `<p>Annuler « ${H(e.texte)} » et rendre ${e.cout} EXP à ${H(actor.name)} ?</p>`)) return;
+  if (e.quoi === "competence") await actor.update({ [`system.skill.${e.cle}.value`]: e.avant });
+  else if (e.quoi === "rang") await actor.items.get(e.item)?.update({ "system.rank": e.avant });
+  else if (e.quoi === "talent") await actor.items.get(e.item)?.delete();
+  else if (e.quoi === "don") { await actor.update({ "system.bio.experience.value": Math.max(0, exp(actor) - e.cout) }); }
+  if (e.quoi !== "don") await actor.update({ "system.bio.experience.value": exp(actor) + e.cout });
+  await actor.setFlag(MOD, "historique", h.map((x) => x.id === id ? { ...x, annule: true } : x));
+  await annoncer(actor, `Le MJ annule : ${H(e.texte)}${e.quoi === "don" ? "" : ` (${e.cout} EXP rendus)`}.`);
+}
+
+/** Le MJ donne des EXP aux personnages. */
+async function donner() {
+  if (!game.user.isGM) return;
+  const pjs = game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner);
+  if (!pjs.length) return ui.notifications.warn("Aucun personnage joueur.");
+  const lignes = pjs.map((a) => `<tr><td>${H(a.name)}</td><td class="flx-c">${exp(a)}</td><td><input type="number" name="${a.id}" value="0" min="0" step="1"></td></tr>`).join("");
+  const res = await foundry.applications.api.DialogV2.prompt({
+    window: { title: "Donner des EXP" }, rejectClose: false,
+    content: `<div class="flx flx-don"><p>Le MJ décide des EXP gagnés à la fin de la session (Manuel du joueur p. 39).</p>
+      <table class="flx-t"><thead><tr><th>Personnage</th><th>EXP</th><th>Gagnés</th></tr></thead><tbody>${lignes}</tbody></table></div>`,
+    ok: { label: "Donner", callback: (ev, b) => Object.fromEntries(pjs.map((a) => [a.id, Number(b.form.elements[a.id].value) || 0])) }
+  });
+  if (!res) return;
+  for (const a of pjs) {
+    const n = res[a.id]; if (n <= 0) continue;
+    await a.update({ "system.bio.experience.value": exp(a) + n });
+    await noter(a, { quoi: "don", cout: n, texte: `${n} EXP gagnés` });
+  }
+  const t = pjs.filter((a) => res[a.id] > 0).map((a) => `${H(a.name)} +${res[a.id]}`).join(", ");
+  if (t) await ChatMessage.create({ content: `<div class="flx-chat"><h3><i class="fa-solid fa-arrow-up-right-dots"></i> Expérience</h3><p>${t}</p></div>` });
+  fenetre?.rendered && fenetre.render();
+}
+
+/* ---------- La fenêtre ---------- */
+const persos = () => game.actors.filter((a) => a.type === "character" && (game.user.isGM ? true : a.isOwner))
+  .sort((a, b) => (b.hasPlayerOwner - a.hasPlayerOwner) || a.name.localeCompare(b.name, "fr"));
+
+class Experience extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = { id: "fl-experience-fenetre", classes: ["fl-experience"], window: { title: "L'Expérience (Alt/⌥+X)", icon: "fa-solid fa-arrow-up-right-dots", resizable: true }, position: { width: 560, height: 640 } };
+  acteur = null; onglet = "competences"; maitre = false; professeur = false; filtre = "";
+
+  get actor() {
+    const l = persos();
+    return (this.acteur && game.actors.get(this.acteur)?.isOwner ? game.actors.get(this.acteur) : null) ?? game.user.character ?? l[0] ?? null;
+  }
+
+  async _renderHTML() {
+    const el = document.createElement("div"); el.className = "flx";
+    const a = this.actor, l = persos();
+    if (!a) { el.innerHTML = `<p class="flx-vide">Aucun personnage à faire progresser.</p>`; return el; }
+    this.acteur = a.id;
+    const choix = l.map((x) => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${H(x.name)}</option>`).join("");
+    const onglets = [["competences", "Compétences", "fa-dice-d6"], ["talents", "Talents", "fa-star"], ["nouveau", "Nouveau talent", "fa-plus"], ["historique", "Historique", "fa-clock-rotate-left"]]
+      .map(([k, n, i]) => `<button type="button" data-onglet="${k}" class="${this.onglet === k ? "actif" : ""}"><i class="fa-solid ${i}"></i> ${n}</button>`).join("");
+    el.innerHTML = `
+      <header class="flx-tete">
+        <select name="acteur">${choix}</select>
+        <div class="flx-exp"><span>${exp(a)}</span> EXP</div>
+        ${game.user.isGM ? `<button type="button" class="flx-donner" title="Donner des EXP aux personnages"><i class="fa-solid fa-gift"></i></button>` : ""}
+      </header>
+      <p class="flx-rappel">On ne dépense ses EXP qu'en se <b>reposant</b> ou en <b>dormant</b> pendant un Quart de jour (Manuel du joueur p. 40).</p>
+      <nav class="flx-onglets">${onglets}</nav>
+      <section class="flx-page">${await this[this.onglet](a)}</section>`;
+    el.querySelector("select[name=acteur]").addEventListener("change", (ev) => { this.acteur = ev.target.value; this.render(); });
+    el.querySelector(".flx-donner")?.addEventListener("click", () => donner());
+    el.querySelectorAll("[data-onglet]").forEach((b) => b.addEventListener("click", () => { this.onglet = b.dataset.onglet; this.render(); }));
+    el.querySelectorAll("[data-competence]").forEach((b) => b.addEventListener("click", async () => {
+      const neuf = !niveau(a, b.dataset.competence);
+      if (neuf && !el.querySelector(`[data-condition="${b.dataset.competence}"]`)?.checked)
+        return ui.notifications.warn("Pour apprendre une nouvelle compétence, cochez d'abord la condition : réussie sans la posséder, ou leçon avec un professeur.");
+      await monterCompetence(a, b.dataset.competence, neuf); this.render();
+    }));
+    el.querySelectorAll("input[name=maitre]").forEach((c) => c.addEventListener("change", () => { this.maitre = c.checked; this.render(); }));
+    el.querySelectorAll("input[name=professeur]").forEach((c) => c.addEventListener("change", () => { this.professeur = c.checked; this.render(); }));
+    el.querySelectorAll("[data-rang]").forEach((b) => b.addEventListener("click", async () => { await monterTalent(a, a.items.get(b.dataset.rang), this.maitre); this.render(); }));
+    el.querySelectorAll("[data-apprendre]").forEach((b) => b.addEventListener("click", async () => {
+      const t = (await chargerCatalogue()).find((x) => x.uuid === b.dataset.apprendre);
+      if (t) await apprendreTalent(a, t, { professeur: this.professeur, maitre: this.maitre }); this.render();
+    }));
+    const f = el.querySelector("input[name=filtre]");
+    f?.addEventListener("input", () => { this.filtre = f.value; el.querySelectorAll("[data-nom]").forEach((tr) => { tr.hidden = !!this.filtre && !tr.dataset.nom.includes(norm(this.filtre)); }); });
+    el.querySelectorAll("[data-annuler]").forEach((b) => b.addEventListener("click", async () => { await annuler(a, b.dataset.annuler); this.render(); }));
+    return el;
+  }
+  _replaceHTML(result, content) { content.replaceChildren(result); }
+
+  competences(a) {
+    const x = exp(a);
+    const lignes = COMPETENCES.map(([k, nom, att]) => {
+      const n = niveau(a, k), cout = (n + 1) * 5, max = n >= 5;
+      return `<tr><td>${H(nom)} <small>${ATTR[att]}</small></td><td class="flx-c">${n}</td>
+        <td class="flx-c">${max ? "–" : `${cout}`}</td>
+        <td>${!max && n === 0 ? `<label class="flx-cond" title="Réussie cette session sans la posséder, ou leçon d'un Quart de jour avec un professeur ayant au moins 1 niveau"><input type="checkbox" data-condition="${k}"> condition</label>` : ""}</td>
+        <td class="flx-d">${max ? "" : `<button type="button" data-competence="${k}" ${x < cout ? "disabled" : ""}>${n ? `→ ${n + 1}` : "Apprendre"}</button>`}</td></tr>`;
+    }).join("");
+    return `<p class="flx-regle">Niveau visé × 5 EXP, un niveau à la fois. Une nouvelle compétence coûte 5 EXP : il faut l'avoir réussie cette session sans la posséder, ou avoir pris une leçon d'un Quart de jour avec un professeur.</p>
+      <table class="flx-t"><thead><tr><th>Compétence</th><th>Niv.</th><th>Coût</th><th></th><th></th></tr></thead><tbody>${lignes}</tbody></table>`;
+  }
+
+  maitreCase() {
+    return `<label class="flx-opt"><input type="checkbox" name="maitre" ${this.maitre ? "checked" : ""}> Avec un maître de rang supérieur (talents magiques : sinon coût triplé)</label>`;
+  }
+
+  talents(a) {
+    const x = exp(a);
+    const liste = talents(a).filter((i) => categorie(i) !== "kin").sort((p, q) => p.name.localeCompare(q.name, "fr"));
+    const peuple = talents(a).filter((i) => categorie(i) === "kin").map((i) => H(i.name)).join(", ");
+    const lignes = liste.map((i) => {
+      const r = Number(i.system.rank) || 1, magie = estMagique(i.name), cout = (r + 1) * 3 * (magie && !this.maitre ? 3 : 1), max = r >= 3;
+      return `<tr><td>${H(i.name)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""} <small>${categorie(i) === "profession" ? "profession" : "général"}</small></td>
+        <td class="flx-c">${r}</td><td class="flx-c">${max ? "–" : cout}</td>
+        <td class="flx-d">${max ? "" : `<button type="button" data-rang="${i.id}" ${x < cout ? "disabled" : ""}>→ ${r + 1}</button>`}</td></tr>`;
+    }).join("");
+    return `<p class="flx-regle">Rang visé × 3 EXP (rang 3 au plus). Talents magiques : il faut un maître de rang supérieur, sinon le coût est triplé.${peuple ? ` Le talent de peuple (${peuple}) n'a qu'un rang.` : ""}</p>
+      ${this.maitreCase()}
+      ${liste.length ? `<table class="flx-t"><thead><tr><th>Talent</th><th>Rang</th><th>Coût</th><th></th></tr></thead><tbody>${lignes}</tbody></table>` : `<p class="flx-vide">Aucun talent à monter.</p>`}`;
+  }
+
+  async nouveau(a) {
+    const x = exp(a), prof = professionDe(a), deja = new Set(talents(a).map((i) => norm(i.name)));
+    const cat = await chargerCatalogue();
+    const dispo = cat.filter((t) => !deja.has(norm(t.nom)) && t.cat !== "kin").filter((t) => {
+      const p = t.cat === "profession" ? (professionDuTalent(t.nom) ?? "?") : null;
+      return !p || (prof ? p === prof : true);
+    });
+    const ligne = (t) => {
+      const magie = estMagique(t.nom), cout = 3 * (magie && !this.maitre ? 3 : 1);
+      return `<tr data-nom="${H(norm(t.nom))}" ${this.filtre && !norm(t.nom).includes(norm(this.filtre)) ? "hidden" : ""}><td>${H(t.nom)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""}</td>
+        <td class="flx-c">${cout}</td><td class="flx-d"><button type="button" data-apprendre="${H(t.uuid)}" ${x < cout ? "disabled" : ""}>Apprendre</button></td></tr>`;
+    };
+    const profs = dispo.filter((t) => t.cat === "profession"), gens = dispo.filter((t) => t.cat !== "profession");
+    const avert = prof ? "" : `<p class="flx-avert">Profession non reconnue (« ${H(a.system?.bio?.profession?.value || "vide")} ») : tous les talents de profession sont listés. On ne peut apprendre que ceux de sa profession.</p>`;
+    return `<p class="flx-regle">3 EXP par nouveau talent, au rang 1. Il faut s'entraîner un Quart de jour et réussir un jet d'Esprit (une tentative par Quart de jour) ; avec un professeur, pas de jet. Jamais les talents des autres professions ni des autres peuples.</p>
+      ${avert}
+      <label class="flx-opt"><input type="checkbox" name="professeur" ${this.professeur ? "checked" : ""}> Avec un professeur (pas de jet d'Esprit)</label>
+      ${this.maitreCase()}
+      <input type="search" name="filtre" placeholder="Chercher un talent…" value="${H(this.filtre)}">
+      ${cat.length ? "" : `<p class="flx-vide">Aucun talent trouvé dans les compendiums.</p>`}
+      ${profs.length ? `<h2>Talents de profession</h2><table class="flx-t"><tbody>${profs.map(ligne).join("")}</tbody></table>` : ""}
+      ${gens.length ? `<h2>Talents généraux</h2><table class="flx-t"><tbody>${gens.map(ligne).join("")}</tbody></table>` : ""}`;
+  }
+
+  historique(a) {
+    const h = [...historique(a)].reverse();
+    if (!h.length) return `<p class="flx-vide">Rien pour l'instant.</p>`;
+    const lignes = h.map((e) => `<tr class="${e.annule ? "flx-annule" : ""}"><td>${new Date(e.date).toLocaleDateString("fr-FR")}</td><td>${H(e.texte)}</td>
+      <td class="flx-c">${e.quoi === "don" ? `+${e.cout}` : e.cout ? `−${e.cout}` : ""}</td>
+      <td class="flx-d">${game.user.isGM && !e.annule && e.quoi !== "echec" ? `<button type="button" data-annuler="${e.id}" title="Annuler">Annuler</button>` : e.annule ? "annulé" : ""}</td></tr>`).join("");
+    return `<table class="flx-t"><thead><tr><th>Date</th><th>Quoi</th><th>EXP</th><th></th></tr></thead><tbody>${lignes}</tbody></table>`;
+  }
+}
+
+let fenetre = null;
+function ouvrir(actor) {
+  fenetre ??= new Experience();
+  if (actor) fenetre.acteur = actor.id;
+  fenetre.render(true);
+}
+
+Hooks.once("init", () => {
+  game.keybindings.register(MOD, "ouvrir", { name: "Ouvrir L'Expérience", editable: [{ key: "KeyX", modifiers: ["Alt"] }], onDown: () => { ouvrir(); return true; } });
+});
+Hooks.once("ready", () => { globalThis.FLExperience = { open: ouvrir, donner }; });
+
+// Rafraîchit la fenêtre quand un personnage ou ses talents changent.
+const rafraichir = (doc) => { if (fenetre?.rendered && (doc?.id === fenetre.acteur || doc?.parent?.id === fenetre.acteur)) fenetre.render(); };
+Hooks.on("updateActor", rafraichir);
+for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, rafraichir);
+for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, (i) => { if (!i.parent && i.type === "talent") catalogue = null; });
+
+// Un bouton « Expérience » dans l'en-tête de la fiche de personnage.
+Hooks.on("getActorSheetHeaderButtons", (sheet, boutons) => {
+  if (sheet.actor?.type !== "character" || !sheet.actor.isOwner) return;
+  boutons.unshift({ label: "Expérience", class: "fl-experience", icon: "fa-solid fa-arrow-up-right-dots", onclick: () => ouvrir(sheet.actor) });
+});
+Hooks.on("getHeaderControlsApplicationV2", (app, controles) => {
+  const a = app.document ?? app.actor;
+  if (!(a instanceof Actor) || a.type !== "character" || !a.isOwner) return;
+  controles.unshift({ icon: "fa-solid fa-arrow-up-right-dots", label: "Expérience", action: "flExperience", onClick: () => ouvrir(a) });
+});

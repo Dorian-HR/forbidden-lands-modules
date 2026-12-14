@@ -31,6 +31,7 @@ const OUTILS = [
   ["fl-campagne", "Suivi de campagne", "fa-solid fa-feather", () => globalThis.flCampagne?.open?.(), true, "Alt/⌥+C"],
   ["fl-cornechamps", "Cornechamps : le scénario", "fa-solid fa-wheat-awn", () => cornechamps(), true],
   ["journal-de-groupe", "Journal de groupe", "fa-solid fa-book-open", () => globalThis.JournalDeGroupe?.open?.(), false, "Maj+J"],
+  ["fl-experience", "L'Expérience : dépenser ses EXP", "fa-solid fa-arrow-up-right-dots", () => globalThis.FLExperience?.open?.(), false, "Alt/⌥+X"],
   ["fl-compagnons", "Compagnons de route", "fa-solid fa-people-group", () => globalThis.FLCompagnons?.open?.(), false, "Alt/⌥+K"],
   ["fl-marchand", "Le Marchand", "fa-solid fa-scale-balanced", () => globalThis.FLMarchand?.open?.(), false, "Alt/⌥+M"],
   ["fl-villages", "Villages et comptoirs", "fa-solid fa-house-chimney", () => globalThis.FLVillages?.open?.(), true, "Alt/⌥+V"],
@@ -84,7 +85,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
     selection: { name: "selection", order: 0, title: "Sélectionner les jetons", icon: "fa-solid fa-expand", visible: true }
   };
   for (const o of liste()) tools[`outil-${o.i}`] = { name: `outil-${o.i}`, order: o.i + 1, title: o.title, icon: o.on ? o.icon : `${o.icon} fl-maison-off`, button: true, visible: true, onChange: () => o.run() };
-  console.log("fl-maison 1.9 | boutons :", OUTILS.map(([id]) => `${id ?? "réglages"}=${id ? (actif(id) ? "actif" : game.modules.get(id) ? "inactif" : "absent") : "ok"}`).join(", "));
+  console.log("fl-maison 1.10 | boutons :", OUTILS.map(([id]) => `${id ?? "réglages"}=${id ? (actif(id) ? "actif" : game.modules.get(id) ? "inactif" : "absent") : "ok"}`).join(", "));
   controls.maison = {
     name: "maison", order: 99, title: "Maison : nos modules Forbidden Lands", icon: "fa-solid fa-house", visible: true,
     activeTool: "selection", tools,

@@ -1,0 +1,47 @@
+/* Forbidden Lands – L'Expérience : même DA que le Rappel des règles et les autres modules fl- */
+.flx {
+  --flx-ink: var(--color-theme-text, #222020);
+  --flx-accent: var(--color-theme-accent, #a00404);
+  --flx-g2: var(--color-theme-gray-200, #dddddd);
+  --flx-g6: var(--color-theme-gray-600, #707070);
+  --flx-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --flx-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  font-family: var(--flx-text); font-size: 15px; line-height: 1.4; color: var(--flx-ink);
+}
+.fl-experience .window-content { padding: 0; }
+.fl-experience .flx { display: flex; flex-direction: column; height: 100%; }
+.flx .flx-tete { display: flex; align-items: center; gap: 10px; padding: 10px 14px 4px; }
+.flx .flx-tete select { flex: 1; font-family: var(--flx-head); font-size: 16px; }
+.flx .flx-exp { font-family: var(--flx-head); font-size: 15px; white-space: nowrap; }
+.flx .flx-exp span { font-size: 26px; color: var(--flx-accent); vertical-align: -3px; }
+.flx .flx-donner { flex: 0 0 34px; }
+.flx .flx-rappel { margin: 0 14px 6px; font-size: 13px; color: var(--flx-g6); font-style: italic; }
+.flx b { color: var(--flx-accent); font-weight: normal; font-family: var(--flx-head); letter-spacing: .3px; font-style: normal; }
+.flx .flx-onglets { display: flex; gap: 3px; padding: 0 14px 6px; border-bottom: 1px solid var(--flx-g2); }
+.flx .flx-onglets button { flex: 1; font-family: var(--flx-head); font-size: 14px; gap: 6px; }
+.flx .flx-onglets button i { color: var(--flx-accent); }
+.flx .flx-onglets button.actif { background: var(--flx-accent); color: #fff; }
+.flx .flx-onglets button.actif i { color: #fff; }
+.flx .flx-page { flex: 1; overflow-y: auto; padding: 6px 14px 14px; }
+.flx .flx-regle { margin: 4px 0 8px; font-size: 14px; }
+.flx .flx-avert { margin: 4px 0 8px; font-size: 14px; color: var(--flx-accent); }
+.flx .flx-opt { display: flex; align-items: center; gap: 6px; margin: 3px 0; font-size: 14px; }
+.flx input[type=search] { width: 100%; margin: 6px 0 2px; font-family: var(--flx-text); }
+.flx h2 { font-family: var(--flx-head); font-size: 16px; text-transform: uppercase; letter-spacing: .5px; border: 0; margin: 14px 0 2px; padding-bottom: 6px; position: relative; }
+.flx h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 120px; height: 6px;
+  background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") left center / contain no-repeat; opacity: .8; }
+.flx table.flx-t { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 14px; background: none; border: 0; }
+.flx table.flx-t th { font-family: var(--flx-head); font-weight: normal; text-align: left; background: var(--flx-accent); color: #fff; padding: 3px 6px; }
+.flx table.flx-t td { padding: 2px 6px; border-bottom: 1px solid var(--flx-g2); vertical-align: middle; }
+.flx table.flx-t tr:nth-child(even) td { background: rgba(160, 4, 4, .04); }
+.flx table.flx-t td small { color: var(--flx-g6); font-size: 12px; }
+.flx table.flx-t td i.fa-wand-sparkles { color: var(--flx-accent); font-size: 12px; }
+.flx .flx-c { text-align: center; width: 44px; }
+.flx .flx-d { text-align: right; width: 96px; }
+.flx .flx-d button { font-family: var(--flx-head); font-size: 13px; line-height: 22px; padding: 0 8px; }
+.flx .flx-cond { font-size: 12px; color: var(--flx-g6); white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+.flx tr.flx-annule td { text-decoration: line-through; color: var(--flx-g6); }
+.flx .flx-vide { font-style: italic; color: var(--flx-g6); margin-top: 14px; }
+.flx-don input[type=number] { width: 70px; }
+.flx-chat h3 { font-family: "IM Fell DW Pica SC", Georgia, serif; border-bottom: 1px solid #a00404; margin-bottom: 4px; }
+.flx-chat h3 i { color: #a00404; }
