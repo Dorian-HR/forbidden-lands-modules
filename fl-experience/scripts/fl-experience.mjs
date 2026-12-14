@@ -38,17 +38,23 @@ const professionDe = (actor) => {
 };
 const professionDuTalent = (nom) => Object.entries(PROFESSIONS).find(([, v]) => v.talents.includes(norm(nom)))?.[0] ?? null;
 
+/** Talent de profession : par son nom (talents du livre de base), sinon par la catégorie de l'objet. */
+const estDeProfession = (nom, cat) => !!professionDuTalent(nom) || cat === "profession";
+
 const exp = (a) => Number(a?.system?.bio?.experience?.value) || 0;
 const niveau = (a, k) => Number(a?.system?.skill?.[k]?.value) || 0;
 const talents = (a) => a.items.filter((i) => i.type === "talent");
-const categorie = (i) => i.system?.category || "general";
+/** Talents de peuple (Manuel du joueur p. 62-63) : un seul rang, jamais achetés. Reconnus par leur nom ou leur catégorie. */
+const PEUPLES = new Set(["adaptation", "adaptive", "paix interieure", "inner peace", "energie psychique", "psychic power", "dur a cuire", "true grit",
+  "insaisissable", "hard to catch", "instinct du predateur", "hunting instincts", "inebranlable", "unbreakable", "nocturne", "nocturnal"]);
+const categorie = (i) => PEUPLES.has(norm(i.name)) ? "kin" : (i.system?.category || "general");
 
 /* ---------- Le catalogue des talents (compendiums + monde) ---------- */
 let catalogue = null;
 async function chargerCatalogue() {
   if (catalogue) return catalogue;
   const vus = new Map();
-  const ajouter = (nom, uuid, cat) => { const k = norm(nom); if (k && !vus.has(k)) vus.set(k, { nom, uuid, cat: cat || "general" }); };
+  const ajouter = (nom, uuid, cat) => { const k = norm(nom); if (k && !vus.has(k)) vus.set(k, { nom, uuid, cat: PEUPLES.has(k) ? "kin" : (cat || "general") }); };
   for (const i of game.items.filter((i) => i.type === "talent")) ajouter(i.name, i.uuid, categorie(i));
   for (const p of game.packs.filter((p) => p.documentName === "Item")) {
     try {
@@ -118,13 +124,14 @@ async function monterCompetence(actor, k, nouvelle) {
   if (vise > 5) return ui.notifications.warn("Une compétence ne dépasse pas le niveau 5.");
   if (!await confirmer("Monter une compétence", `<p><b>${H(nom)}</b> : niveau ${avant} → ${vise}, pour <b>${cout} EXP</b>.</p>`
     + (nouvelle ? "<p>Nouvelle compétence : le personnage l'a réussie cette session sans la posséder, ou a pris une leçon d'un Quart de jour avec un professeur.</p>" : ""))) return;
-  if (!await payer(actor, cout)) return;
-  await actor.update({ [`system.skill.${k}.value`]: vise });
+  if (exp(actor) < cout) return ui.notifications.warn(`${actor.name} n'a que ${exp(actor)} EXP : il en faut ${cout}.`);
+  await actor.update({ "system.bio.experience.value": exp(actor) - cout, [`system.skill.${k}.value`]: vise });
   await noter(actor, { quoi: "competence", cle: k, avant, cout, texte: `${nom} ${avant} → ${vise}` });
   await annoncer(actor, `<b>${H(actor.name)}</b> ${avant ? "monte" : "apprend"} <b>${H(nom)}</b> au niveau ${vise} (${cout} EXP).`);
 }
 
 async function monterTalent(actor, item, maitre) {
+  if (!item) return ui.notifications.warn("Ce talent n'est plus sur la fiche.");
   const avant = Number(item.system.rank) || 1, vise = avant + 1, magie = estMagique(item.name);
   const cout = vise * 3 * (magie && !maitre ? 3 : 1);
   if (vise > 3) return ui.notifications.warn("Un talent ne dépasse pas le rang 3.");
@@ -143,13 +150,7 @@ async function apprendreTalent(actor, t, { professeur, maitre }) {
   if (!await confirmer("Apprendre un talent", `<p><b>${H(t.nom)}</b> au rang 1, pour <b>${cout} EXP</b>${magie && !maitre ? " (sans maître : coût triplé)" : ""}.</p>`
     + (sansJet ? "<p>Avec un professeur : pas de jet.</p>" : `<p>Un Quart de jour d'entraînement, puis un <b>jet d'Esprit</b> (${Number(actor.system?.attribute?.wits?.value) || 0} dés). Une seule tentative par Quart de jour. En cas d'échec, les EXP ne sont pas dépensés.</p>`))) return;
   if (!sansJet) {
-    const n = Math.max(0, Number(actor.system?.attribute?.wits?.value) || 0);
-    let reussi = false;
-    if (n > 0) {
-      const r = await new Roll(`${n}d6`).evaluate();
-      reussi = r.dice[0].results.some((d) => d.result === 6);
-      await r.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `Entraînement : ${H(t.nom)} (jet d'Esprit) – ${reussi ? "réussi" : "raté"}` });
-    }
+    const reussi = await jetEsprit(actor, `Entraînement : ${t.nom}`);
     if (!reussi) { await noter(actor, { quoi: "echec", cout: 0, texte: `${t.nom} : entraînement raté` }); return ui.notifications.info(`${actor.name} n'a pas réussi à apprendre ${t.nom}. Nouvelle tentative possible au prochain Quart de jour.`); }
   }
   const doc = await fromUuid(t.uuid);
@@ -161,17 +162,56 @@ async function apprendreTalent(actor, t, { professeur, maitre }) {
   await annoncer(actor, `<b>${H(actor.name)}</b> apprend le talent <b>${H(t.nom)}</b> (${cout} EXP).`);
 }
 
+/** Jet d'Esprit (dés de base seulement, valeur actuelle de l'attribut), avec la possibilité de mettre le paquet
+ *  (Manuel du joueur p. 44-46) : on relance tous les dés qui ne montrent ni 6 ni 1, une seule fois ; chaque 1 inflige
+ *  1 point de dégâts d'Esprit et rapporte 1 point de Volonté (10 au plus). Nains (Dur à cuire, p. 62) : 1 Volonté par relance de plus. */
+async function jetEsprit(actor, titre) {
+  const n = Math.max(0, Number(actor.system?.attribute?.wits?.value) || 0);
+  if (!n) { await annoncer(actor, `${H(titre)} : Esprit à 0, pas de jet possible.`); return false; }
+  const de = (v) => `<span class="flx-de ${v === 6 ? "flx-six" : v === 1 ? "flx-un" : ""}">${v}</span>`;
+  const lancer = async (k) => (await new Roll(`${k}d6`).evaluate()).dice[0].results.map((d) => d.result);
+  let des = await lancer(n), paquets = 0;
+  const montrer = (txt) => annoncer(actor, `${H(titre)} – jet d'Esprit${txt}<br>${des.map(de).join(" ")} : <b>${des.includes(6) ? "réussi" : "raté"}</b>`);
+  await montrer("");
+  const durACuire = talents(actor).some((i) => ["dur a cuire", "true grit"].includes(norm(i.name)));
+  while (!des.includes(6) && des.some((v) => v !== 1)) {
+    const vol = Number(actor.system?.bio?.willpower?.value) || 0;
+    const encore = paquets > 0;
+    if (encore && (!durACuire || vol < 1)) break;
+    const q = encore ? `<p>Raté. Mettre le paquet une fois de plus (Dur à cuire : 1 point de Volonté) ?</p>`
+      : `<p>Raté. Mettre le paquet ? On relance les dés qui ne montrent ni 6 ni 1. Chaque 1 coûte 1 point de dégâts d'Esprit et rapporte 1 point de Volonté.</p>`;
+    if (!await confirmer("Mettre le paquet", q)) break;
+    if (encore) await actor.update({ "system.bio.willpower.value": vol - 1 });
+    const garder = des.filter((v) => v === 1);
+    des = [...garder, ...await lancer(des.length - garder.length)];
+    paquets++;
+    await montrer(paquets > 1 ? ` (paquet n° ${paquets})` : " (on met le paquet)");
+  }
+  if (paquets) {
+    const uns = des.filter((v) => v === 1).length;
+    if (uns) {
+      const esprit = Math.max(0, n - uns), vol = Math.min(10, (Number(actor.system?.bio?.willpower?.value) || 0) + uns);
+      await actor.update({ "system.attribute.wits.value": esprit, "system.bio.willpower.value": vol });
+      await annoncer(actor, `${H(actor.name)} subit ${uns} point(s) de dégâts d'Esprit et gagne ${uns} point(s) de Volonté.${esprit === 0 ? " Il est <b>Brisé</b> (sans blessure critique)." : ""}`);
+    }
+  }
+  return des.includes(6);
+}
+
 /** Le MJ annule un achat : remet l'ancienne valeur et rend les EXP. */
 async function annuler(actor, id) {
   if (!game.user.isGM) return;
   const h = historique(actor), e = h.find((x) => x.id === id);
   if (!e || e.annule) return;
-  if (!await confirmer("Annuler", `<p>Annuler « ${H(e.texte)} » et rendre ${e.cout} EXP à ${H(actor.name)} ?</p>`)) return;
-  if (e.quoi === "competence") await actor.update({ [`system.skill.${e.cle}.value`]: e.avant });
-  else if (e.quoi === "rang") await actor.items.get(e.item)?.update({ "system.rank": e.avant });
-  else if (e.quoi === "talent") await actor.items.get(e.item)?.delete();
-  else if (e.quoi === "don") { await actor.update({ "system.bio.experience.value": Math.max(0, exp(actor) - e.cout) }); }
-  if (e.quoi !== "don") await actor.update({ "system.bio.experience.value": exp(actor) + e.cout });
+  if (!await confirmer("Annuler", e.quoi === "don" ? `<p>Annuler « ${H(e.texte)} » et retirer ${e.cout} EXP à ${H(actor.name)} ?</p>`
+    : `<p>Annuler « ${H(e.texte)} » et rendre ${e.cout} EXP à ${H(actor.name)} ?</p>`)) return;
+  if (e.quoi === "competence") await actor.update({ [`system.skill.${e.cle}.value`]: e.avant, "system.bio.experience.value": exp(actor) + e.cout });
+  else if (e.quoi === "don") await actor.update({ "system.bio.experience.value": Math.max(0, exp(actor) - e.cout) });
+  else {
+    if (e.quoi === "rang") await actor.items.get(e.item)?.update({ "system.rank": e.avant });
+    else if (e.quoi === "talent") await actor.items.get(e.item)?.delete();
+    await actor.update({ "system.bio.experience.value": exp(actor) + e.cout });
+  }
   await actor.setFlag(MOD, "historique", h.map((x) => x.id === id ? { ...x, annule: true } : x));
   await annoncer(actor, `Le MJ annule : ${H(e.texte)}${e.quoi === "don" ? "" : ` (${e.cout} EXP rendus)`}.`);
 }
@@ -294,7 +334,7 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     const peuple = kin.map((i) => H(i.name)).join(", ");
     const lignes = liste.map((i) => {
       const r = Number(i.system.rank) || 1, magie = estMagique(i.name), cout = (r + 1) * 3 * (magie && !this.maitre ? 3 : 1), max = r >= 3;
-      return `<tr><td>${this.nom(i.uuid, i.name)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""} <small>${categorie(i) === "profession" ? "profession" : "général"}</small></td>
+      return `<tr><td>${this.nom(i.uuid, i.name)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""} <small>${estDeProfession(i.name, categorie(i)) ? "profession" : "général"}</small></td>
         <td class="flx-c">${r}</td><td class="flx-c">${max ? "–" : cout}</td>
         <td class="flx-d">${max ? "" : `<button type="button" data-rang="${i.id}" ${x < cout ? "disabled" : ""}>→ ${r + 1}</button>`}</td></tr>${this.desc(i.uuid, 4)}`;
     }).join("");
@@ -308,7 +348,7 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     const x = exp(a), prof = professionDe(a), deja = new Set(talents(a).map((i) => norm(i.name)));
     const cat = await chargerCatalogue();
     const dispo = cat.filter((t) => !deja.has(norm(t.nom)) && t.cat !== "kin").filter((t) => {
-      const p = t.cat === "profession" ? (professionDuTalent(t.nom) ?? "?") : null;
+      const p = estDeProfession(t.nom, t.cat) ? (professionDuTalent(t.nom) ?? "?") : null;
       return !p || (prof ? p === prof : true);
     });
     const ligne = (t) => {
@@ -317,7 +357,7 @@ class Experience extends foundry.applications.api.ApplicationV2 {
       return `<tr data-nom="${H(norm(t.nom))}" ${cache}><td>${this.nom(t.uuid, t.nom)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""}</td>
         <td class="flx-c">${cout}</td><td class="flx-d"><button type="button" data-apprendre="${H(t.uuid)}" ${x < cout ? "disabled" : ""}>Apprendre</button></td></tr>${cache ? "" : this.desc(t.uuid, 3)}`;
     };
-    const profs = dispo.filter((t) => t.cat === "profession"), gens = dispo.filter((t) => t.cat !== "profession");
+    const profs = dispo.filter((t) => estDeProfession(t.nom, t.cat)), gens = dispo.filter((t) => !estDeProfession(t.nom, t.cat));
     const avert = prof ? "" : `<p class="flx-avert">Profession non reconnue (« ${H(a.system?.bio?.profession?.value || "vide")} ») : tous les talents de profession sont listés. On ne peut apprendre que ceux de sa profession.</p>`;
     return `<p class="flx-regle">Cliquez sur un nom pour voir le talent et tous ses rangs. 3 EXP par nouveau talent, au rang 1. Il faut s'entraîner un Quart de jour et réussir un jet d'Esprit (une tentative par Quart de jour) ; avec un professeur, pas de jet. Jamais les talents des autres professions ni des autres peuples.</p>
       ${avert}
@@ -331,10 +371,14 @@ class Experience extends foundry.applications.api.ApplicationV2 {
 
   historique(a) {
     const h = [...historique(a)].reverse();
+    // On n'annule que le dernier achat encore valable d'un même élément (sinon on écraserait les achats suivants).
+    const cle = (e) => e.quoi === "competence" ? `c:${e.cle}` : (e.quoi === "rang" || e.quoi === "talent") ? `t:${e.item}` : e.quoi === "don" ? `d:${e.id}` : null;
+    const vus = new Set(), annulable = new Set();
+    for (const e of h) { const k = cle(e); if (!k || e.annule) continue; if (!vus.has(k)) { annulable.add(e.id); vus.add(k); } }
     if (!h.length) return `<p class="flx-vide">Rien pour l'instant.</p>`;
     const lignes = h.map((e) => `<tr class="${e.annule ? "flx-annule" : ""}"><td>${new Date(e.date).toLocaleDateString("fr-FR")}</td><td>${H(e.texte)}</td>
       <td class="flx-c">${e.quoi === "don" ? `+${e.cout}` : e.cout ? `−${e.cout}` : ""}</td>
-      <td class="flx-d">${game.user.isGM && !e.annule && e.quoi !== "echec" ? `<button type="button" data-annuler="${e.id}" title="Annuler">Annuler</button>` : e.annule ? "annulé" : ""}</td></tr>`).join("");
+      <td class="flx-d">${game.user.isGM && annulable.has(e.id) ? `<button type="button" data-annuler="${e.id}" title="Annuler">Annuler</button>` : e.annule ? "annulé" : ""}</td></tr>`).join("");
     return `<table class="flx-t"><thead><tr><th>Date</th><th>Quoi</th><th>EXP</th><th></th></tr></thead><tbody>${lignes}</tbody></table>`;
   }
 }
