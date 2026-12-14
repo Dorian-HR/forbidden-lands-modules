@@ -318,7 +318,16 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     el.querySelectorAll("[data-annuler]").forEach((b) => b.addEventListener("click", async () => { await annuler(a, b.dataset.annuler); this.render(); }));
     return el;
   }
-  _replaceHTML(result, content) { content.replaceChildren(result); }
+  // On garde la position dans la liste quand la fenêtre se redessine (déplier une description, acheter…),
+  // sauf quand on change d'onglet ou de personnage.
+  _replaceHTML(result, content) {
+    const avant = content.querySelector(".flx-page"), cle = `${this.acteur}|${this.onglet}`;
+    const y = avant && this._vue === cle ? avant.scrollTop : 0;
+    content.replaceChildren(result);
+    this._vue = cle;
+    const apres = content.querySelector(".flx-page");
+    if (apres) apres.scrollTop = y;
+  }
 
   /** Le nom cliquable, et la ligne de description dépliée en dessous. */
   nom(cle, texte) { return `<a class="flx-nom ${this.ouverts.has(cle) ? "ouvert" : ""}" data-desc="${H(cle)}" title="Voir la description"><i class="fa-solid fa-caret-${this.ouverts.has(cle) ? "down" : "right"}"></i> ${H(texte)}</a>`; }
