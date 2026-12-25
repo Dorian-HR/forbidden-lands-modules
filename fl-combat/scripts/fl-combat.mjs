@@ -303,7 +303,7 @@ async function rollDefense(req, choice) {
       const item = actor.items.get(choice.slice(6));
       await withDefenseModifiers(actor, req.type, false, () => globalThis.flActions.riskyParry(actor, item));
     }
-  } catch (e) { ui.notifications.warn(e?.message ?? String(e)); }
+  } catch (e) { if (!estAnnule(e)) ui.notifications.warn(e?.message ?? String(e)); }
   finally { internal = false; }
   // Le joueur a fermé la fenêtre de jet sans lancer : la carte ne doit pas attendre pour rien.
   await waitDefenseRoll(actor.id);
@@ -378,6 +378,22 @@ async function updateCard(card, update) {
 
 let internal = false; // nos propres appels ne repassent pas par le flux
 
+/**
+ * Ouvre le jet du système. Quand on ferme la fenêtre sans lancer (ou que le personnage est Brisé), le système lève une erreur :
+ * on la rattrape ici pour pouvoir rendre l'action et retirer la carte. { ok, res }
+ */
+const estAnnule = (e) => /roll cancelled|locmsg/i.test(e?.message ?? "");
+async function tenter(rollFn) {
+  try { return { ok: true, res: await rollFn() }; }
+  catch (e) { if (!estAnnule(e)) console.warn(`${MOD} |`, e); return { ok: false }; }
+}
+/** Une action simple : si le jet n'a pas lieu, l'action est rendue. */
+async function jetOuRendre(actor, token, kind, rollFn) {
+  const t = await tenter(rollFn);
+  if (!t.ok) await rendre(actor, token, kind);
+  return t.res;
+}
+
 function attackTypeOfWeapon(item) {
   if (!item) return "punch";
   if (item.type === "monsterAttack") return item.system.damageType === "fear" ? "fear" : "monster";
@@ -404,9 +420,9 @@ async function attackFlow(actor, item, rollFn) {
   const targets = [...game.user.targets];
   const token = tokenOf(actor);
   if (!(await spend(actor, token, "slow"))) return;
-  if (targets.length !== 1 || !game.settings.get(MOD, "enabled")) return rollFn();
+  if (targets.length !== 1 || !game.settings.get(MOD, "enabled")) return jetOuRendre(actor, token, "slow", rollFn);
   const tgt = targets[0];
-  if (tgt.actor === actor) return rollFn();
+  if (tgt.actor === actor) return jetOuRendre(actor, token, "slow", rollFn);
   let type = attackTypeOfWeapon(item);
   if (type === "ask" && typeMemo.has(item.uuid)) type = typeMemo.get(item.uuid);
   if (type === "ask") {
@@ -457,11 +473,11 @@ async function attackFlow(actor, item, rollFn) {
   }
   if (!perdues.has(fight)) await updateCard(card, { [`flags.${MOD}.defense`]: { choice, reason } });
   expect(fight, "attack", actor);
-  const res = await rollFn();
+  const { ok, res } = await tenter(rollFn);
   // Fenêtre de jet fermée sans lancer : l'action n'a pas eu lieu, on la rend et la carte disparaît.
-  await waitDefenseRoll(actor.id);
-  if (pending.get(actor.id)?.fight === fight) {
-    pending.delete(actor.id);
+  if (ok) await waitDefenseRoll(actor.id);
+  if (!ok || pending.get(actor.id)?.fight === fight) {
+    if (pending.get(actor.id)?.fight === fight) pending.delete(actor.id);
     await rendre(actor, token, "slow");
     const c = cardOf(fight);
     if (c?.isOwner) await c.delete();
@@ -488,16 +504,22 @@ async function careFlow(actor, kind, item, rollFn) {
   const targets = [...game.user.targets];
   const token = tokenOf(actor);
   if (!(await spend(actor, token, "slow"))) return;
-  if (targets.length !== 1 || !game.settings.get(MOD, "enabled")) return rollFn();
+  if (targets.length !== 1 || !game.settings.get(MOD, "enabled")) return jetOuRendre(actor, token, "slow", rollFn);
   const tgt = targets[0];
   const fight = foundry.utils.randomID();
-  await ChatMessage.create({
+  const card = await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor, token: token?.document }), content: "<p>…</p>",
     flags: { [MOD]: { card: "care", id: fight, kind, spell: item?.name ?? null,
       caster: { name: token?.name ?? actor.name, uuid: actor.uuid }, target: { name: tgt.name, uuid: tgt.document.uuid, monster: tgt.actor?.type === "monster" } } }
   });
   expect(fight, "care", actor);
-  return rollFn();
+  const { ok, res } = await tenter(rollFn);
+  if (!ok) { // fenêtre fermée sans lancer : rien n'a eu lieu
+    if (pending.get(actor.id)?.fight === fight) pending.delete(actor.id);
+    await rendre(actor, token, "slow");
+    if (card?.isOwner) await card.delete();
+  }
+  return res;
 }
 
 /* -------------------------------------------- */
@@ -532,7 +554,7 @@ function patchSheets() {
         const call = () => { internal = true; try { return orig.call(this, name, itemId); } finally { internal = false; } };
         if (name === "unarmed") return attackFlow(this.actor, null, call);
         if (name === "heal") return careFlow(this.actor, "heal", null, call);
-        if (SPEED[name]) return spend(this.actor, tokenOf(this.actor), SPEED[name]).then((ok) => (ok ? call() : undefined));
+        if (SPEED[name]) return spend(this.actor, tokenOf(this.actor), SPEED[name]).then((ok) => (ok ? jetOuRendre(this.actor, tokenOf(this.actor), SPEED[name], call) : undefined));
         return call();
       });
       wrap("rollSpell", function (orig, itemId) {
@@ -627,6 +649,7 @@ const enCours = new Set();
 async function resolve(card, { force = false } = {}) {
   const f = card.flags?.[MOD];
   if (!f || f.card !== "attack" || enCours.has(f.id)) return;
+  if (f.manuel) return; // le MJ a fixé le total lui-même : on n'y touche plus
   if (cardOf(f.id) !== card) return; // carte déplacée ou supprimée entre-temps : on ne traite que la carte actuelle
   if (!force && !game.settings.get(MOD, "autoApply")) return;
   const s = attackState(f);
@@ -717,12 +740,12 @@ async function renderAttackCard(msg, f) {
     `<p class="flc-verdict ${vcls}">${verdict}</p>`, `<ul class="flc-steps">${steps.join("")}</ul>`];
 
   if (f.resolved) {
-    lines.push(`<p class="flc-done"><i class="fa-solid fa-droplet"></i> ${f.dealt ? `${f.dealt} dégât${f.dealt > 1 ? "s" : ""} appliqué${f.dealt > 1 ? "s" : ""}` : "aucun dégât"}${f.corrige ? " (corrigé après un jet poussé)" : ""}${game.user.isGM && f.appliedMJ ? ` — ${esc(f.appliedMJ)}` : ""}</p>`);
+    lines.push(`<p class="flc-done"><i class="fa-solid fa-droplet"></i> ${f.dealt ? `${f.dealt} dégât${f.dealt > 1 ? "s" : ""} appliqué${f.dealt > 1 ? "s" : ""}` : "aucun dégât"}${f.manuel ? " (fixé par le MJ)" : f.corrige ? " (corrigé après un jet poussé)" : ""}${game.user.isGM && f.appliedMJ ? ` — ${esc(f.appliedMJ)}` : ""}</p>`);
     if (f.worn) lines.push(`<p class="flc-hint"><i class="fa-solid fa-shield-halved"></i> ${esc(f.worn)}</p>`);
   }
   const defRoll = s.r.defense?.rolls?.[0], atkRoll = s.r.attack?.rolls?.[0];
   if (s.ready && !f.resolved && (s.net ?? 0) > 0) lines.push(`<p class="flc-hint">On peut encore mettre le paquet : les dégâts seront corrigés tout seuls.</p>`);
-  else if (f.resolved && ((atkRoll && !estPousse(atkRoll)) || (defRoll && !estPousse(defRoll) && defRoll.options?.maxPush !== 0))) lines.push(`<p class="flc-hint">Si quelqu'un met le paquet, les dégâts se corrigent tout seuls.</p>`);
+  else if (f.resolved && !f.manuel && ((atkRoll && !estPousse(atkRoll)) || (defRoll && !estPousse(defRoll) && defRoll.options?.maxPush !== 0))) lines.push(`<p class="flc-hint">Si quelqu'un met le paquet, les dégâts se corrigent tout seuls.</p>`);
 
   // 3. Boutons du MJ, seulement quand ils servent
   const btn = [];
@@ -750,9 +773,10 @@ async function renderCareCard(msg, f) {
     if (!brokenAttr) lines.push(`<p class="flc-hint">${esc(f.target.name)} n'est pas Brisé : SOIGNER sert à relever un personnage Brisé (ou à abréger une blessure critique).</p>`);
     else if (["wits", "empathy"].includes(brokenAttr)) lines.push(`<p class="flc-hint">Pour l'Esprit et l'Empathie, le livre demande un jet de REPRÉSENTATION, pas de SOINS.</p>`);
   } else {
-    const wp = Number(roll?.options?.willpower ?? 0);
+    // le système range dans « damage » la puissance de départ : Volonté dépensée, plus l'ingrédient s'il y en a un
+    const wp = Number(roll?.options?.damage ?? 0) || 0;
     def = wp + S;
-    lines.push(`<p>Puissance : ${wp} (Volonté) + ${S} (succès) = <b>${def}</b> <span class="flc-hint">(+1 avec un ingrédient)</span></p>`);
+    lines.push(`<p>Puissance : ${wp} (Volonté, ingrédient compris) + ${S} (succès) = <b>${def}</b></p>`);
     lines.push(`<p class="flc-hint">Appliquez l'effet décrit dans le sort ; ces dégâts ne passent pas par l'armure.</p>`);
   }
   const btn = [];
@@ -792,7 +816,7 @@ async function onCardClick(ev, msg) {
     case "fix": {
       if (!game.user.isGM) return;
       const delta = amount - Number(f.dealt ?? 0);
-      await msg.update({ [`flags.${MOD}.dealt`]: amount, [`flags.${MOD}.corrige`]: true });
+      await msg.update({ [`flags.${MOD}.dealt`]: amount, [`flags.${MOD}.manuel`]: true });
       if (delta) await changeAttr(msg, f, tgt, b.dataset.attr, -delta);
       return;
     }

@@ -112,6 +112,7 @@ async function resoudre(card) {
     const actor = await acteur(f.victime.uuid);
     if (!actor) return;
     const notes = [];
+    let pertes = null; // points perdus par le jet de maladie du jour, à rendre si un jet poussé change le résultat
     if (f.card === "poison") {
       const T = TYPES[f.type], attr = T.attr;
       if (!f.applique) {
@@ -135,16 +136,22 @@ async function resoudre(card) {
         if (!deja) await actor.setFlag(MOD, "maladie", { vir: f.valeur, jour: 0, nom: f.victime.nom });
         else if (f.type === "jour") {
           const b1 = await blesser(actor, "strength", 1), b2 = await blesser(actor, "agility", 1);
+          pertes = { strength: b1 ? b1.avant - b1.apres : 0, agility: b2 ? b2.avant - b2.apres : 0 };
           if (b1) notes.push(`Force ${b1.avant} → ${b1.apres}`); if (b2) notes.push(`Agilité ${b2.avant} → ${b2.apres}`);
           if ((actor.system.attribute.strength?.value ?? 1) <= 0) notes.push("Force Brisée en étant Malade : mort demain si rien n'améliore son état");
         }
       } else if (f.applique === "poison" && f.type !== "jour") {
         await actor.unsetFlag(MOD, "maladie"); notes.push("finalement, pas de maladie");
       } else if (f.type === "jour") {
+        for (const [k, n] of Object.entries(f.applique === "poison" ? f.pertes ?? {} : {})) if (n > 0) {
+          const at = actor.system.attribute[k], v = Math.min(at.max > 0 ? at.max : 99, at.value + n);
+          notes.push(`${ATTR[k]} ${at.value} → ${v} (rendu)`);
+          await actor.update({ [`system.attribute.${k}.value`]: v });
+        }
         await actor.unsetFlag(MOD, "maladie"); notes.push("guéri : récupère normalement");
       }
     }
-    await card.update({ [`flags.${MOD}.applique`]: res, [`flags.${MOD}.notes`]: [...(f.notes ?? []), ...notes] });
+    await card.update({ [`flags.${MOD}.applique`]: res, [`flags.${MOD}.notes`]: [...(f.notes ?? []), ...notes], ...(pertes ? { [`flags.${MOD}.pertes`]: pertes } : {}) });
   } finally { enCours.delete(f.id); }
 }
 for (const h of ["createChatMessage", "updateChatMessage"]) Hooks.on(h, (msg) => {
@@ -281,7 +288,7 @@ async function clic(ev, msg) {
     if (!qui?.isOwner) return;
     attente.set(qui.id, f.id);
     try { await qui.sheet.rollSkill(f.chevet ? "healing" : "endurance"); }
-    catch (e) { attente.delete(qui.id); ui.notifications.warn(`${qui.name} ne peut pas lancer de dés (Brisé ?). Le MJ peut trancher sur la carte.`); }
+    catch (e) { attente.delete(qui.id); if (!/roll cancelled/i.test(e?.message ?? "")) ui.notifications.warn(`${qui.name} ne peut pas lancer de dés (Brisé ?). Le MJ peut trancher sur la carte.`); }
   } else if (b.dataset.ftx === "dec" && game.user.isGM) {
     await msg.update({ [`flags.${MOD}.decision`]: b.dataset.v });
   }
@@ -428,8 +435,9 @@ class Toxicite extends foundry.applications.api.ApplicationV2 {
         break;
       }
       case "gueri": await actor.unsetFlag(MOD, "maladie"); break;
-      case "enduire": await actor.setFlag(MOD, "enduite", { type: val("atype"), tox: Math.max(1, Number(val("atox")) || 3), jusqua: game.time.worldTime + 6 * 3600 }); break;
-      case "essuyer": await actor.unsetFlag(MOD, "enduite"); break;
+      // ici « a » est l'arme elle-même (et « actor » son porteur)
+      case "enduire": await a.setFlag(MOD, "enduite", { type: val("atype"), tox: Math.max(1, Number(val("atox")) || 3), jusqua: game.time.worldTime + 6 * 3600 }); break;
+      case "essuyer": await a.unsetFlag(MOD, "enduite"); break;
     }
     this.render();
   }

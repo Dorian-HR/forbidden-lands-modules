@@ -3,7 +3,7 @@
  * Les ambiances sont de vrais sons d'ambiance de Foundry (portée, murs, atténuation) posés sur la scène ;
  * le module change leur fichier selon le Quart de la journée et baisse les lieux en plein air sous la pluie.
  */
-import { LIEUX, GROUPS, BOOK_SCENES, COMBATS } from "./lieux.mjs";
+import { LIEUX, GROUPS, BOOK_SCENES } from "./lieux.mjs";
 import * as Musique from "./musique.mjs";
 import * as Bruitages from "./bruitages.mjs";
 
@@ -156,23 +156,6 @@ async function toggleCombat(idx = null, { quiet = false } = {}) {
   const old = combatDoc(); if (old) await old.delete();
   if (Musique.etat().humeur === "combat" && idx === null) { await Musique.arreter(); if (!quiet) ui.notifications.info("La musique de combat s'arrête."); return; }
   return Musique.jouer("combat");
-}
-async function toggleCombatAncien(idx = null, { quiet = false } = {}) {
-  if (!canvas.scene) return;
-  const doc = combatDoc();
-  if (doc && idx === null) { await doc.delete(); if (!quiet) ui.notifications.info("La musique de combat s'arrête."); return; }
-  const prev = doc?.getFlag(MOD, "combat")?.idx;
-  if (idx === null) { idx = Math.floor(Math.random() * COMBATS.length); if (idx === prev) idx = (idx + 1) % COMBATS.length; }
-  const vol = Math.round(0.5 * master() * 100) / 100;
-  if (doc) { await doc.update({ path: SRC(`combat_${idx}`), volume: vol, [`flags.${MOD}.combat`]: { idx } }); }
-  else {
-    const d = canvas.dimensions, r = d.sceneRect ?? d.rect;
-    await canvas.scene.createEmbeddedDocuments("AmbientSound", [{
-      x: r.x + r.width / 2, y: r.y + r.height / 2, radius: (Math.hypot(r.width, r.height) / 2 / d.size) * gridDistance() * 1.05,
-      path: SRC(`combat_${idx}`), repeat: true, volume: vol, easing: false, walls: false, flags: { [MOD]: { combat: { idx } } }
-    }]);
-  }
-  if (!quiet) ui.notifications.info(`Musique de combat : ${COMBATS[idx]}`);
 }
 async function stopCombat() { const doc = combatDoc(); if (doc) await doc.delete(); if (Musique.etat().humeur === "combat") await Musique.arreter(); }
 
@@ -390,7 +373,7 @@ Hooks.once("init", () => {
 
 let avantCombat = null; // humeur à reprendre après le combat
 Hooks.on("combatStart", (combat) => {
-  if (!isActiveGM() || !game.settings.get(MOD, "combatAuto") || combat.scene?.id !== canvas.scene?.id) return;
+  if (!isActiveGM() || !game.settings.get(MOD, "combatAuto") || (combat.scene && combat.scene.id !== canvas.scene?.id)) return;
   const h = Musique.etat().humeur; if (h === "combat") return;
   avantCombat = h; Musique.jouer("combat");
 });
@@ -419,6 +402,7 @@ function patchEcoute() {
 
 Hooks.once("ready", () => {
   if (game.user.isGM) Musique.indexer();
+  game.socket.on(`module.${MOD}`, (d) => Musique.recevoir(d));
   Musique.onMusique(() => app?.rendered && app.render());
   globalThis.flLieux = { open, bruitages: Bruitages.ouvrir, jouerBruitage: Bruitages.jouer, ringBell, toggleTension, toggleCombat, stopCombat, sync, LIEUX, musique: Musique };
   sync(); suggestForBookScene();

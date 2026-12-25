@@ -20,10 +20,12 @@ function profilPersonnage(a, { pnj = false } = {}) {
   const note = (w) => (Number(w.system?.bonus?.value) || 0) + 1.5 * (Number(w.system?.damage) || 0);
   const best = offensives.sort((x, y) => note(y) - note(x))[0];
   const arme = best ? { nom: best.name, bonus: Number(best.system?.bonus?.value) || 0, degats: Number(best.system?.damage) || 1, distance: best.system?.category === "ranged" } : { nom: "mains nues", bonus: 0, degats: 1, distance: false };
-  const bouclier = armes.filter((w) => w.system?.features?.shield).reduce((m, w) => Math.max(m, Number(w.system?.bonus?.value) || 0), -1);
+  // Un bouclier est une arme (trait Bouclier) ou, sur les anciennes fiches, une armure de type « bouclier » : il sert à parer, pas d'armure.
+  const estBouclier = (i) => (i.type === "weapon" && i.system?.features?.shield) || (i.type === "armor" && i.system?.part === "shield");
+  const bouclier = a.items.filter(estBouclier).reduce((m, w) => Math.max(m, Number(w.system?.bonus?.value) || 0), -1);
   const parade = bouclier >= 0 ? bouclier : best?.system?.features?.parrying ? arme.bonus : null;
   const parts = {};
-  for (const i of a.items.filter((x) => x.type === "armor")) { const p = i.system?.part || "body"; parts[p] = Math.max(parts[p] ?? 0, Number(i.system?.bonus?.value) || 0); }
+  for (const i of a.items.filter((x) => x.type === "armor" && !estBouclier(x))) { const p = i.system?.part || "body"; parts[p] = Math.max(parts[p] ?? 0, Number(i.system?.bonus?.value) || 0); }
   const armure = Object.values(parts).reduce((x, y) => x + y, 0);
   return { id: a.id, nom: a.name, img: a.img, pnj, F: val(s.attribute?.strength), A: val(s.attribute?.agility), E: val(s.attribute?.wits),
     melee: val(s.skill?.melee), tir: val(s.skill?.marksmanship), move: val(s.skill?.move), arme, parade, armure };

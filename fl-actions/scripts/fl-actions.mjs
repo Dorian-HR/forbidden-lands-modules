@@ -48,7 +48,6 @@ let el = null;            // la barre
 let openGroup = null;     // onglet ouvert
 let handlers = new Map(); // id d'action -> fonctions
 let renderTimer = null;
-let lastTurnKey = null;
 
 /* -------------------------------------------- */
 /*  Quel token ?                                 */
@@ -68,6 +67,7 @@ async function safe(fn) {
   try { await fn(); }
   catch (e) {
     const msg = e?.message ?? String(e);
+    if (/roll cancelled|locmsg/i.test(msg)) return; // fenêtre fermée sans lancer, ou refus déjà affiché par le système
     if (msg) ui.notifications.warn(msg.length > 160 ? L("ERROR.UNKNOWN") : msg);
     console.warn(`${MOD} |`, e);
   }
@@ -292,9 +292,11 @@ let pendingParry = null;           // la parade qu'on vient de lancer (sur ce po
 const watched = new Map();         // message de chat -> arme à surveiller
 const warned = new Set();
 
-function riskyParry(actor, item) {
-  pendingParry = { actorId: actor.id, uuid: item.uuid, name: item.name, until: Date.now() + 5 * 60 * 1000 };
-  return actor.sheet.rollAction("parry", item.id);
+async function riskyParry(actor, item) {
+  const p = pendingParry = { actorId: actor.id, uuid: item.uuid, name: item.name, until: Date.now() + 5 * 60 * 1000 };
+  // jet annulé : on oublie cette parade, sinon le jet suivant pourrait briser l'arme
+  try { return await actor.sheet.rollAction("parry", item.id); }
+  finally { if (pendingParry === p) pendingParry = null; }
 }
 
 /** Dés d'un jet : résultats actifs (après poussée, les 1 et les 6 restent). */

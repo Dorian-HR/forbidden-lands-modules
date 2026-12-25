@@ -138,7 +138,8 @@ export async function jouer(humeur, path = null) {
   humeurActive = m.humeur;
   const ancien = courant;
   derniers = [m.path, ...derniers].slice(0, 3);
-  const sound = await foundry.audio.AudioHelper.play({ src: m.path, volume: 0, loop: false, channel: "music" }, pourTous());
+  if (pourTous()) game.socket.emit(`module.${MOD}`, { t: "musique", path: m.path });
+  const sound = await foundry.audio.AudioHelper.play({ src: m.path, volume: 0, loop: false, channel: "music" }, false);
   const moi = { sound, path: m.path, humeur: m.humeur };
   courant = moi;
   try { sound?.fade?.(volume(), { duration: 2500, from: 0 }); } catch { /* rien */ }
@@ -153,8 +154,23 @@ export async function suivant() { if (humeurActive) return jouer(humeurActive); 
 export async function arreter() {
   humeurActive = null;
   const c = courant; courant = null;
+  if (pourTous()) game.socket.emit(`module.${MOD}`, { t: "musiqueStop" });
   await eteindre(c, 2000);
   prevenir();
+}
+
+/** Chez les joueurs (réglage « Toute la table ») : même morceau, même fondu ; le curseur « Musique » de Foundry règle leur volume. */
+let recu = 0;
+export async function recevoir(d) {
+  if (d?.t !== "musique" && d?.t !== "musiqueStop") return;
+  const n = ++recu, ancien = courant;
+  courant = null;
+  eteindre(ancien);
+  if (d.t === "musiqueStop") return;
+  const sound = await foundry.audio.AudioHelper.play({ src: d.path, volume: 0, loop: false, channel: "music" }, false);
+  if (n !== recu) { try { sound?.stop?.(); } catch { /* rien */ } return; } // arrêtée ou changée pendant le chargement
+  courant = { sound, path: d.path };
+  try { sound?.fade?.(volume(), { duration: 2500, from: 0 }); } catch { /* rien */ }
 }
 
 export function regleVolume() { try { courant?.sound?.fade?.(volume(), { duration: 300 }); } catch { /* rien */ } }
@@ -171,6 +187,6 @@ export function enregistrerReglages(onChange) {
   game.settings.register(MOD, "musiqueDossier", { name: "Dossier de musique", hint: "Dossier de vos données Foundry contenant vos musiques (par exemple la bande originale de Forbidden Lands). Les morceaux sont rangés par humeur d'après leur titre ; vous pouvez changer l'humeur de chacun dans la fenêtre des ambiances.", scope: "world", config: true, type: String, default: "", filePicker: "folder", onChange: () => indexer().then(onChange) });
   game.settings.register(MOD, "musiqueVolume", { name: "Volume de la musique (%)", scope: "client", config: false, type: Number, default: 50, onChange: () => { regleVolume(); onChange(); } });
   game.settings.register(MOD, "musiqueCombatModule", { name: "Ajouter les musiques de combat du module", hint: "Cinq musiques de combat libres de droits, en plus de celles de votre dossier.", scope: "world", config: true, type: Boolean, default: true, onChange: () => indexer().then(onChange) });
-  game.settings.register(MOD, "musiqueLibre", { name: "Ajouter les musiques libres de droits", hint: "Si le module « Forbidden Lands – Musiques libres » est activé : ses 27 morceaux (CC0) s'ajoutent à ceux de votre dossier.", scope: "world", config: true, type: Boolean, default: true, onChange: () => indexer().then(onChange) });
+  game.settings.register(MOD, "musiqueLibre", { name: "Ajouter les musiques libres de droits", hint: "Si les modules « Musiques libres » sont activés : leurs morceaux (CC0) s'ajoutent à ceux de votre dossier.", scope: "world", config: true, type: Boolean, default: true, onChange: () => indexer().then(onChange) });
   game.settings.register(MOD, "musiqueTags", { scope: "world", config: false, type: Object, default: {} });
 }

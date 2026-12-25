@@ -29,7 +29,7 @@ const OUTILS = [
   ["fl-compagnons", "Compagnons de route", "fa-solid fa-people-group", () => globalThis.FLCompagnons?.open?.(), false, "Alt+K", "Les personnages"],
   ["journal-de-groupe", "Journal de groupe", "fa-solid fa-book-open", () => globalThis.JournalDeGroupe?.open?.(), false, "Maj+J", "Les personnages"],
   ["fl-marchand", "Le Marchand", "fa-solid fa-scale-balanced", () => globalThis.FLMarchand?.open?.(), false, "Alt+M", "Les personnages"],
-  ["fl-actions", "Barre d'actions", "fa-solid fa-hand-fist", () => globalThis.flActions?.render?.(), false, "Maj+H", "Les personnages"],
+  ["fl-actions", "Barre d'actions", "fa-solid fa-hand-fist", () => barreActions(), false, "Maj+H", "Les personnages"],
   ["fl-regles", "Rappel des règles", "fa-solid fa-scroll", () => globalThis.FLRegles?.open?.(), false, "Alt+R", "Règles et magie"],
   ["fl-toxicite", "Poisons et maladies", "fa-solid fa-flask", () => globalThis.FLToxicite?.open?.(), false, null, "Règles et magie"],
   ["reforged-power-sorts-fr", "Sorts de Reforged Power", "fa-solid fa-wand-sparkles", () => game.packs.get("reforged-power-sorts-fr.sorts-reforged-power")?.render(true), false, null, "Règles et magie"],
@@ -49,6 +49,12 @@ async function cornechamps() {
   if (j) return j.sheet.render(true);
   const DV = foundry.applications.api.DialogV2;
   if (await DV.confirm({ window: { title: "Cornechamps" }, content: "<p>Le scénario n'est pas encore installé dans ce monde. L'installer maintenant ?</p>" })) await globalThis.FLCornechamps?.installer?.();
+}
+/** Affiche ou masque la barre d'actions (comme Maj+H). */
+async function barreActions() {
+  const oui = !game.settings.get("fl-actions", "enabled");
+  await game.settings.set("fl-actions", "enabled", oui);
+  ui.notifications.info(oui ? "Barre d'actions affichée : sélectionnez un de vos jetons." : "Barre d'actions masquée.");
 }
 function menu(cle) { const m = game.settings.menus.get(cle); if (m) new m.type().render(true); }
 
@@ -93,7 +99,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
     selection: { name: "selection", order: 0, title: "Sélectionner les jetons", icon: "fa-solid fa-expand", visible: true }
   };
   for (const o of liste()) tools[`outil-${o.i}`] = { name: `outil-${o.i}`, order: o.i + 1, title: o.title, icon: o.on ? o.icon : `${o.icon} fl-maison-off`, button: true, visible: true, onChange: () => o.run() };
-  console.log("fl-maison 1.11 | boutons :", OUTILS.map(([id]) => `${id ?? "réglages"}=${id ? (actif(id) ? "actif" : game.modules.get(id) ? "inactif" : "absent") : "ok"}`).join(", "));
+  console.log("fl-maison | boutons :", OUTILS.map(([id]) => `${id ?? "réglages"}=${id ? (actif(id) ? "actif" : game.modules.get(id) ? "inactif" : "absent") : "ok"}`).join(", "));
   controls.maison = {
     name: "maison", order: 99, title: "Maison : nos modules Forbidden Lands", icon: "fa-solid fa-house", visible: true,
     activeTool: "selection", tools,

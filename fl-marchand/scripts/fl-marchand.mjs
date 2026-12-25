@@ -440,6 +440,7 @@ async function indexCompendiums() {
 }
 async function creerObjet(actor, data, qte) {
   data = foundry.utils.deepClone(data); delete data._id;
+  data.flags ??= {}; // le système Forbidden Lands plante sur un objet sans « flags »
   if (["gear", "rawMaterial"].includes(data.type)) {
     const deja = actor.items.find((i) => i.type === data.type && norm(i.name) === norm(data.name));
     if (deja) { await deja.update({ "system.quantity": (Number(deja.system.quantity) || 1) + qte }); return; }
@@ -447,21 +448,34 @@ async function creerObjet(actor, data, qte) {
     await actor.createEmbeddedDocuments("Item", [data]);
   } else await actor.createEmbeddedDocuments("Item", Array.from({ length: qte }, () => foundry.utils.deepClone(data)));
 }
-const CRANS = [0, 6, 8, 10, 12];
+// Le système note le dé de Ressource par un rang : 0 rien, 1 d6, 2 d8, 3 d10, 4 d12.
+const CRANS = ["rien", "d6", "d8", "d10", "d12"];
+/** Avant la version 1.10.1, un achat écrivait 6, 8, 10 ou 12 au lieu du rang : on remet ces fiches d'aplomb. */
+async function reparerRessources() {
+  const faits = [];
+  for (const a of game.actors.filter((x) => x.type === "character")) {
+    const maj = {};
+    for (const [k, c] of Object.entries(a.system?.consumable ?? {})) {
+      const v = Number(c?.value) || 0;
+      if (v > 4) maj[`system.consumable.${k}.value`] = Math.max(1, Math.min(4, Math.round((v - 4) / 2)));
+    }
+    if (Object.keys(maj).length) { await a.update(maj); faits.push(a.name); }
+  }
+  if (faits.length) ui.notifications.info(`Le Marchand : dés de Ressource réparés sur ${faits.length} fiche(s) (${faits.join(", ")}).`);
+}
 const NOMS_RES = { food: "Nourriture", water: "Eau", arrows: "Flèches", torches: "Torches" };
 /** Un lot de provisions monte le dé de Ressource d'un cran, jusqu'à d12 (Manuel p. 37). */
 async function ajouterRessource(actor, cle, lots) {
   const avant = Number(actor.system?.consumable?.[cle]?.value) || 0;
-  let i = Math.max(0, CRANS.indexOf(avant)); const depart = i;
-  i = Math.min(4, i + lots);
-  await actor.update({ [`system.consumable.${cle}.value`]: CRANS[i] });
-  return { avant, apres: CRANS[i], perdu: lots - (i - depart) };
+  const depart = Math.max(0, Math.min(4, avant)), i = Math.min(4, depart + lots);
+  await actor.update({ [`system.consumable.${cle}.value`]: i });
+  return { avant: CRANS[depart], apres: CRANS[i], perdu: lots - (i - depart) };
 }
 async function donnerObjet(actor, t, qte) {
   if (t.ressource) {
     if (t.nom === "Outre") { const r = await donnerObjet(actor, { ...t, ressource: null }, qte); await ajouterRessource(actor, "water", qte); return r; }
     const r = await ajouterRessource(actor, t.ressource, qte);
-    return { cree: true, trouve: true, ressource: `${NOMS_RES[t.ressource]} : ${r.avant ? `d${r.avant}` : "rien"} → d${r.apres}${r.perdu ? ` (${r.perdu} lot${r.perdu > 1 ? "s" : ""} en trop : d12 au plus par personne)` : ""}` };
+    return { cree: true, trouve: true, ressource: `${NOMS_RES[t.ressource]} : ${r.avant} → ${r.apres}${r.perdu ? ` (${r.perdu} lot${r.perdu > 1 ? "s" : ""} en trop : d12 au plus par personne)` : ""}` };
   }
   if (!t.objet) return { cree: false };
   const idx = await indexCompendiums();
@@ -489,7 +503,7 @@ function encombrement(actor) {
   let v = 0;
   for (const i of actor.items) {
     const st = i.flags?.["forbidden-lands"]?.state ?? i.flags?.state;
-    if (st && !["carried", "equipped"].includes(st)) continue;
+    if (!["carried", "equipped"].includes(st)) continue; // comme la fiche : ce qui n'est ni porté ni équipé ne pèse pas
     v += poidsObjet(i.type, i.system?.weight, Number(i.system?.quantity) || 1);
   }
   for (const c of Object.values(actor.system?.consumable ?? {})) if (Number(c?.value) > 0) v += 1;
@@ -1622,6 +1636,7 @@ Hooks.once("ready", () => {
     ouvrirLieu: (id) => { open(); if (app) { app.lieuVu = id; app.tab = "lieux"; app.render(); } },
   };
   if (isActiveGM()) setTimeout(async () => {
+    await reparerRessources();
     verifierCommandes(); payerSalaires(); await chercherPortraits();
     // Première fois : les fiches des gardes du corps sont créées toutes seules, dans le dossier « Gardes du corps ».
     try { await compendiumGardes(); } catch (err) { console.error("fl-marchand | compendium des gardes", err); ui.notifications.warn("Le Marchand : impossible de créer le compendium des gardes (voir la console F12)."); }
