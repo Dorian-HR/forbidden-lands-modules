@@ -2,7 +2,7 @@
   "id": "journal-de-groupe",
   "title": "Journal de groupe",
   "description": "Un journal partagé où tous les joueurs peuvent écrire, même en même temps. Bouton « Nouvelle entrée » (page datée au nom du joueur), Maj+J, /journal et /entree dans le chat, bouton livre dans l'onglet des jetons. Fonctionne avec tous les systèmes de jeu.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "authors": [
     {
       "name": "DAC 3D"
@@ -10,7 +10,7 @@
   ],
   "compatibility": {
     "minimum": "11",
-    "verified": "13"
+    "verified": "14"
   },
   "esmodules": [
     "scripts/main.js"

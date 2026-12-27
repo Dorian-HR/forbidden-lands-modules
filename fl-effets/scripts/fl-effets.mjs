@@ -3,7 +3,7 @@
  * Joue des animations (via Sequencer) quand un jet d'arme ou de sort du système Forbidden Lands arrive dans le tchat,
  * et quand un personnage ou un monstre perd des points d'attribut.
  */
-import { FX, fileOf, SCHOOLS, SPELLS, WEAPONS, CREATURE, ELEMENTS, DEFAULTS, DAMAGE, CUSTOM_DB, SONS, VARIANTES, sonsPour } from "./recipes.mjs";
+import { FX, fileOf, SCHOOLS, SPELLS, WEAPONS, CREATURE, ELEMENTS, DEFAULTS, DAMAGE, CUSTOM_DB, SONS, VARIANTES, sonsPour, impactDe, ACTIONS, REALISTE, REALISTE_ECOLE, SUR_PLACE, TAILLES, BOUCLES, DUREE_MAX, SIGNATURES, TALENTS, TALENT_DEFAUT, ATOUT } from "./recipes.mjs";
 
 const MOD = "fl-effets";
 const setting = (k) => game.settings.get(MOD, k);
@@ -13,6 +13,46 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const SPELL_INDEX = new Map();
 for (const s of SPELLS) for (const n of s.names) if (!SPELL_INDEX.has(norm(n))) SPELL_INDEX.set(norm(n), s);
 
+const SIGNATURE_INDEX = new Map(Object.entries(SIGNATURES).map(([n, s]) => [SPELL_INDEX.get(norm(n)), s]));
+const TALENT_INDEX = new Map(TALENTS.flatMap((t) => t.noms.map((n) => [norm(n), t])));
+/** Un talent, avec ou sans son rang à la fin du nom (« Voie de l'Épée 2 »). */
+const sceneTalent = (nom) => TALENT_INDEX.get(norm(nom).replace(/\s*[\(:–-]?\s*(rang|rank)?\s*\d\)?$/, "")) ?? null;
+
+/** Une étape en version réaliste (si le réglage est actif) : l'effet, et parfois la façon de le jouer. */
+function traduire(step, school = null) {
+  if (!setting("realistes")) return { ...step };
+  const r = REALISTE_ECOLE[school]?.[step.fx] ?? REALISTE[step.fx];
+  const s = { ...step };
+  if (typeof r === "string") s.fx = r;
+  else if (r) {
+    s.fx = r.fx;
+    const surPlace = ["self", "area"].includes(step.kind) || (step.kind === "target" && r.kind !== "oriente");
+    if (surPlace) s.fx = SUR_PLACE[r.fx] ?? r.fx;
+    else {
+      s.kind = step.kind === "beamback" ? "beamback" : r.kind;
+      if (r.wait != null && step.wait != null) s.wait = r.wait;
+      s.scale = r.scale || step.scale ? (r.scale ?? 1) * (r.scale && step.kind === "orb" ? 1 : step.scale ?? 1) : undefined;
+      if (r.speed) s.speed = r.speed;
+    }
+  }
+  return s;
+}
+/** Deux étapes devenues identiques n'en font qu'une. */
+function sansDoublon(steps) {
+  const vus = new Set();
+  return steps.filter((s) => {
+    const cle = `${s.kind}|${s.fx}`;
+    if (vus.has(cle) && s.fx !== "Magie.foudre" && setting("realistes")) return false;
+    vus.add(cle);
+    return true;
+  });
+}
+/** Les étapes d'un sort : sa mise en scène à lui, sinon la recette de base. */
+function etapesSort(known, school) {
+  const base = (setting("realistes") && SIGNATURE_INDEX.get(known)) || known?.steps || SCHOOLS[school].fallback;
+  return sansDoublon(base.map((s) => traduire(s, school)));
+}
+
 const KINDS = {
   auto: "Automatique",
   melee: "Mêlée (vers la cible)",
@@ -21,6 +61,7 @@ const KINDS = {
   beam: "Rayon (du lanceur vers la cible)",
   beamback: "Rayon (de la cible vers le lanceur)",
   target: "Sur la cible",
+  oriente: "Sur la cible, tourné vers l'attaquant",
   self: "Sur le lanceur",
   area: "Zone autour du lanceur",
   none: "Aucune animation"
@@ -38,6 +79,12 @@ Hooks.once("init", () => {
   reg("monsters", "Animer les attaques des monstres", "", Boolean, true);
   reg("spells", "Animer les sorts", "", Boolean, true);
   reg("castCircle", "Cercle d'incantation de l'école", "Un cercle magique aux couleurs de l'école apparaît sous le lanceur avant le sort.", Boolean, true);
+  reg("realistes", "Animations réalistes", "Armes en relief, feu, glace, runes, ombres… : les effets créés pour ce module à la place de ceux du pack. Désactivé : l'ancienne version.", Boolean, true);
+  reg("talents", "Animer les talents et l'Atout", "Un talent envoyé dans le tchat joue sa scène ; le jet d'Atout aussi.", Boolean, true);
+  reg("actions", "Animer les actions de combat", "Bousculer, désarmer, empoigner, esquiver, courir, soigner… quand le jet réussit.", Boolean, true);
+  reg("defenses", "Montrer les défenses", "Étincelles d'une parade, éclats d'un bouclier, pas de côté d'une esquive, armure qui arrête le coup (avec le module Combat automatisé).", Boolean, true);
+  reg("puissants", "Coups puissants", "À partir de trois succès (défense déduite), le coup est souligné et l'écran tremble légèrement.", Boolean, true);
+  reg("tremble", "Tremblement de l'écran", "Pendant les coups puissants et la mort d'un monstre.", Boolean, true);
   reg("hitImpact", "Impact quand l'attaque touche", "", Boolean, true);
   reg("missed", "Montrer les attaques ratées", "Une attaque sans succès part à côté de la cible.", Boolean, true);
   reg("pushes", "Rejouer l'animation quand on pousse un jet", "", Boolean, false);
@@ -50,7 +97,7 @@ Hooks.once("init", () => {
   reg("dossierSons", "Vos propres sons (dossier)", "Facultatif. Un dossier de vos données Foundry contenant des fichiers portant le nom d'un son du module (par exemple lame.ogg, parade.mp3) : ils remplacent les sons d'origine. Liste des noms : bouton « Écouter les sons ».", String, "", { filePicker: "folder", onChange: () => indexerSons() });
   game.settings.registerMenu(MOD, "ecouter", { name: "Écouter les sons", label: "Écouter les sons", hint: "Écoutez chaque son et voyez le nom de fichier à utiliser pour le remplacer.", icon: "fa-solid fa-volume-high", type: FenetreSons, restricted: false });
 
-  game.modules.get(MOD).api = { play: playForItem, resolve: resolveRecipe, FX, SPELLS, SCHOOLS, SONS, son: jouerSon };
+  game.modules.get(MOD).api = { play: playForItem, resolve: resolveRecipe, FX, SPELLS, SCHOOLS, SONS, son: jouerSon, surJeton };
   globalThis.FLEffets = game.modules.get(MOD).api;
 });
 
@@ -107,6 +154,12 @@ function ajouterSon(seq, id, delay = 0) {
   const s = seq.sound().file(fichierSon(id)).volume(Number.isFinite(v) ? v : 0.6);
   if (delay) s.delay(delay);
   return 1;
+}
+
+/** API : joue un effet du catalogue sur un jeton, avec un son (ex. FLEffets.surJeton("Magie.explosion", jeton, "feu")). */
+export function surJeton(fx, jeton, son = null) {
+  if (!jeton || !game.modules.get("sequencer")?.active || !canvas?.ready) return;
+  return play({ source: jeton, targets: [jeton], recipe: { isSpell: true, cast: null, son, steps: [traduire({ kind: "target", fx })] } });
 }
 
 /** API : joue un son pour toute la table (ex. FLEffets.son("parade")). */
@@ -179,20 +232,20 @@ const elementOf = (name) => ELEMENTS.find((e) => e.re.test(name ?? "")) ?? null;
  * Recette pour un objet (arme, attaque de monstre, sort) ou une attaque à mains nues (item = null).
  * Retour : { steps: [...], cast?, isSpell } ou null.
  */
-export function resolveRecipe(item, { unarmed = false } = {}) {
+export function resolveRecipe(item, { unarmed = false, type = null } = {}) {
   const override = item?.getFlag(MOD, "anim");
   if (override?.kind === "none") return null;
   let recipe;
 
   if (!item) {
     if (!unarmed) return null;
-    recipe = { steps: [{ kind: "melee", fx: DEFAULTS.unarmed }] };
+    recipe = { steps: [{ kind: "melee", fx: DEFAULTS.unarmed, wait: -600 }, { kind: "oriente", fx: "Combat.choc", onHit: true, impact: true }].map((s) => traduire(s)) };
   } else if (item.type === "spell") {
     const school = schoolOf(item);
     const known = SPELL_INDEX.get(norm(item.name));
-    recipe = { isSpell: true, school, cast: SCHOOLS[school].cast, steps: (known?.steps ?? SCHOOLS[school].fallback).map((s) => ({ ...s })) };
+    recipe = { isSpell: true, school, cast: SCHOOLS[school].cast, steps: etapesSort(known, school) };
   } else {
-    recipe = { steps: weaponSteps(item) };
+    recipe = { steps: sansDoublon(weaponSteps(item, type).map((s) => traduire(s))) };
   }
 
   if (override?.fx || (override?.kind && override.kind !== "auto")) {
@@ -200,12 +253,12 @@ export function resolveRecipe(item, { unarmed = false } = {}) {
     const kind = override.kind && override.kind !== "auto" ? override.kind : main.kind;
     const fxRef = override.fx || main.fx;
     recipe.steps = [{ kind, fx: fxRef, wait: DIRECTIONAL.includes(kind) ? -500 : undefined }];
-    if (!recipe.isSpell && DIRECTIONAL.includes(kind)) recipe.steps.push({ kind: "target", fx: DEFAULTS.hit, onHit: true });
+    if (!recipe.isSpell && DIRECTIONAL.includes(kind)) recipe.steps.push({ kind: "oriente", fx: impactDe(item, { type, distance: kind !== "melee" }), onHit: true, impact: true });
   }
   return recipe;
 }
 
-function weaponSteps(item) {
+function weaponSteps(item, type = null) {
   const isMonster = item.type === "monsterAttack";
   const name = item.name ?? "";
   const el = elementOf(name);
@@ -215,23 +268,38 @@ function weaponSteps(item) {
   const table = isMonster ? CREATURE.concat(WEAPONS) : WEAPONS;
   const match = breath ? null : table.find((w) => w.re.test(name));
   const steps = [];
-  const impact = el?.impact ?? DEFAULTS.hit;
+  // Attaque de peur : la vague part du monstre, l'effroi s'abat sur la cible
+  if (isMonster && item.system?.damageType === "fear") return [
+    { kind: "area", fx: "Combat.peur", wait: -700 }, { kind: "target", fx: "Ombre.peur", onHit: true }
+  ];
+  const impact = match?.impact ?? impactDe(item, { type, distance: ranged });
+  const toucher = () => {
+    steps.push({ kind: "oriente", fx: impact, onHit: true, impact: true });
+    if (el?.impact) steps.push({ kind: "target", fx: el.impact, onHit: true });
+    if (match?.sol) steps.push({ kind: "target", fx: match.sol, below: true, scale: 1.4, onHit: true });
+    if (el?.linger) steps.push({ kind: "target", fx: el.linger, onHit: true, delay: 200 });
+  };
 
   if (breath) {
     steps.push({ kind: "projectile", fx: el?.breath ?? "Feu.souffle", wait: -700 });
-    steps.push({ kind: "target", fx: impact, onHit: true });
+    steps.push({ kind: "target", fx: el?.impact ?? "Feu.impact", onHit: true });
     if (el?.linger) steps.push({ kind: "target", fx: el.linger, onHit: true, delay: 200 });
   } else if (ranged) {
     const bolt = el?.bolt ?? match?.ranged ?? DEFAULTS.ranged;
     const kind = el?.boltKind ?? (el ? null : match?.rangedKind) ?? "projectile";
     steps.push({ kind, fx: bolt, wait: kind === "orb" ? -50 : -500, scale: el ? undefined : match?.rangedScale, speed: el ? undefined : match?.speed });
-    steps.push({ kind: "target", fx: impact, onHit: true });
+    toucher();
+  } else if (match?.frappe) {
+    // l'effet est déjà le coup lui-même (mâchoires, tentacule, dard…)
+    steps.push({ kind: "oriente", fx: match.frappe, scale: match.frappeScale, wait: -450 });
+    if (match.sol) steps.push({ kind: "target", fx: match.sol, below: true, scale: 1.2, onHit: true });
+    if (el?.impact) steps.push({ kind: "target", fx: el.impact, onHit: true });
     if (el?.linger) steps.push({ kind: "target", fx: el.linger, onHit: true, delay: 200 });
   } else {
-    const melee = match?.melee ?? el?.melee ?? (isMonster ? DEFAULTS.creature : DEFAULTS.melee);
+    const lame = /^Arme\.(epee|fauchon|cimeterre|rapiere|glaive)/.test(match?.melee ?? ""); // une lame de feu frappe en flammes
+    const melee = (lame ? el?.melee : null) ?? match?.melee ?? el?.melee ?? (isMonster ? DEFAULTS.creature : DEFAULTS.melee);
     steps.push({ kind: "melee", fx: melee, wait: -650 });
-    steps.push({ kind: "target", fx: impact, onHit: true });
-    if (el?.linger) steps.push({ kind: "target", fx: el.linger, onHit: true, delay: 200 });
+    toucher();
   }
   return steps;
 }
@@ -254,6 +322,64 @@ function sourceToken(actor, o) {
   return actor?.getActiveTokens?.()[0] ?? canvas.tokens?.controlled[0] ?? null;
 }
 
+const derniersJets = new Map(); // acteur + nom du jet -> succès du dernier jet
+
+/** La carte de fl-combat à laquelle ce jet est relié (ses drapeaux), ou null. */
+function carteCombat(message) {
+  const id = message.flags?.["fl-combat"]?.fight;
+  return id ? game.messages.contents.find((m) => m.flags?.["fl-combat"]?.card && m.flags["fl-combat"].id === id)?.flags["fl-combat"] ?? null : null;
+}
+/** Succès de l'attaque, moins ceux de la défense s'il y en a une. */
+function succesNets(message, roll) {
+  const id = message.flags?.["fl-combat"]?.fight;
+  const def = id ? game.messages.contents.filter((m) => m.flags?.["fl-combat"]?.fight === id && m.flags["fl-combat"].role === "defense").at(-1) : null;
+  return Math.max(0, (roll.successCount ?? 0) - (def?.rolls?.[0]?.successCount ?? 0));
+}
+function pareAuBouclier(message) {
+  const c = carteCombat(message), id = String(c?.defense?.choice ?? "").match(/^parry:(.+)$/)?.[1];
+  const cible = [...game.user.targets][0]?.actor, i = id && cible?.items.get(id);
+  return !!i && (i.system?.part === "shield" || !!i.system?.features?.shield);
+}
+
+/** Bousculer, désarmer, esquiver, courir… : une animation quand le jet réussit. */
+async function jouerAction(message, roll, o) {
+  const a = ACTIONS[o.mishapType];
+  if (!a || !setting("actions") || !((roll.successCount ?? 0) > 0)) return;
+  if (message.flags?.["fl-combat"]?.role === "defense") return; // la défense s'anime avec l'attaque
+  const source = sourceToken(resolveActor(o, message.speaker), o);
+  const cibles = a.cible ? [...game.user.targets] : [source].filter(Boolean);
+  if (!source || !cibles.length) return;
+  const seq = new Sequence({ moduleName: MOD });
+  let n = ajouterSon(seq, a.son);
+  const step = traduire({ kind: a.cible ? "oriente" : "target", fx: a.cible ?? a.soi });
+  if (has(step.fx)) n += addStep(seq, step, { source, targets: cibles, hit: true, isAttack: false, main: false, scale: Number(setting("scale")) || 1 });
+  if (n) return seq.play();
+}
+
+const recetteTalent = (t) => ({ isSpell: true, cast: null, son: t.son, steps: t.steps.map((s) => traduire(s)) });
+
+/** Le d12 d'Atout : éclat doré s'il réussit ; l'ombre s'il échoue (l'Atout est alors perdu). */
+async function jouerAtout(message, roll, o) {
+  const source = setting("talents") && sourceToken(resolveActor(o, message.speaker), o);
+  // le d12 réussit à partir de 6 (le système ne compte pas toujours ce dé comme un dé de succès)
+  const ok = (roll.successCount ?? 0) > 0 || (roll.dice ?? []).some((x) => x.faces === 12 && x.results?.some((r) => r.result >= 6));
+  if (source) return play({ source, recipe: recetteTalent(ok ? ATOUT.reussi : ATOUT.perdu) });
+}
+
+// Un talent envoyé dans le tchat (fiche ou barre d'actions) : le système accroche l'objet au message juste après l'avoir créé.
+Hooks.on("updateChatMessage", (message, changes, options, userId) => {
+  try {
+    if (userId !== game.user.id || !setting("talents") || !game.modules.get("sequencer")?.active || !canvas?.ready) return;
+    const d = foundry.utils.getProperty(changes, "flags.forbidden-lands.itemData");
+    if (!d || !["talent", "monsterTalent"].includes(d.type)) return;
+    const t = sceneTalent(d.name) ?? (d.type === "talent" ? TALENT_DEFAUT : null);
+    if (!t) return;
+    const porte = (a) => !!a?.items?.get(d._id);
+    const source = canvas.tokens.controlled.find((x) => porte(x.actor)) ?? canvas.tokens.placeables.find((x) => x.actor?.isOwner && porte(x.actor));
+    if (source) play({ source, targets: [...game.user.targets], recipe: recetteTalent(t) });
+  } catch (err) { console.error("fl-effets |", err); }
+});
+
 Hooks.on("createChatMessage", async (message) => {
   try {
     if (!(message.isAuthor ?? message.author?.id === game.user.id)) return;
@@ -261,11 +387,15 @@ Hooks.on("createChatMessage", async (message) => {
     const roll = message.rolls?.[0];
     const o = roll?.options;
     if (!o) return;
-    if (roll.pushed && !setting("pushes")) return;
+    // Un jet poussé ne rejoue pas l'animation… sauf s'il transforme un échec en réussite : le premier coup était parti à côté.
+    const cle = `${o.actorId}|${o.name}`, succ = roll.successCount ?? 0, avant = derniersJets.get(cle);
+    derniersJets.set(cle, succ);
+    if (roll.pushed && !setting("pushes") && !(succ > 0 && avant === 0)) return;
 
+    if (o.name === game.i18n.localize("BIO.PRIDE") && !o.itemId) return await jouerAtout(message, roll, o);
     const isSpell = o.type === "spell";
     const isAttack = !!o.isAttack || (o.damage && !isSpell);
-    if (!isSpell && !isAttack) return;
+    if (!isSpell && !isAttack) return await jouerAction(message, roll, o);
 
     const actor = resolveActor(o, message.speaker);
     if (!actor) return;
@@ -282,7 +412,8 @@ Hooks.on("createChatMessage", async (message) => {
     const hit = isSpell ? true : (roll.successCount ?? 0) > 0 && !bloque;
     const mishap = isSpell && !!roll.isMishap;
 
-    await play({ item, source: sourceToken(actor, o), targets: [...game.user.targets], hit, mishap, unarmed: isAttack && !item, bloque });
+    await play({ item, source: sourceToken(actor, o), targets: [...game.user.targets], hit, mishap, unarmed: isAttack && !item, bloque,
+      net: isSpell ? 0 : succesNets(message, roll), type: carteCombat(message)?.type ?? null, bouclier: bloque === "parade" && pareAuBouclier(message) });
   } catch (err) {
     console.error("fl-effets |", err);
   }
@@ -292,8 +423,8 @@ Hooks.on("createChatMessage", async (message) => {
 /*  Construction de la séquence                 */
 /* -------------------------------------------- */
 
-async function play({ item, source, targets = [], hit = true, mishap = false, unarmed = false, recipe = null, bloque = null }) {
-  recipe ??= resolveRecipe(item, { unarmed });
+async function play({ item, source, targets = [], hit = true, mishap = false, unarmed = false, recipe = null, bloque = null, net = 1, type = null, bouclier = false }) {
+  recipe ??= resolveRecipe(item, { unarmed, type });
   if (!recipe || !source) return;
   const scale = Number(setting("scale")) || 1;
   const seq = new Sequence({ moduleName: MOD });
@@ -317,51 +448,116 @@ async function play({ item, source, targets = [], hit = true, mishap = false, un
       if (hit && targets.length) count += ajouterSon(seq, sons.impact);
       else if (bloque === "parade" && targets.length) count += ajouterSon(seq, "parade");
     }
-    if (step.onHit && (!hit || (!setting("hitImpact") && step.fx === DEFAULTS.hit))) continue;
+    if (step.onHit && (!hit || (!setting("hitImpact") && step.impact))) continue;
     if (!has(step.fx)) {
       console.warn(`fl-effets | effet introuvable : ${fileOf(step.fx)}`);
       continue;
     }
     // Sort sans cible : les effets « sur la cible » se jouent sur le lanceur (soin de soi, etc.)
     const tg = targets.length ? targets : recipe.isSpell && step.kind === "target" ? [source] : [];
-    count += addStep(seq, step, { source, targets: tg, hit, isAttack: !recipe.isSpell, main: first && DIRECTIONAL.includes(step.kind), scale });
+    // plus il y a de succès, plus l'impact est grand
+    const s2 = step.impact ? scale * Math.min(1.7, 1 + 0.15 * Math.max(0, net - 1)) : scale;
+    count += addStep(seq, step, { source, targets: tg, hit, bloque, isAttack: !recipe.isSpell, main: first && [...DIRECTIONAL, "oriente"].includes(step.kind), scale: s2 });
     if (!step.onHit) first = false;
   }
+
+  if (!recipe.isSpell) count += suitesDuCoup(seq, { source, targets, hit, bloque, bouclier, net, scale });
 
   // Incident magique : contrecoup rouge sur le lanceur
   if (mishap) {
     seq.wait(300);
     count += ajouterSon(seq, "incident");
   }
-  if (mishap && has(DEFAULTS.mishap)) {
-    seq.effect().file(fileOf(DEFAULTS.mishap)).atLocation(source).scaleToObject(1.8 * scale).fadeOut(400);
-    count++;
+  if (mishap) {
+    const rate = traduire({ kind: "self", fx: DEFAULTS.mishap });
+    if (has(rate.fx)) count += addStep(seq, rate, { source, targets: [], hit: true, isAttack: false, main: false, scale });
   }
   if (count) return seq.play();
 }
 
+const visible = (t) => !t.document?.hidden;
+
+/** Après le coup : la cible encaisse, pare ou esquive ; un coup puissant est souligné. */
+function suitesDuCoup(seq, { source, targets, hit, bloque, bouclier, net, scale }) {
+  let n = 0;
+  if (bloque && setting("defenses")) {
+    if (bloque === "esquive") for (const t of targets) {
+      seq.effect().file(fileOf("Combat.esquive")).atLocation(t).scaleToObject(taille("Combat.esquive") * scale).fadeOut(200);
+      if (visible(t)) seq.effect().copySprite(t).atLocation(t).opacity(0.45).animateProperty("sprite", "position.x", { from: 0, to: 0.55, duration: 260, ease: "easeOutCubic", gridUnits: true }).duration(420).fadeOut(220);
+      n += 2;
+    } else n += addStep(seq, { kind: "oriente", fx: bouclier ? "Combat.bois" : "Combat.parade" }, { source, targets, hit: true, isAttack: false, main: false, scale });
+    return n;
+  }
+  if (!hit || !targets.length) return n;
+  // la cible accuse le coup : un éclair rouge et une secousse
+  if (setting("hitImpact")) for (const t of targets) if (visible(t)) {
+    seq.effect().copySprite(t).atLocation(t).tint("#b01515").opacity(0.55)
+      .loopProperty("sprite", "position.x", { from: -0.05, to: 0.05, duration: 45, pingPong: true, gridUnits: true }).duration(280).fadeOut(130);
+    n++;
+  }
+  if (net >= 3 && setting("puissants")) {
+    for (const t of targets) seq.effect().file(fileOf("Combat.lignes")).atLocation(t).scaleToObject(taille("Combat.lignes") * scale);
+    if (setting("tremble")) seq.canvasPan().shake({ duration: 260, strength: Math.min(14, 4 + 2 * net), frequency: 12, fadeOutDuration: 160, rotation: false });
+    n++;
+  }
+  return n;
+}
+
+// L'armure a tout arrêté (fl-combat le sait après avoir lancé ses dés) : c'est le poste du MJ qui joue l'effet.
+const armuresVues = new Set();
+Hooks.on("updateChatMessage", (message, changes) => {
+  try {
+    if (!game.users.activeGM?.isSelf || !changes.flags?.["fl-combat"]?.resolved) return;
+    const f = message.flags?.["fl-combat"];
+    if (f?.card !== "attack" || f.dealt || !(f.armor?.six > 0) || armuresVues.has(f.id)) return;
+    armuresVues.add(f.id);
+    if (!setting("defenses") || !game.modules.get("sequencer")?.active || !canvas?.ready) return;
+    const t = canvas.tokens?.placeables.find((x) => x.document?.uuid === f.target?.uuid);
+    if (!t) return;
+    const seq = new Sequence({ moduleName: MOD });
+    ajouterSon(seq, "parade");
+    seq.effect().file(fileOf("Combat.armure")).atLocation(t).scaleToObject(taille("Combat.armure") * (Number(setting("scale")) || 1));
+    seq.play();
+  } catch (err) { console.error("fl-effets |", err); }
+});
+
+/** Largeur d'un effet sur un jeton (en jetons) : sa taille propre, ou la taille habituelle du pack. */
+function taille(ref, defaut, facteur = 1) {
+  const t = TAILLES[ref] ?? TAILLES[String(ref).split(".")[0]];
+  return t ? t * Math.min(1.5, Math.max(0.7, facteur)) : defaut * facteur;
+}
+
 /** Ajoute une étape à la séquence ; renvoie le nombre d'effets ajoutés. */
-function addStep(seq, step, { source, targets, hit, isAttack, main, scale }) {
+function addStep(seq, step, { source, targets, hit, bloque = null, isAttack, main, scale }) {
   const s = (step.scale ?? 1) * scale;
+  const sur = (defaut) => taille(step.fx, defaut, step.scale ?? 1) * scale;
   const file = fileOf(step.fx);
-  const showMiss = isAttack && main && setting("missed");
+  const showMiss = isAttack && main && setting("missed") && bloque !== "parade"; // un coup paré arrive bien sur l'arme adverse
   const made = [];
   const base = (e) => {
     if (step.below) e.belowTokens();
     if (step.delay) e.delay(step.delay);
+    if (BOUCLES.test(step.fx)) e.duration(DUREE_MAX);
     made.push(e);
     return e;
   };
 
   switch (step.kind) {
     case "self":
-      base(seq.effect().file(file).atLocation(source).scaleToObject(1.8 * s).fadeOut(500));
+      base(seq.effect().file(file).atLocation(source).scaleToObject(sur(1.8)).fadeOut(500));
       break;
     case "area":
       base(seq.effect().file(file).atLocation(source).scaleToObject(4 * s).fadeIn(200).fadeOut(600));
       break;
     case "target":
-      for (const t of targets) base(seq.effect().file(file).atLocation(t).scaleToObject(1.6 * s).fadeOut(500));
+      for (const t of targets) base(seq.effect().file(file).atLocation(t).scaleToObject(sur(1.6)).fadeOut(500));
+      break;
+    case "oriente": // dessiné avec l'attaquant à droite : on tourne l'image vers lui
+      for (const t of targets) {
+        const e = base(seq.effect().file(file).atLocation(t).scaleToObject(sur(1.6)).fadeOut(150));
+        if (t !== source) e.rotateTowards(source).anchor({ x: 0.5, y: 0.5 });
+        if (showMiss) e.missed(!hit);
+      }
       break;
     case "beamback":
       for (const t of targets) base(seq.effect().file(file).atLocation(t).stretchTo(source));
@@ -369,7 +565,7 @@ function addStep(seq, step, { source, targets, hit, isAttack, main, scale }) {
     case "orb":
       for (const t of targets) {
         const e = base(seq.effect().file(file).atLocation(source).moveTowards(t, { ease: "easeInOutSine" }).moveSpeed(step.speed ?? 500)
-          .scaleToObject(0.8 * s).fadeIn(100).fadeOut(150));
+          .scaleToObject((/^fl\./.test(file) && step.fx.includes(".orbe") ? 1.2 : 0.8) * s).fadeIn(100).fadeOut(150));
         if (showMiss) e.missed(!hit);
       }
       break;
@@ -387,7 +583,7 @@ function addStep(seq, step, { source, targets, hit, isAttack, main, scale }) {
 export async function playForItem(item, hit = true) {
   const source = canvas.tokens.controlled[0] ?? item?.actor?.getActiveTokens()[0];
   if (!source) return ui.notifications.warn("Sélectionnez un jeton.");
-  return play({ item, source, targets: [...game.user.targets], hit });
+  return play({ item, source, targets: [...game.user.targets], hit, net: 3 });
 }
 
 /* -------------------------------------------- */
@@ -518,13 +714,23 @@ Hooks.on("updateActor", (actor, changes, options, userId) => {
       if (physical ? !setting("blood") : !setting("mindDamage")) continue;
       const loss = before - after;
       const size = Math.min(1 + 0.25 * (loss - 1), 2) * scale;
-      for (const ref of DAMAGE[a]) {
+      for (const ref of new Set(DAMAGE[a].map((fx) => traduire({ kind: "self", fx }).fx))) {
         if (!has(ref)) continue;
-        seq.effect().file(fileOf(ref)).atLocation(token).scaleToObject((physical ? 1.3 : 1.1) * size).randomRotation().fadeOut(500);
+        const e = seq.effect().file(fileOf(ref)).atLocation(token).scaleToObject((TAILLES[ref] ? taille(ref) * 0.85 : physical ? 1.3 : 1.1) * size).fadeOut(500);
+        if (physical) e.randomRotation();
         any = true;
       }
       if (after === 0 && physical && has(DAMAGE.broken)) {
-        seq.effect().file(fileOf(DAMAGE.broken)).atLocation(token).belowTokens().scaleToObject(2.4 * scale).randomRotation().fadeOut(1500);
+        seq.effect().file(fileOf(DAMAGE.broken)).atLocation(token).belowTokens().scaleToObject(2 * scale).randomRotation().fadeOut(2500);
+        any = true;
+      }
+      if (after === 0) {
+        // Brisé : un crâne pour un personnage, la fumée noire pour un monstre ou un PNJ ; l'effroi si c'est l'Esprit ou l'Empathie
+        const ennemi = actor.type === "monster" || actor.system?.subtype?.type === "npc";
+        const ref = !physical ? "Combat.peur" : ennemi ? "Combat.mort" : "Combat.crane";
+        seq.effect().file(fileOf(ref)).atLocation(token).scaleToObject(taille(ref) * scale).delay(250).fadeOut(200);
+        if (physical && actor.type === "monster" && setting("puissants") && setting("tremble")) seq.canvasPan().shake({ duration: 450, strength: 12, frequency: 10, fadeOutDuration: 300, rotation: false });
+        any = true;
       }
     }
     if (ajouterSon(seq, sonPerte)) any = true;

@@ -1,4 +1,4 @@
-# Forbidden Lands – Effets (fl-effets) · v2.0.0
+# Forbidden Lands – Effets (fl-effets) · v2.5.0
 
 Animations automatiques pour Foundry 14 + système forbidden-lands 14.
 Les modules requis (Sequencer et le pack d'animations) sont proposés par Foundry à l'activation.
@@ -38,3 +38,25 @@ FLEffets.play(item, true); // joue l'animation de l'objet, du jeton sélectionn�
 
 ## Sorts de Reforged Power (2.4.0)
 Les 245 nouveaux sorts de Reforged Power 3.3 ont chacun leur animation, reconnue par leur nom français ou anglais. Huit nouvelles écoles s'ajoutent, avec le cercle d'incantation le plus proche : Glace et Oniromancie (bleu), Nature et Essaim (métamorphose), Éléments (magie générale), Chant de magma (démoniaque), Mentalisme (symbolisme), Magnétisme (chant de pierre).
+
+
+## Combat (2.5.0)
+Effets réalistes créés pour ce module (dossiers `assets/combat` et `assets/frappe`).
+- **Armes en relief** : l'arme elle-même frappe la cible. Épée, épée à deux mains, sabre, rapière, dague, hache, hache à deux mains, masse, marteau, fléau, gourdin, bâton, lance, hallebarde, faux, trident, bouclier, poing, poing de monstre, épée de feu.
+- **Impacts** : taille, estoc ou choc selon l'arme et le coup choisi ; plus il y a de succès, plus l'impact est grand. À partir de trois succès, le coup est souligné et l'écran tremble (réglable).
+- **Défenses** (avec Combat automatisé) : parade à l'arme, éclats du bouclier, pas de côté de l'esquive, armure qui arrête tout.
+- **Monstres** : morsure, griffes, tentacule, dard, toile, poing, piétinement, charge, attaque de peur, souffles de feu, de glace et de poison.
+- **Actions** : bousculer, désarmer, empoigner, se libérer, esquiver, courir, fuir, soigner, quand le jet réussit.
+- **Tirs** : flèche, carreau, dague, hache, javelot et pierre volent jusqu'à la cible ; la flèche reste plantée un instant.
+- **Brisé** : crâne pour un personnage, fumée noire pour un monstre ou un PNJ, flaque de sang.
+Chaque famille se coupe dans les réglages du module.
+
+## Sorts, talents et Atout (2.5.0)
+Effets réalistes créés pour ce module (dossiers `assets/magie`, `assets/rayon` et `assets/souffle`).
+- **Sorts** : feu, givre, foudre, pics de pierre, lave, runes, portail, mains de squelette, âme, essaim, ronces, brouillard, ronde de lames, rayons… Les sorts emblématiques ont leur propre mise en scène. Chaque effet a sa taille, mesurée en largeurs de jeton, et une scène dure 2 à 4 secondes.
+- **Talents** : envoyer un talent dans le tchat (fiche ou barre d'actions) joue sa scène. Certains visent la cible (touche T) : Voie de la Flèche, Voie du Bouclier, Intimidation…
+- **Atout** : éclat doré si le d12 réussit, ombre s'il échoue.
+- Le réglage « Animations réalistes » permet de revenir aux effets du pack.
+
+## Pour les autres modules
+`FLEffets.surJeton("Magie.explosion", jeton, "feu")` joue un effet du catalogue sur un jeton, avec un son. Le module Pièges et énigmes s'en sert.

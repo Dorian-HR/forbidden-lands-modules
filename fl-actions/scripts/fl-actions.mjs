@@ -330,11 +330,17 @@ async function checkParry(msg) {
     if (!(await breakWeapon(w.uuid, msg.speaker))) warnBreak(msg, w, `un 1 est sorti`);
     return;
   }
-  if (succ > 0) return;                       // un 6 et aucun 1 : l'arme tient
+  if (succ > 0) { w.avis?.delete?.().catch?.(() => {}); w.avis = null; return; } // un 6 et aucun 1 : l'arme tient (l'avertissement d'avant la poussée s'efface)
   if (warned.has(msg.id)) return;
   warned.add(msg.id);
-  warnBreak(msg, w, "aucun succès", true);
+  const ancien = w.avis;
+  w.avis = await warnBreak(msg, w, "aucun succès", !pousse(roll));
+  ancien?.delete?.().catch?.(() => {});
 }
+
+const pousse = (r) => !!(r?.pushed || r?.pushCount > 0);
+/** De quel jet s'agit-il ? (nom du jet et nombre de dés : pour reconnaître la même parade une fois poussée) */
+const empreinte = (r) => `${r?.options?.name ?? r?.name ?? ""}|${faces(r).length}`;
 
 function warnBreak(msg, w, why, canPush = false) {
   return ChatMessage.create({
@@ -346,10 +352,21 @@ function warnBreak(msg, w, why, canPush = false) {
 }
 
 Hooks.on("createChatMessage", (msg) => {
+  if (!msg.rolls?.length) return;
   const p = pendingParry;
-  if (!p || Date.now() > p.until || msg.speaker?.actor !== p.actorId || !msg.rolls?.length) return;
-  pendingParry = null;
-  watched.set(msg.id, p);
+  if (p && Date.now() <= p.until && msg.speaker?.actor === p.actorId) {
+    pendingParry = null;
+    p.jet = empreinte(msg.rolls[0]);
+    watched.set(msg.id, p);
+    checkParry(msg);
+    return;
+  }
+  // Jet poussé : le système crée un nouveau message. Si c'est la parade surveillée, la surveillance continue sur lui.
+  if (!pousse(msg.rolls[0])) return;
+  const [id, w] = [...watched].filter(([, x]) => !x.done && x.actorId === msg.speaker?.actor && x.jet === empreinte(msg.rolls[0]) && Date.now() < x.until + 5 * 60 * 1000).at(-1) ?? [];
+  if (!w) return;
+  watched.delete(id);
+  watched.set(msg.id, w);
   checkParry(msg);
 });
 Hooks.on("updateChatMessage", (msg) => { if (watched.has(msg.id)) checkParry(msg); });

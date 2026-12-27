@@ -724,7 +724,15 @@ async function demanderPrix(titre, html, valeur, label) {
   return DV().prompt({ window: { title: titre }, content: `${html}<p>Prix final, en pièces de cuivre :</p><input type="number" name="c" min="0" value="${valeur}">`,
     ok: { label, callback: (ev, btn) => Number(btn.form.elements.c.value) } }).catch(() => null);
 }
+/** Une demande ne se traite qu'une fois, même avec un double clic ou deux MJ. */
+const enTraitement = new Set();
 async function traiterDemande(msg, ok) {
+  if (enTraitement.has(msg.id)) return;
+  enTraitement.add(msg.id);
+  try { return await reglerDemande(msg, ok); } finally { enTraitement.delete(msg.id); }
+}
+const dejaReglee = (msg) => { const oui = msg.flags?.[MOD]?.statut !== "attente"; if (oui) ui.notifications.info("Cette demande vient d'être réglée par un autre MJ."); return oui; };
+async function reglerDemande(msg, ok) {
   const f = msg.flags?.[MOD];
   if (!f?.type || f.statut !== "attente") return;
   if (!ok) return clore(msg, `<i class="fa-solid fa-xmark"></i> Refusé par le MJ.`);
@@ -732,7 +740,7 @@ async function traiterDemande(msg, ok) {
     if (f.type === "achat") {
       const brut = f.data.lignes.reduce((s, l) => s + l.prix * l.qte, 0) - (f.data.troc ?? []).reduce((s, l) => s + l.val, 0);
       const res = await demanderPrix("Accepter l'achat", `<p>${resume(f.data.lignes)}</p><p>À payer en pièces : <b>${prixTxt(Math.max(0, brut), true)}</b>. Vous pouvez changer ce prix (marchandage).</p>`, Math.max(0, brut), "Encaisser");
-      if (res == null) return;
+      if (res == null || dejaReglee(msg)) return;
       const r = await appliquerAchat(f.data, res);
       await clore(msg, `<i class="fa-solid fa-check"></i> Payé ${prixTxt(r.du, true)}. Il reste à ${esc(r.actor.name)} : ${prixTxt(total(r.reste), true)}.${r.ressources.length ? `<br>${esc(r.ressources.join(" · "))}` : ""}${r.sansFiche.length ? `<br><span class="flm-hint">Créé sans caractéristiques (absent des compendiums) : ${esc(r.sansFiche.join(", "))}.</span>` : ""}`);
     } else if (f.type === "vente") {
@@ -744,7 +752,7 @@ async function traiterDemande(msg, ok) {
         val = Math.round(v * f.data.qte * regles().tresor / 100);
       }
       const res = await demanderPrix("Accepter la vente", `<p>${esc(f.data.label)}</p>${info}<p>Prix proposé : <b>${prixTxt(val, true)}</b>.</p>`, val, "Payer le joueur");
-      if (res == null) return;
+      if (res == null || dejaReglee(msg)) return;
       const r = await appliquerVente(f.data, res);
       await clore(msg, `<i class="fa-solid fa-check"></i> ${esc(r.actor.name)} vend ${esc(r.item)} pour ${prixTxt(res, true)}.`);
     } else if (f.type === "commande") {

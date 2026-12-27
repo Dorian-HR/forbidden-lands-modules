@@ -403,6 +403,7 @@ function patchEcoute() {
 Hooks.once("ready", () => {
   if (game.user.isGM) Musique.indexer();
   game.socket.on(`module.${MOD}`, (d) => Musique.recevoir(d));
+  Musique.demander();
   Musique.onMusique(() => app?.rendered && app.render());
   globalThis.flLieux = { open, bruitages: Bruitages.ouvrir, jouerBruitage: Bruitages.jouer, ringBell, toggleTension, toggleCombat, stopCombat, sync, LIEUX, musique: Musique };
   sync(); suggestForBookScene();

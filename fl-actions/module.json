@@ -2,7 +2,7 @@
   "id": "fl-actions",
   "title": "Forbidden Lands – Barre d'actions",
   "description": "Une barre d'actions pour le token sélectionné : attributs, compétences, armes, armures, actions de combat, sorts, talents, états, consommables, voyage. Un seul module, sans dépendance (remplace Token Action HUD + Core + socketlib).",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "authors": [
     {
       "name": "Le MJ et Claude"

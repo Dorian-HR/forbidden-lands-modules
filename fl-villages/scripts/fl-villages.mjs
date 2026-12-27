@@ -27,7 +27,7 @@ const donnees = () => {
   return DATA;
 };
 async function chargerPrive() {
-  if (!game.modules.get(PRIVE)?.active) return;
+  if (!game.user.isGM || !game.modules.get(PRIVE)?.active) return; // les secrets des PNJ ne vont pas chez les joueurs
   const lire = async (f) => { try { const r = await fetch(cheminPrive(f), { cache: "no-cache" }); return r.ok ? r.json() : null; } catch { return null; } };
   const [tables, lieux, pnj, aub] = await Promise.all([lire("donnees/tables.json"), lire("donnees/lieux.json"), lire("donnees/pnj.json"), lire("donnees/auberges.json")]);
   AUBERGES = aub?.format === "fl-villages-auberges" ? aub.auberges : null;
@@ -223,9 +223,15 @@ async function journalAuberge(a) {
   ui.notifications.info(`Journal « ${a.nom} » créé dans le dossier « ${DOSSIER} ». Les pages de plans peuvent être montrées aux joueurs.`);
   j?.sheet?.render(true);
 }
+/** Foundry 14 range l'image de fond dans le « niveau » de la scène : on vérifie qu'elle y est bien, sinon on l'y met. */
+async function verifierFond(sc, src) {
+  const niveau = sc?.levels?.contents?.[0];
+  if (niveau && !niveau.background?.src) await niveau.update({ "background.src": src });
+}
 async function sceneImage(nom, src, flags) {
   const taille = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([2000, 1500]); im.src = src; });
   const sc = await Scene.create({ name: nom, background: { src }, width: taille[0], height: taille[1], padding: 0, grid: { type: 0 }, navigation: false, flags: { [MOD]: flags } });
+  await verifierFond(sc, src);
   ui.notifications.info(`Scène « ${nom} » créée avec son plan (sans grille). Elle n'apparaît pas dans la barre de navigation tant que vous ne l'y ajoutez pas.`);
   return sc;
 }
@@ -431,6 +437,7 @@ async function sceneDuLieu(l) {
   const src = cheminPrive(l.carte);
   const taille = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([2000, 1500]); im.src = src; });
   const sc = await Scene.create({ name: l.nom, background: { src }, width: taille[0], height: taille[1], padding: 0, grid: { type: 0 }, navigation: false, flags: { [MOD]: { lieu: l.id } } });
+  await verifierFond(sc, src);
   ui.notifications.info(`Scène « ${l.nom} » créée avec sa carte (sans grille). Elle n'apparaît pas dans la barre de navigation tant que vous ne l'y ajoutez pas.`);
   return sc;
 }

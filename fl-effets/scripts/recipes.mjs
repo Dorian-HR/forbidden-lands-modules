@@ -215,6 +215,153 @@ fx("Arme", [
   ["coup_monstre", "Monstre – coup", "jb2a.melee_generic.creature_attack.fist.001.red"],
   ["pince", "Monstre – pince", "jb2a.melee_generic.creature_attack.pincer.001.red"]
 ]);
+fx("Arme", [
+  ["rapiere", "Arme – rapière", "jb2a.rapier.melee.01.white"],
+  ["glaive", "Arme – glaive", "jb2a.glaive.melee.01.white"],
+  ["faux", "Arme – faux", "jb2a.melee_attack.05.scythe.01"],
+  ["faucille", "Arme – faucille", "jb2a.melee_attack.01.sickle.01"],
+  ["os", "Arme – os", "jb2a.melee_attack.02.bone.01"],
+  ["trident", "Arme – trident", "jb2a.spear.melee.01.white"],
+  ["charge_monstre", "Monstre – charge", "jb2a.melee_generic.creature_attack.fist.001.red"]
+]);
+// Effets réalistes créés pour ce module (assets/combat). L'attaquant est toujours du côté droit de l'image.
+fx("Combat", [
+  ["taille", "Combat – coup de taille", "fl.combat.taille"],
+  ["estoc", "Combat – coup d'estoc", "fl.combat.estoc"],
+  ["choc", "Combat – choc", "fl.combat.choc"],
+  ["griffes", "Combat – griffes", "fl.combat.griffes"],
+  ["morsure", "Combat – mâchoires", "fl.combat.morsure"],
+  ["tentacule", "Combat – tentacule", "fl.combat.tentacule"],
+  ["peur", "Combat – vague d'effroi", "fl.combat.peur"],
+  ["parade", "Combat – parade à l'arme", "fl.combat.parade"],
+  ["bois", "Combat – parade au bouclier", "fl.combat.bois"],
+  ["esquive", "Combat – esquive, course", "fl.combat.esquive"],
+  ["armure", "Combat – l'armure tient", "fl.combat.armure"],
+  ["lignes", "Combat – coup puissant", "fl.combat.lignes"],
+  ["sang", "Combat – gerbe de sang", "fl.combat.sang"],
+  ["flaque", "Combat – flaque de sang", "fl.combat.flaque"],
+  ["crane", "Combat – Brisé (crâne)", "fl.combat.crane"],
+  ["mort", "Combat – mort d'un ennemi", "fl.combat.mort"],
+  ["hache_lancee", "Combat – hache lancée", "fl.combat.hache_lancee"],
+  ["javelot", "Combat – javelot, lance lancée", "fl.combat.javelot"],
+  ["fleche_plantee", "Combat – flèche plantée", "fl.combat.fleche_plantee"],
+  ["bousculade", "Combat – bousculade", "fl.combat.bousculade"],
+  ["desarme", "Combat – désarmement", "fl.combat.desarme"],
+  ["lutte", "Combat – empoignade", "fl.combat.lutte"],
+  ["toile", "Combat – toile", "jb2a.web.02"]
+]);
+
+// Magie et talents : effets réalistes créés pour ce module (assets/magie).
+fx("Magie", [
+  ["flammes", "Magie – brasier", "fl.magie.flammes"],
+  ["explosion", "Magie – explosion", "fl.magie.explosion"],
+  ["givre", "Magie – cristaux de glace", "fl.magie.givre"],
+  ["pics", "Magie – pics de pierre", "fl.magie.pics"],
+  ["foudre", "Magie – la foudre tombe", "fl.magie.foudre"],
+  ["arcs", "Magie – arcs électriques", "fl.magie.arcs"],
+  ["fissure", "Magie – sol qui se fend", "fl.magie.fissure"],
+  ["poussiere", "Magie – nuage de poussière", "fl.magie.poussiere"],
+  ["feuilles", "Magie – tourbillon de feuilles", "fl.magie.feuilles"],
+  ["ronces", "Magie – ronces", "fl.magie.ronces"],
+  ["essaim", "Magie – essaim d'insectes", "fl.magie.essaim"],
+  ["venin", "Magie – nuage toxique", "fl.magie.venin"],
+  ["oeil", "Magie – œil qui voit tout", "fl.magie.oeil"],
+  ["runes", "Magie – cercle de runes", "fl.magie.runes"],
+  ["portail", "Magie – portail", "fl.magie.portail"],
+  ["songe", "Magie – brume des songes", "fl.magie.songe"],
+  ["mains", "Magie – mains de squelette", "fl.magie.mains"],
+  ["ame", "Magie – âme qui s'élève", "fl.magie.ame"],
+  ["tenebres", "Magie – ténèbres", "fl.magie.tenebres"],
+  ["lucioles", "Magie – lucioles", "fl.magie.lucioles"],
+  ["etoiles", "Magie – constellation", "fl.magie.etoiles"],
+  ["rayons", "Magie – rayons célestes", "fl.magie.rayons"],
+  ["soin", "Magie – guérison dorée", "fl.magie.soin"],
+  ["sang_rituel", "Magie – rituel du sang", "fl.magie.sang_rituel"],
+  ["eau", "Magie – gerbe d'eau", "fl.magie.eau"],
+  ["tornade", "Magie – tornade", "fl.magie.tornade"],
+  ["lave", "Magie – lave", "fl.magie.lave"],
+  ["chaines", "Magie – chaînes de fer", "fl.magie.chaines"],
+  ["bulle", "Magie – bulle protectrice", "fl.magie.bulle"],
+  ["onde", "Magie – onde de choc", "fl.magie.onde"],
+  ["limaille", "Magie – limaille aimantée", "fl.magie.limaille"]
+]);
+fx("Magie", [
+  ["lueur", "Magie – lueur rayonnante", "fl.magie.lueur"],
+  ["sonde", "Magie – onde de perception", "fl.magie.sonde"],
+  ["aura_sauvage", "Magie – aura sauvage", "fl.magie.aura_sauvage"],
+  ["aura_pierre", "Magie – pierres en orbite", "fl.magie.aura_pierre"],
+  ["tempete_neige", "Magie – tempête de neige", "fl.magie.tempete_neige"],
+  ["armure_glace", "Magie – couronne de glace", "fl.magie.armure_glace"],
+  ["gel_sol", "Magie – sol gelé", "fl.magie.gel_sol"],
+  ["cercle_feu", "Magie – cercle de feu", "fl.magie.cercle_feu"],
+  ["cendres", "Magie – sol calciné", "fl.magie.cendres"],
+  ["petales", "Magie – pétales", "fl.magie.petales"],
+  ["vertige", "Magie – vertige", "fl.magie.vertige"],
+  ["glas", "Magie – cloche de bronze", "fl.magie.glas"],
+  ["marque", "Magie – marque maudite", "fl.magie.marque"],
+  ["toile", "Magie – toile d'araignée", "fl.magie.toile"],
+  ["aspiration", "Magie – vie aspirée", "fl.magie.aspiration"],
+  ["pousses", "Magie – végétation qui pousse", "fl.magie.pousses"],
+  ["vent", "Magie – souffle du vent", "fl.magie.vent"],
+  ["dissipe", "Magie – magie dissipée", "fl.magie.dissipe"],
+  ["brume", "Magie – brouillard", "fl.magie.brume"],
+  ["lames", "Magie – ronde de lames", "fl.magie.lames"]
+]);
+fx("Frappe", [
+  ["epee", "Arme en relief – épée", "fl.frappe.epee"],
+  ["epee2m", "Arme en relief – épée à deux mains", "fl.frappe.epee2m"],
+  ["sabre", "Arme en relief – lame courbe", "fl.frappe.sabre"],
+  ["rapiere", "Arme en relief – rapière", "fl.frappe.rapiere"],
+  ["dague", "Arme en relief – dague", "fl.frappe.dague"],
+  ["hache", "Arme en relief – hache", "fl.frappe.hache"],
+  ["hache2m", "Arme en relief – hache à deux mains", "fl.frappe.hache2m"],
+  ["masse", "Arme en relief – masse", "fl.frappe.masse"],
+  ["marteau", "Arme en relief – marteau", "fl.frappe.marteau"],
+  ["fleau", "Arme en relief – fléau", "fl.frappe.fleau"],
+  ["gourdin", "Arme en relief – gourdin", "fl.frappe.gourdin"],
+  ["baton", "Arme en relief – bâton", "fl.frappe.baton"],
+  ["lance", "Arme en relief – lance", "fl.frappe.lance"],
+  ["hallebarde", "Arme en relief – hallebarde", "fl.frappe.hallebarde"],
+  ["faux", "Arme en relief – faux", "fl.frappe.faux"],
+  ["trident", "Arme en relief – trident", "fl.frappe.trident"],
+  ["bouclier", "Arme en relief – coup de bouclier", "fl.frappe.bouclier"],
+  ["poing", "Arme en relief – coup de poing", "fl.frappe.poing"],
+  ["patte", "Arme en relief – poing de monstre", "fl.frappe.patte"],
+  ["epee_feu", "Arme en relief – lame en flammes", "fl.frappe.epee_feu"]
+]);
+fx("Rayon", [
+  ["magie", "Rayon – filaments de magie", "fl.rayon.magie"],
+  ["ombre", "Rayon – filaments d'ombre", "fl.rayon.ombre"],
+  ["eclair", "Rayon – éclair", "fl.rayon.eclair"],
+  ["givre", "Rayon – givre", "fl.rayon.givre"],
+  ["feu", "Rayon – trait de feu", "fl.rayon.feu"],
+  ["lumiere", "Rayon – lumière", "fl.rayon.lumiere"],
+  ["vert", "Rayon – énergie verte", "fl.rayon.vert"],
+  ["sang", "Rayon – sang", "fl.rayon.sang"]
+]);
+fx("Souffle", [
+  ["feu", "Souffle – feu", "fl.souffle.feu"],
+  ["glace", "Souffle – glace", "fl.souffle.glace"],
+  ["poison", "Souffle – poison", "fl.souffle.poison"]
+]);
+fx("Combat", [
+  ["fleche", "Projectile – flèche", "fl.combat.fleche"],
+  ["carreau", "Projectile – carreau", "fl.combat.carreau"],
+  ["dague_lancee", "Projectile – dague lancée", "fl.combat.dague_lancee"],
+  ["rocher", "Projectile – rocher", "fl.combat.rocher"]
+]);
+fx("Talent", [
+  ["rage", "Talent – fureur", "fl.talent.rage"],
+  ["atout", "Talent – Atout (réussi)", "fl.talent.atout"],
+  ["predateur", "Talent – yeux du prédateur", "fl.talent.predateur"],
+  ["masque", "Talent – masque", "fl.talent.masque"],
+  ["bouclier", "Talent – grand bouclier", "fl.talent.bouclier"],
+  ["chant", "Talent – chant", "fl.talent.chant"],
+  ["galop", "Talent – galop", "fl.talent.galop"],
+  ["vise", "Talent – flèche sûre", "fl.talent.vise"],
+  ["assassin", "Talent – lame dans l'ombre", "fl.talent.assassin"],
+  ["or", "Talent – pluie d'or", "fl.talent.or"]
+]);
 
 /** Fichier réel d'un effet : identifiant du catalogue, ou chemin direct. */
 export function fileOf(ref) {
@@ -278,7 +425,7 @@ export const SPELLS = [
 
   // Magie du sang
   S(["Asservissement démoniaque", "Bind Demon"], "blood", [orb("Sang.orbe"), tgt("Sang.impact"), tgt("Esprit.chaines_fer", { delay: 300 })]),
-  S(["Arrachement de l'âme", "Bind Soul"], "blood", [tgt("Sang.impact"), back("Ombre.filaments", { delay: 300 }), self("Sang.brume", { scale: .8 })]),
+  S(["Arrachement de l'âme", "Bind Soul"], "blood", [tgt("Sang.impact"), back("Rayon.ombre", { delay: 300 }), self("Sang.brume", { scale: .8 })]),
   S(["Lien de sang", "Blood Bond"], "blood", [self("Sang.goutte"), orb("Sang.orbe", { delay: 300 }), tgt("Sang.brume", { scale: .7 })]),
   S(["Concentration sanguine", "Blood Channeling"], "blood", [self("Sang.brume", { scale: .9 }), self("Sang.goutte", { delay: 600 })]),
   S(["Malédiction de sang", "Blood Curse"], "blood", [orb("Sang.orbe"), tgt("Sang.impact"), tgt("Sang.malediction", { delay: 300 })]),
@@ -298,7 +445,7 @@ export const SPELLS = [
   S(["Main du destin", "Hand of Doom"], "death", [orb("Ombre.orbe"), tgt("Ombre.impact"), tgt("Ombre.crane", { delay: 200 })]),
   S(["Nécromancie", "Raise the Dead"], "death", [area("Ombre.vrilles"), area("Ombre.onde", { delay: 500 })]),
   S(["Langage des morts", "Speak to the Dead"], "death", [tgt("Ombre.glas"), self("Ombre.vrilles", { scale: .7, delay: 400 })]),
-  S(["Vol de vie", "Steal Life"], "death", [tgt("Ombre.impact"), back("Ombre.filaments", { delay: 200 }), self("Ombre.aspiration")]),
+  S(["Vol de vie", "Steal Life"], "death", [tgt("Ombre.impact"), back("Rayon.ombre", { delay: 200 }), self("Ombre.aspiration")]),
   S(["Terreur", "Terror"], "death", [tgt("Ombre.vrilles", { scale: .9 }), tgt("Ombre.horreur", { delay: 400 })]),
   S(["Poids des années", "Weight of Ages"], "death", [orb("Ombre.orbe"), tgt("Ombre.impact"), tgt("Ombre.malediction", { delay: 200 })]),
 
@@ -636,28 +783,35 @@ export const ELEMENTS = [
 
 /** ranged : effet à distance ; opts.rangedKind / rangedScale / speed : réglage du projectile (ex. pierre qui vole). */
 const W = (re, melee, ranged, opts = {}) => ({ re: new RegExp(re, "i"), melee, ranged, ...opts });
+const HACHE = { rangedKind: "orb", rangedScale: 0.8, speed: 800 };
+const JAVELOT = { rangedKind: "orb", rangedScale: 1.2, speed: 1100 };
 const CAILLOU = { rangedKind: "orb", rangedScale: 0.35, speed: 900 };
 
 export const WEAPONS = [
   W("deux mains.*(épée|epee)|(épée|epee).*deux mains|two-handed sword|greatsword", "Arme.epee_2m"),
   W("hache.*deux mains|two-handed axe|greataxe", "Arme.hache_2m"),
   W("grand marteau|heavy warhammer|maul", "Arme.grand_marteau"),
-  W("francisque|throwing axe", "Arme.hachette", "Arme.francisque"),
+  W("francisque|throwing axe", "Arme.hachette", "Combat.hache_lancee", HACHE),
   W("couteau de lancer|throwing knife", "Arme.dague", "Arme.dague_lancee"),
-  W("javelot|throwing spear|javelin", "Arme.lance", "Arme.fleche"),
+  W("javelot|throwing spear|javelin", "Arme.lance", "Combat.javelot", JAVELOT),
   W("arbal[eè]te|crossbow", null, "Arme.carreau"),
   W("\\barc\\b|bow|fl[eè]che|arrow", null, "Arme.fleche"),
   W("fronde|sling", null, "Arme.bille", CAILLOU),
   W("caillou|pierre|rock|stone", null, "Arme.pierre", CAILLOU),
   W("dague|couteau|dagger|knife", "Arme.dague", "Arme.dague_lancee"),
+  W("rapi[eè]re|rapier", "Arme.rapiere"),
   W("fauchon|falchion", "Arme.fauchon"),
   W("cimeterre|scimitar", "Arme.cimeterre"),
   W("épée courte|epee courte|shortsword", "Arme.epee_courte"),
   W("épée|epee|sword", "Arme.epee"),
   W("hache de guerre|battleaxe", "Arme.hache_guerre"),
-  W("hachette|hache|axe", "Arme.hachette", "Arme.francisque"),
+  W("hachette|hache|axe", "Arme.hachette", "Combat.hache_lancee", HACHE),
   W("hallebarde|halberd", "Arme.hallebarde"),
-  W("pique|lance|trident|pike|spear", "Arme.lance", "Arme.fleche"),
+  W("\\bglaive|vouge|guisarme", "Arme.glaive"),
+  W("\\bfaux\\b|scythe", "Arme.faux"),
+  W("faucille|serpe|sickle", "Arme.faucille"),
+  W("trident", "Arme.trident", "Combat.javelot", JAVELOT),
+  W("pique|lance|pike|spear", "Arme.lance", "Combat.javelot", JAVELOT),
   W("fléau|fleau|morgenstern|flail|morningstar", "Arme.fleau"),
   W("marteau de guerre|warhammer", "Arme.marteau_guerre"),
   W("marteau|pioche|hammer|pickaxe", "Arme.marteau"),
@@ -671,10 +825,16 @@ export const WEAPONS = [
 /** Attaques de monstres (objets « monsterAttack »). */
 export const CREATURE = [
   W("souffle|haleine|crach|breath|spit", null, "Feu.souffle"),
-  W("morsure|mord|bite|crocs|fangs", "Nature.morsure"),
-  W("griff|claw|serre|talon", "Nature.griffes"),
+  W("morsure|mord|m[âa]choire|d[ée]vor|bite|crocs|fangs", null, null, { frappe: "Combat.morsure" }),
+  W("tentacul|appendice|[ée]trein|liane|racine|tentacle", null, null, { frappe: "Combat.tentacule" }),
+  W("\\bdard|aiguillon|[ée]pine|pique|perfor|sting", null, null, { frappe: "Combat.estoc" }),
+  W("toile|\\bweb", null, null, { frappe: "Combat.toile" }),
+  W("griff|claw|serre|talon", "Arme.griffe_monstre", null, { impact: "Combat.griffes" }),
+  W("pi[ée]tin|[ée]cras|stomp|trampl", null, null, { frappe: "Combat.choc", frappeScale: 1.7, sol: "Terre.fissure" }),
+  W("charge|bouscul|renvers|corne|horn", "Arme.charge_monstre", null, { impact: "Combat.bousculade" }),
   W("pince|pincer", "Arme.pince"),
-  W("poing|coup|frappe|fist|punch|slam|piétin|pietin|charge|queue|tail|corne|horn", "Arme.coup_monstre")
+  W("queue|tail", null, null, { frappe: "Combat.tentacule" }),
+  W("poing|coup|frappe|fist|punch|slam", "Arme.coup_monstre")
 ];
 
 export const DEFAULTS = {
@@ -682,17 +842,17 @@ export const DEFAULTS = {
   ranged: "Arme.fleche",
   creature: "Arme.griffe_monstre",
   unarmed: "Arme.poing",
-  hit: "Arme.impact",
+  hit: "Combat.choc",
   mishap: "Sang.malediction"
 };
 
 /** Effets quand un personnage ou un monstre perd des points d'attribut. */
 export const DAMAGE = {
-  strength: ["Sang.gerbe", "Sang.gerbe_cote"],
-  agility: ["Sang.gerbe_cote"],
+  strength: ["Sang.gerbe", "Combat.sang"],
+  agility: ["Combat.sang"],
   wits: ["Esprit.etourdi"],
   empathy: ["Ombre.peur"],
-  broken: "Sang.impact"
+  broken: "Combat.flaque"
 };
 
 /* -------------------------------------------- */
@@ -707,6 +867,14 @@ export const CUSTOM_DB = {
   nuage: { poison: "modules/fl-effets/assets/nuage_poison.webm" },
   brume: { sang: "modules/fl-effets/assets/brume_sang.webm" },
   vrilles: { ombre: "modules/fl-effets/assets/vrilles_ombre.webm" },
+  combat: { taille: [1, 2].map((n) => `modules/fl-effets/assets/combat/taille_${n}.webm`),
+    ...Object.fromEntries(["estoc", "choc", "griffes", "morsure", "tentacule", "peur", "parade", "bois", "esquive", "armure", "lignes", "sang", "flaque",
+      "crane", "mort", "hache_lancee", "javelot", "fleche_plantee", "bousculade", "desarme", "lutte", "fleche", "carreau", "dague_lancee", "rocher"].map((k) => [k, `modules/fl-effets/assets/combat/${k}.webm`])) },
+  magie: Object.fromEntries(["lueur", "sonde", "aura_sauvage", "aura_pierre", "tempete_neige", "armure_glace", "gel_sol", "cercle_feu", "cendres", "petales", "vertige", "glas", "marque", "toile", "aspiration", "pousses", "vent", "dissipe", "brume", "lames", "flammes", "explosion", "givre", "pics", "foudre", "arcs", "fissure", "poussiere", "feuilles", "ronces", "essaim", "venin", "oeil", "runes", "portail", "songe", "mains", "ame", "tenebres", "lucioles", "etoiles", "rayons", "soin", "sang_rituel", "eau", "tornade", "lave", "chaines", "bulle", "onde", "limaille"].map((k) => [k, `modules/fl-effets/assets/magie/${k}.webm`])),
+  talent: Object.fromEntries(["rage", "atout", "predateur", "masque", "bouclier", "chant", "galop", "vise", "assassin", "or"].map((k) => [k, `modules/fl-effets/assets/magie/${k}.webm`])),
+  frappe: Object.fromEntries(["epee", "epee2m", "sabre", "rapiere", "dague", "hache", "hache2m", "masse", "marteau", "fleau", "gourdin", "baton", "lance", "hallebarde", "faux", "trident", "bouclier", "poing", "patte", "epee_feu"].map((k) => [k, `modules/fl-effets/assets/frappe/${k}.webm`])),
+  rayon: Object.fromEntries(["magie", "ombre", "eclair", "givre", "feu", "lumiere", "vert", "sang"].map((k) => [k, `modules/fl-effets/assets/rayon/${k}.webm`])),
+  souffle: Object.fromEntries(["feu", "glace", "poison"].map((k) => [k, `modules/fl-effets/assets/souffle/${k}.webm`])),
   pierre: { fronde: "modules/fl-effets/assets/pierre_fronde.webm" }
 };
 
@@ -739,6 +907,7 @@ export const SONS = {
   magie: "Magie",
   soin: "Soin",
   incantation: "Cercle d'incantation",
+  cloche: "Cloche (glas)",
   incident: "Incident magique",
   sang: "Blessure (Force ou Agilité perdue)",
   esprit: "Sonné (Esprit perdu)",
@@ -749,10 +918,48 @@ export const SONS = {
 /** Nombre de versions de chaque son (lame.ogg, lame-2.ogg…) : on en tire une au hasard. */
 export const VARIANTES = {"whoosh_leger": 3, "whoosh_lourd": 3, "lame": 5, "chair": 3, "choc": 3, "brise": 1, "morsure": 3, "rugissement": 5, "impact_fleche": 2, "parade": 5, "feu": 2, "glace": 3, "foudre": 3, "terre": 2, "vent": 2, "soin": 3, "magie": 2, "ombre": 4, "incantation": 1, "griffes": 1, "corde": 1, "arbalete": 1, "fronde": 1, "poison": 1, "incident": 1, "sang": 1, "esprit": 1, "peur": 1};
 
+/**
+ * Effet d'impact d'une attaque : taille, estoc ou choc. `type` = coup choisi dans fl-combat (slash, stab, punch…), s'il est connu.
+ */
+export function impactDe(item, { type = null, distance = false } = {}) {
+  if (!item || type === "punch") return "Combat.choc";
+  const name = item.name ?? "", f = item.system?.features ?? {};
+  const contondant = /fronde|sling|caillou|pierre|rock|stone|masse|marteau|gourdin|massue|b[âa]ton|mace|hammer|club|staff|fl[ée]au|bouclier|shield/i;
+  if (item.type === "monsterAttack") return { slash: "Combat.griffes", stab: "Combat.estoc", blunt: "Combat.choc" }[item.system?.damageType] ?? "Combat.choc";
+  if (distance) {
+    if (contondant.test(name) || (f.blunt && !f.pointed && !f.edged)) return "Combat.choc";
+    if (/hache|francisque|axe/i.test(name)) return "Combat.taille";
+    return /\barc\b|bow|arbal[eè]te|fl[eè]che|arrow/i.test(name) ? "Combat.fleche_plantee" : "Combat.estoc";
+  }
+  if (type === "stab") return "Combat.estoc";
+  if (f.edged && (type === "slash" || !f.blunt)) return "Combat.taille";
+  if (f.blunt) return "Combat.choc";
+  if (f.pointed) return "Combat.estoc";
+  return contondant.test(name) ? "Combat.choc" : /lance|pique|dague|couteau|trident|rapi[eè]re|spear|pike|dagger|knife/i.test(name) ? "Combat.estoc" : "Combat.taille";
+}
+
+/** Actions de combat du système, animées quand le jet réussit : sur la cible, ou sur soi. */
+export const ACTIONS = {
+  shove: { cible: "Combat.bousculade", son: "choc" },
+  disarm: { cible: "Combat.desarme", son: "parade" },
+  grapple: { cible: "Combat.lutte", son: "whoosh_lourd" },
+  "grapple-attack": { cible: "Combat.choc", son: "choc" },
+  "break-free": { soi: "Combat.esquive", son: "whoosh_lourd" },
+  dodge: { soi: "Combat.esquive", son: "whoosh_leger" },
+  parry: { soi: "Combat.parade", son: "parade" },
+  run: { soi: "Combat.esquive", son: "whoosh_leger" },
+  retreat: { soi: "Combat.esquive", son: "whoosh_leger" },
+  flee: { soi: "Combat.esquive", son: "whoosh_leger" },
+  heal: { cible: "Lumière.soin_vert", son: "soin" }
+};
+
 const LOURD = /deux mains|two-handed|great|hache|axe|marteau|hammer|masse|mace|massue|gourdin|club|fl[ée]au|flail|morgenstern|morningstar|hallebarde|halberd|pioche/i;
 const SON_ELEMENT = { feu: "feu", glace: "glace", foudre: "foudre", poison: "poison", acide: "poison", ombre: "ombre" };
 const SON_GROUPE = { "Feu": "feu", "Glace": "glace", "Foudre": "foudre", "Poison": "poison", "Acide": "poison", "Sang": "ombre", "Ombre": "ombre",
   "Terre": "terre", "Vent": "vent", "Lumière": "magie", "Nature": "magie", "Eau": "magie", "Esprit": "magie", "Cercle": "magie", "Arme": "whoosh_leger" };
+const SON_RAYON = { feu: "feu", givre: "glace", glace: "glace", eclair: "foudre", sang: "ombre", ombre: "ombre", poison: "poison" };
+const SON_MAGIE = { aura_pierre: "terre", tempete_neige: "glace", armure_glace: "glace", gel_sol: "glace", cercle_feu: "feu", cendres: "feu", aura_sauvage: "vent", vent: "vent", glas: "cloche", marque: "ombre", aspiration: "ombre", pousses: "vent", toile: "whoosh_leger", flammes: "feu", explosion: "feu", lave: "feu", givre: "glace", foudre: "foudre", arcs: "foudre", pics: "terre", fissure: "terre", poussiere: "terre", tornade: "vent", feuilles: "vent",
+  essaim: "poison", venin: "poison", mains: "ombre", ame: "ombre", tenebres: "ombre", sang_rituel: "ombre", chaines: "parade", rayons: "soin", soin: "soin", onde: "choc" };
 
 /**
  * Sons d'une attaque ou d'un sort : { depart, impact }.
@@ -760,9 +967,10 @@ const SON_GROUPE = { "Feu": "feu", "Glace": "glace", "Foudre": "foudre", "Poison
  */
 export function sonsPour(item, recipe) {
   if (!recipe) return {};
+  if (recipe.son) return { depart: recipe.son };
   if (recipe.isSpell) {
     const main = recipe.steps.find((s) => !s.onHit) ?? recipe.steps[0];
-    const son = recipe.school === "healing" ? "soin" : SON_GROUPE[FX[main?.fx]?.group] ?? "magie";
+    const son = recipe.school === "healing" ? "soin" : SON_MAGIE[main?.fx?.match(/^Magie\.(.+)/)?.[1]] ?? SON_RAYON[main?.fx?.match(/^(?:Rayon|Souffle)\.(.+)/)?.[1]] ?? SON_GROUPE[FX[main?.fx]?.group] ?? "magie";
     return { depart: son };
   }
   if (!item) return { depart: "whoosh_leger", impact: "choc" };
@@ -770,7 +978,7 @@ export function sonsPour(item, recipe) {
   const sys = item.system ?? {};
   const el = ELEMENTS.find((e) => e.re.test(name));
   const main = recipe.steps.find((s) => !s.onHit) ?? recipe.steps[0];
-  const ranged = main && main.kind !== "melee";
+  const ranged = main && !["melee", "oriente", "area", "target"].includes(main.kind);
   const elSon = el ? SON_ELEMENT[el.id] : null;
 
   if (item.type === "monsterAttack") {
@@ -794,3 +1002,335 @@ export function sonsPour(item, recipe) {
     : /lance|pique|dague|couteau|trident|spear|pike|dagger|knife/i.test(name) ? "chair" : "lame";
   return { depart: LOURD.test(name) ? "whoosh_lourd" : "whoosh_leger", impact: elSon ?? impact };
 }
+
+/* -------------------------------------------- */
+/*  Sorts réalistes                             */
+/* -------------------------------------------- */
+
+/** Effet du pack -> effet réaliste (le catalogue garde les deux). Un objet change aussi la façon de le jouer. */
+export const REALISTE = {
+  "Feu.incantation": "Magie.cercle_feu",
+  "Feu.trait": { fx: "Rayon.feu", kind: "beam", wait: -650 },
+  "Feu.rayon": { fx: "Rayon.feu", kind: "beam", wait: -650 },
+  "Feu.boule": { fx: "Rayon.feu", kind: "beam", wait: -650 },
+  "Feu.explosion": "Magie.explosion",
+  "Feu.impact": "Magie.explosion",
+  "Feu.flammes": "Magie.flammes",
+  "Feu.anneau": "Magie.cercle_feu",
+  "Feu.eruption": "Magie.flammes",
+  "Feu.sol": "Magie.cendres",
+  "Feu.sol2": "Magie.cendres",
+  "Feu.bouclier": "Magie.cercle_feu",
+  "Feu.bouclier_dessous": "Magie.cercle_feu",
+  "Feu.souffle": { fx: "Souffle.feu", kind: "beam", wait: -950 },
+  "Feu.souffle_cone": { fx: "Souffle.feu", kind: "beam", wait: -950 },
+  "Feu.epee": { fx: "Frappe.epee_feu", kind: "oriente", wait: -600 },
+  "Glace.incantation": "Magie.tempete_neige",
+  "Glace.aura": "Magie.tempete_neige",
+  "Glace.trait": { fx: "Rayon.givre", kind: "beam", wait: -650 },
+  "Glace.eclat": { fx: "Rayon.givre", kind: "beam", wait: -650 },
+  "Glace.boule": { fx: "Rayon.givre", kind: "beam", wait: -650 },
+  "Glace.impact": "Magie.givre",
+  "Glace.pics": "Magie.givre",
+  "Glace.sol": "Magie.gel_sol",
+  "Glace.bouclier": "Magie.armure_glace",
+  "Glace.tempete": "Magie.tempete_neige",
+  "Glace.souffle": { fx: "Souffle.glace", kind: "beam", wait: -950 },
+  "Glace.cone": "Magie.tempete_neige",
+  "Foudre.trait": { fx: "Rayon.eclair", kind: "beam", wait: -650 },
+  "Foudre.eclair": { fx: "Rayon.eclair", kind: "beam", wait: -650 },
+  "Foudre.chaine": { fx: "Rayon.eclair", kind: "beam", wait: -650 },
+  "Foudre.frappe": "Magie.foudre",
+  "Foudre.impact": "Magie.arcs",
+  "Foudre.orage": "Magie.foudre",
+  "Foudre.souffle": { fx: "Rayon.eclair", kind: "beam", wait: -650 },
+  "Poison.impact": "Magie.venin",
+  "Poison.nuage": "Magie.venin",
+  "Poison.marque": "Magie.venin",
+  "Poison.fleche": { fx: "Combat.fleche", kind: "orb", wait: -50, scale: 1.7, speed: 2200 },
+  "Poison.souffle": { fx: "Souffle.poison", kind: "beam", wait: -950 },
+  "Acide.impact": "Magie.venin",
+  "Acide.souffle": { fx: "Souffle.poison", kind: "beam", wait: -950 },
+  "Sang.orbe": { fx: "Rayon.sang", kind: "beam", wait: -650 },
+  "Sang.impact": { fx: "Combat.sang", kind: "oriente" },
+  "Sang.brume": "Magie.sang_rituel",
+  "Sang.gerbe": { fx: "Combat.sang", kind: "oriente" },
+  "Sang.gerbe_cote": { fx: "Combat.sang", kind: "oriente" },
+  "Sang.goutte": "Magie.sang_rituel",
+  "Sang.malediction": "Magie.marque",
+  "Ombre.orbe": { fx: "Rayon.ombre", kind: "beam", wait: -650 },
+  "Ombre.impact": "Magie.tenebres",
+  "Ombre.vrilles": "Magie.mains",
+  "Ombre.tenebres": "Magie.tenebres",
+  "Ombre.filaments": { fx: "Rayon.ombre", kind: "beam", wait: -650 },
+  "Ombre.aspiration": "Magie.aspiration",
+  "Ombre.crane": "Magie.ame",
+  "Ombre.onde": "Magie.onde",
+  "Ombre.glas": "Magie.glas",
+  "Ombre.peur": "Combat.peur",
+  "Ombre.horreur": "Combat.peur",
+  "Ombre.malediction": "Magie.marque",
+  "Ombre.desintegration": { fx: "Rayon.vert", kind: "beam", wait: -650 },
+  "Ombre.gouffre": "Magie.portail",
+  "Lumière.trait": { fx: "Rayon.lumiere", kind: "beam", wait: -650 },
+  "Lumière.flamme": "Magie.rayons",
+  "Lumière.benediction": "Magie.rayons",
+  "Lumière.lueur": "Magie.lueur",
+  "Lumière.etoiles": "Magie.etoiles",
+  "Lumière.scintillement": "Magie.lucioles",
+  "Lumière.soin_or": "Magie.soin",
+  "Lumière.soin_vert": "Magie.soin",
+  "Lumière.soin_bleu": "Magie.soin",
+  "Lumière.soin_grand": "Magie.soin",
+  "Lumière.remede": "Magie.soin",
+  "Nature.feuilles": "Magie.feuilles",
+  "Nature.envol": "Magie.feuilles",
+  "Nature.ronces": "Magie.ronces",
+  "Nature.liane": "Magie.ronces",
+  "Nature.pousse": "Magie.pousses",
+  "Nature.aura": "Magie.aura_sauvage",
+  "Nature.aura_out": "Magie.aura_sauvage",
+  "Nature.aura_bois": "Magie.aura_sauvage",
+  "Nature.aura_bois_in": "Magie.aura_sauvage",
+  "Nature.griffes": "Combat.griffes",
+  "Nature.morsure": "Combat.morsure",
+  "Terre.incantation": "Magie.aura_pierre",
+  "Terre.rocher": { fx: "Combat.rocher", kind: "orb", wait: -50, scale: 1.1, speed: 800 },
+  "Terre.eboulis": "Magie.pics",
+  "Terre.fissure": "Magie.fissure",
+  "Terre.seisme": "Magie.fissure",
+  "Terre.poussiere": "Magie.poussiere",
+  "Terre.aura": "Magie.aura_pierre",
+  "Terre.aura_in": "Magie.aura_pierre",
+  "Vent.rafale": "Magie.vent",
+  "Vent.tourbillon": "Magie.tornade",
+  "Vent.lignes": "Magie.vent",
+  "Vent.mur": "Magie.tornade",
+  "Eau.incantation": "Magie.eau",
+  "Eau.impact": "Magie.eau",
+  "Eau.gerbe": "Magie.eau",
+  "Esprit.filaments": { fx: "Rayon.magie", kind: "beam", wait: -650 },
+  "Esprit.rayon": { fx: "Rayon.magie", kind: "beam", wait: -650 },
+  "Esprit.symbole": "Magie.songe",
+  "Esprit.transe": "Magie.songe",
+  "Esprit.chaines": "Magie.chaines",
+  "Esprit.chaines_fer": "Magie.chaines",
+  "Esprit.runes": "Magie.runes",
+  "Esprit.bulle": "Magie.bulle",
+  "Esprit.sceau": "Magie.runes",
+  "Esprit.rune_garde": "Magie.runes",
+  "Esprit.detection": "Magie.sonde",
+  "Esprit.regard": "Magie.oeil",
+  "Esprit.dissipation": "Magie.dissipe",
+  "Esprit.portail": "Magie.portail",
+  "Esprit.coeur": "Magie.petales",
+  "Esprit.musique": "Talent.chant",
+  "Esprit.son": "Magie.onde",
+  "Esprit.onde_choc": "Magie.onde",
+  "Esprit.etourdi": "Magie.vertige",
+  "Combat.toile": "Magie.toile",
+  "Arme.epee": { fx: "Frappe.epee", kind: "oriente", wait: -450 },
+  "Arme.epee_courte": { fx: "Frappe.epee", kind: "oriente", wait: -450, scale: 0.88 },
+  "Arme.epee_2m": { fx: "Frappe.epee2m", kind: "oriente", wait: -450, scale: 1.08 },
+  "Arme.fauchon": { fx: "Frappe.sabre", kind: "oriente", wait: -450 },
+  "Arme.cimeterre": { fx: "Frappe.sabre", kind: "oriente", wait: -450 },
+  "Arme.dague": { fx: "Frappe.dague", kind: "oriente", wait: -450 },
+  "Arme.hachette": { fx: "Frappe.hache", kind: "oriente", wait: -450, scale: 0.88 },
+  "Arme.hache_guerre": { fx: "Frappe.hache", kind: "oriente", wait: -450 },
+  "Arme.hache_2m": { fx: "Frappe.hache2m", kind: "oriente", wait: -450, scale: 1.08 },
+  "Arme.masse": { fx: "Frappe.masse", kind: "oriente", wait: -450 },
+  "Arme.marteau": { fx: "Frappe.marteau", kind: "oriente", wait: -450, scale: 0.9 },
+  "Arme.marteau_guerre": { fx: "Frappe.marteau", kind: "oriente", wait: -450 },
+  "Arme.grand_marteau": { fx: "Frappe.marteau", kind: "oriente", wait: -450, scale: 1.15 },
+  "Arme.fleau": { fx: "Frappe.fleau", kind: "oriente", wait: -450 },
+  "Arme.gourdin": { fx: "Frappe.gourdin", kind: "oriente", wait: -450, scale: 0.9 },
+  "Arme.massue": { fx: "Frappe.gourdin", kind: "oriente", wait: -450, scale: 1.15 },
+  "Arme.baton": { fx: "Frappe.baton", kind: "oriente", wait: -450 },
+  "Arme.lance": { fx: "Frappe.lance", kind: "oriente", wait: -450 },
+  "Arme.trident": { fx: "Frappe.trident", kind: "oriente", wait: -450 },
+  "Arme.hallebarde": { fx: "Frappe.hallebarde", kind: "oriente", wait: -450 },
+  "Arme.glaive": { fx: "Frappe.hallebarde", kind: "oriente", wait: -450 },
+  "Arme.faux": { fx: "Frappe.faux", kind: "oriente", wait: -450 },
+  "Arme.faucille": { fx: "Frappe.sabre", kind: "oriente", wait: -450, scale: 0.72 },
+  "Arme.rapiere": { fx: "Frappe.rapiere", kind: "oriente", wait: -450 },
+  "Arme.os": { fx: "Frappe.gourdin", kind: "oriente", wait: -450, scale: 0.9 },
+  "Arme.bouclier": { fx: "Frappe.bouclier", kind: "oriente", wait: -450 },
+  "Arme.poing": { fx: "Frappe.poing", kind: "oriente", wait: -450 },
+  "Arme.coup_monstre": { fx: "Frappe.patte", kind: "oriente", wait: -450, scale: 1.4 },
+  "Arme.entaille": { fx: "Combat.taille", kind: "oriente", wait: -450 },
+  "Arme.griffe_monstre": { fx: "Combat.griffes", kind: "oriente", wait: -900 },
+  "Arme.pince": { fx: "Combat.griffes", kind: "oriente", wait: -900 },
+  "Arme.charge_monstre": { fx: "Combat.bousculade", kind: "oriente", wait: -850 },
+  "Arme.fleche": { fx: "Combat.fleche", kind: "orb", wait: -50, scale: 1.7, speed: 2200 },
+  "Arme.carreau": { fx: "Combat.carreau", kind: "orb", wait: -50, scale: 1.5, speed: 2600 },
+  "Arme.dague_lancee": { fx: "Combat.dague_lancee", kind: "orb", wait: -50, speed: 1300 },
+  "Arme.bille": { fx: "Combat.rocher", kind: "orb", wait: -50, scale: .5, speed: 1500 },
+  "Arme.pierre": { fx: "Combat.rocher", kind: "orb", wait: -50, scale: .7, speed: 1000 },
+  "Arme.impact": "Combat.estoc"
+};
+/** Exceptions par école. */
+export const REALISTE_ECOLE = {
+  swarm: { "Poison.nuage": "Magie.essaim", "Poison.orbe": { fx: "Magie.essaim", kind: "orb", wait: -50, scale: 1.6, speed: 350 } },
+  magma: { "Feu.sol": "Magie.lave", "Feu.sol2": "Magie.lave", "Feu.anneau": "Magie.cercle_feu" },
+  demon: { "Feu.sol": "Magie.lave", "Feu.sol2": "Magie.lave" },
+  magnetism: { "Terre.aura": "Magie.limaille", "Terre.aura_in": "Magie.limaille" }
+};
+/** Un rayon joué « sur place » (sans cible à atteindre) devient son équivalent rond. */
+export const SUR_PLACE = {
+  "Rayon.magie": "Magie.songe", "Rayon.ombre": "Magie.tenebres", "Rayon.eclair": "Magie.arcs", "Rayon.givre": "Magie.givre", "Rayon.feu": "Magie.flammes",
+  "Rayon.lumiere": "Magie.rayons", "Rayon.vert": "Magie.dissipe", "Rayon.sang": "Magie.sang_rituel", "Souffle.feu": "Magie.explosion", "Souffle.glace": "Magie.tempete_neige", "Souffle.poison": "Magie.venin"
+};
+/** Taille de chaque effet, en largeurs de jeton, quand il se joue sur un jeton : réglée pour l'entourer sans le noyer. */
+export const TAILLES = {
+  Frappe: 3.4,
+  "Magie.flammes": 1.9, "Magie.explosion": 2.8, "Magie.givre": 2.4, "Magie.pics": 2.3, "Magie.foudre": 3.2, "Magie.arcs": 2.2, "Magie.fissure": 2.8, "Magie.poussiere": 2.6,
+  "Magie.feuilles": 2.8, "Magie.ronces": 2.4, "Magie.essaim": 3.2, "Magie.venin": 2.5, "Magie.oeil": 2, "Magie.runes": 2.4, "Magie.portail": 2.3, "Magie.songe": 2.5, "Magie.mains": 2.7,
+  "Magie.ame": 2, "Magie.tenebres": 2.4, "Magie.lucioles": 2.8, "Magie.etoiles": 2.8, "Magie.rayons": 2.5, "Magie.soin": 2.6, "Magie.sang_rituel": 2.5, "Magie.eau": 2.6, "Magie.tornade": 2.6,
+  "Magie.lave": 2.6, "Magie.chaines": 1.9, "Magie.bulle": 1.7, "Magie.onde": 3, "Magie.limaille": 2.7, "Magie.lueur": 2.8, "Magie.sonde": 3, "Magie.aura_sauvage": 2.3, "Magie.aura_pierre": 2.3,
+  "Magie.tempete_neige": 2.7, "Magie.armure_glace": 2.3, "Magie.gel_sol": 2.5, "Magie.cercle_feu": 2.3, "Magie.cendres": 2.6, "Magie.petales": 2.6, "Magie.vertige": 2.3, "Magie.glas": 2.2,
+  "Magie.marque": 1.9, "Magie.toile": 2.1, "Magie.aspiration": 2.6, "Magie.pousses": 2.6, "Magie.vent": 3, "Magie.dissipe": 2.8, "Magie.brume": 3, "Magie.lames": 3,
+  "Talent.rage": 2.4, "Talent.atout": 3, "Talent.predateur": 2.1, "Talent.masque": 1.8, "Talent.bouclier": 1.7, "Talent.chant": 2.6, "Talent.galop": 2.8, "Talent.vise": 2.2, "Talent.assassin": 2.1, "Talent.or": 2.4,
+  "Combat.taille": 2.1, "Combat.estoc": 2, "Combat.choc": 2.1, "Combat.griffes": 1.8, "Combat.morsure": 2, "Combat.tentacule": 2.4, "Combat.peur": 2.4, "Combat.parade": 2, "Combat.bois": 2, "Combat.armure": 1.9,
+  "Combat.esquive": 2.1, "Combat.lignes": 2.9, "Combat.sang": 2.2, "Combat.flaque": 2, "Combat.crane": 1.5, "Combat.mort": 2.2, "Combat.fleche_plantee": 1.6, "Combat.bousculade": 2.2, "Combat.desarme": 2.4, "Combat.lutte": 1.6
+};
+/** Boucles longues du pack : coupées en fondu au bout de ce temps (ms). */
+export const DUREE_MAX = 4000;
+export const BOUCLES = /^(Lumière\.lueur|Sang\.goutte|Nature\.(aura.*|pousse)|Terre\.aura.*|Glace\.(incantation|aura|sol|bouclier|tempete|souffle)|Feu\.(anneau|sol2?|bouclier.*|souffle.*|flammes)|Esprit\.(coeur|runes|sceau|rune_garde)|Poison\.(marque|souffle)|Acide\.souffle|Vent\.lignes|Ombre\.(peur|horreur|gouffre)|Lumière\.trait|Combat\.toile)$/;
+/** Sorts emblématiques : leur propre mise en scène. */
+export const SIGNATURES = {
+  "Main du destin": [beam("Rayon.ombre"), tgt("Magie.mains", { scale: 1.3 }), tgt("Magie.ame", { delay: 900 })],
+  "Arrachement de l'âme": [tgt("Magie.sang_rituel"), tgt("Magie.ame", { scale: 1.2, delay: 500 }), back("Rayon.ombre", { delay: 900 })],
+  "Nécromancie": [area("Magie.fissure", { below: true, scale: .8 }), area("Magie.mains", { scale: .8, delay: 500 }), tgt("Magie.ame", { delay: 1000 })],
+  "Langage des morts": [tgt("Magie.ame", { scale: 1.2 }), self("Magie.tenebres", { scale: .8, below: true, delay: 200 })],
+  "Forme de spectre": [self("Magie.tenebres"), self("Magie.ame", { delay: 500 })],
+  "Arrêt du temps": [area("Magie.onde"), area("Magie.etoiles", { delay: 400 })],
+  "Forme animale": [self("Magie.feuilles", { scale: 1.2 }), self("Talent.predateur", { delay: 700 })],
+  "Forme monstrueuse": [self("Magie.tenebres", { scale: 1.2 }), self("Talent.predateur", { scale: 1.3, delay: 500 }), self("Combat.griffes", { delay: 1500 })],
+  "Allure féline": [self("Magie.poussiere", { scale: .6 }), self("Talent.predateur", { delay: 300 })],
+  "Nez du loup": [self("Talent.predateur"), area("Magie.lucioles", { delay: 500 })],
+  "Œil de faucon": [self("Magie.oeil", { scale: 1.2 }), self("Magie.feuilles", { delay: 500 })],
+  "Vision nocturne": [self("Magie.sang_rituel"), self("Talent.predateur", { delay: 900 })],
+  "Héroïsme": [tgt("Magie.sang_rituel"), tgt("Talent.rage", { delay: 700 })],
+  "Guerrier de sang": [tgt("Magie.sang_rituel"), tgt("Talent.rage", { scale: 1.2, delay: 700 })],
+  "Illusion": [tgt("Talent.masque", { scale: 1.2 }), tgt("Magie.lucioles", { delay: 700 })],
+  "Images miroirs": [self("Talent.masque"), self("Magie.songe", { delay: 700 })],
+  "Bouclier flottant": [self("Magie.limaille"), self("Talent.bouclier", { delay: 400 })],
+  "Appel de la foudre": [tgt("Magie.foudre", { scale: 1.7 }), tgt("Magie.arcs", { delay: 450 })],
+  "Maître des cieux": [area("Magie.tornade"), area("Magie.foudre", { delay: 700 }), area("Magie.foudre", { delay: 1300, scale: .8 })],
+  "Sort divin": [area("Magie.rayons", { scale: 1.4 }), area("Magie.foudre", { scale: 1.3, delay: 700 })],
+  "Appeler un météore": [area("Magie.explosion", { scale: 1.2 }), area("Magie.lave", { below: true, delay: 500 })],
+  "Foyer": [tgt("Magie.lave", { below: true, scale: .7 }), tgt("Magie.flammes", { scale: .8, delay: 200 })],
+  "Geyser": [tgt("Magie.fissure", { below: true }), tgt("Magie.eau", { scale: 1.6, delay: 400 })],
+  "Éruption volcanique": [area("Magie.fissure", { below: true }), area("Magie.explosion", { delay: 500 }), area("Magie.lave", { below: true, delay: 900 })],
+  "Invocation de golem": [area("Magie.fissure", { below: true }), area("Magie.pics", { scale: .7, delay: 500 })],
+  "Croissance des plantes": [tgt("Magie.pousses", { below: true, scale: 1.2 }), tgt("Magie.ronces", { delay: 600 })],
+  "Tissage du destin": [tgt("Magie.etoiles", { scale: 1.1 }), tgt("Magie.songe", { delay: 500 })],
+  "Flèches de glace": [self("Magie.armure_glace"), beam("Rayon.givre", { delay: 500 }), tgt("Magie.givre", { scale: .8 })],
+  "Rayon céleste": [tgt("Magie.rayons", { scale: 1.4 }), tgt("Magie.lueur", { delay: 300 }), tgt("Magie.cendres", { below: true, delay: 700 })],
+  "Esprit de ruche": [self("Magie.essaim"), self("Magie.songe", { delay: 500 })],
+  "Souffle de dragon": [self("Magie.cercle_feu"), beam("Souffle.feu", { delay: 400, wait: -900 }), tgt("Magie.flammes")],
+  "Essaim de bouche": [self("Magie.essaim", { scale: .7 }), orb("Magie.essaim", { scale: 1.6, speed: 350, delay: 400 }), tgt("Magie.essaim")],
+  "Brisure glaciaire": [area("Magie.tempete_neige"), area("Magie.givre", { delay: 500 })],
+  "Lame flamboyante": [tgt("Magie.cercle_feu"), tgt("Frappe.epee_feu", { delay: 400 })],
+  "Animer une arme": [tgt("Magie.aura_pierre", { below: true }), tgt("Frappe.epee", { delay: 500 })],
+  "Sphère de lames": [self("Magie.limaille"), self("Magie.lames", { delay: 300 })],
+  "Tempête de flèches": [self("Magie.limaille"), ...[0, 1, 2, 3, 4].map((k) => orb("Combat.fleche", { scale: 1.7, speed: 1900 + 90 * (k % 3), delay: k ? 0 : 400, wait: k < 4 ? -260 : -40 })), tgt("Combat.fleche_plantee"), tgt("Combat.sang", { delay: 100 })],
+  "Lancer l'arme": [self("Magie.limaille", { scale: .8 }), orb("Combat.dague_lancee", { scale: 1.2, speed: 1100, delay: 400 }), tgt("Combat.estoc")],
+  "Brouillard": [area("Magie.brume", { scale: 1.5 }), area("Magie.brume", { scale: 2, delay: 600 })],
+  "Les Cloches de la mort": [self("Magie.glas", { scale: 1.4 }), area("Magie.onde", { scale: 1.6, delay: 500 }), area("Magie.mains", { scale: 1.2, delay: 1000 })],
+  "Toile": [orb("Magie.toile", { scale: 1, speed: 500 }), tgt("Magie.toile", { scale: 1.2 })],
+  "Embrasement": [self("Magie.cercle_feu"), area("Magie.cendres", { below: true, delay: 500 }), area("Magie.cercle_feu", { delay: 700 }), tgt("Magie.flammes", { delay: 1200 })],
+  "Colonne de feu": [self("Magie.cercle_feu"), tgt("Magie.cendres", { below: true, delay: 500 }), tgt("Magie.flammes", { scale: 1.5, delay: 600 }), tgt("Magie.cercle_feu", { delay: 900 })],
+  "Divination": [self("Magie.sonde"), self("Magie.etoiles", { delay: 500 })],
+  "Porteur de lumière": [self("Magie.lueur"), area("Magie.lucioles", { scale: 1.2, delay: 500 })],
+  "Bénédiction de la nature": [area("Magie.pousses", { below: true }), area("Magie.rayons", { delay: 600 })],
+  "Merveille": [area("Magie.pousses", { below: true, scale: 1.3 }), area("Magie.feuilles", { scale: 1.2, delay: 500 }), area("Magie.rayons", { delay: 1000 })],
+  "Vol de vie": [tgt("Magie.sang_rituel"), back("Rayon.ombre", { delay: 300 }), self("Magie.soin")]
+};
+
+/* -------------------------------------------- */
+/*  Talents et Atout                            */
+/* -------------------------------------------- */
+
+const T = (noms, son, ...steps) => ({ noms, son, steps });
+/** Un talent envoyé dans le tchat joue sa scène. Noms français et anglais, sans accents ni majuscules. */
+export const TALENTS = [
+  // Peuples
+  T(["adaptation", "adaptive"], "magie", self("Magie.lucioles")),
+  T(["paix interieure", "inner peace"], "soin", self("Magie.soin", { scale: 1.2 }), self("Magie.etoiles", { delay: 500 })),
+  T(["energie psychique", "psychic power"], "magie", self("Magie.songe"), self("Magie.arcs", { delay: 300 })),
+  T(["dur a cuire", "true grit"], "terre", self("Magie.pics", { below: true, scale: 1.2 })),
+  T(["insaisissable", "hard to catch"], "whoosh_leger", self("Combat.esquive", { scale: 1.2 })),
+  T(["instinct du predateur", "hunting instincts"], "rugissement", tgt("Talent.predateur", { scale: 1.2 })),
+  T(["inebranlable", "unbreakable"], "rugissement", self("Talent.rage"), self("Combat.armure", { delay: 500 })),
+  T(["nocturne", "nocturnal"], "ombre", self("Talent.predateur", { scale: 1.2 })),
+  // Cavalier
+  T(["voie du chevalier", "path of the knight"], "terre", self("Talent.galop", { below: true, scale: 1.4 }), self("Talent.bouclier", { delay: 500 })),
+  T(["voie du compagnon", "path of the companion"], "terre", self("Talent.galop", { below: true, scale: 1.4 }), self("Magie.soin", { delay: 500 })),
+  T(["voie des plaines", "path of the plains"], "vent", self("Talent.galop", { below: true, scale: 1.7 }), self("Combat.esquive", { scale: 1.2, delay: 300 })),
+  // Chasseur
+  T(["voie de la bete", "path of the beast"], "rugissement", self("Magie.feuilles"), tgt("Talent.predateur", { delay: 400 })),
+  T(["voie de la fleche", "path of the arrow"], "corde", tgt("Talent.vise", { scale: 1.2 })),
+  T(["voie de la foret", "path of the forest"], "vent", self("Magie.feuilles", { scale: 1.3 })),
+  // Colporteur
+  T(["voie de l'or", "path of gold"], "magie", self("Talent.or", { scale: 1.2 })),
+  T(["voie de l'abondance", "path of many things"], "magie", self("Magie.lucioles"), self("Talent.or", { delay: 300 })),
+  T(["voie du mensonge", "path of lies"], "magie", tgt("Talent.masque")),
+  // Druide et Sorcier (les sorts ont leurs propres scènes)
+  T(["voie de la clairvoyance", "path of sight"], "magie", self("Magie.oeil", { scale: 1.2 })),
+  T(["voie de la guerison", "path of healing"], "soin", self("Magie.soin", { scale: 1.2 })),
+  T(["voie de la metamorphose", "path of shifting shapes"], "magie", self("Magie.feuilles"), self("Talent.predateur", { delay: 500 })),
+  T(["voie de la mort", "path of death"], "ombre", self("Magie.mains", { scale: 1.3 })),
+  T(["voie de la pierre", "path of stone"], "terre", self("Magie.pics", { scale: 1.2 })),
+  T(["voie du sang", "path of blood"], "ombre", self("Magie.sang_rituel", { scale: 1.2 })),
+  T(["voie des signes", "path of signs"], "magie", self("Magie.runes", { scale: 1.2 })),
+  // Guerrier
+  T(["voie du bouclier", "path of the shield"], "parade", tgt("Talent.bouclier", { scale: 1.1 })),
+  T(["voie de l'ennemi", "path of the enemy"], "magie", tgt("Magie.oeil")),
+  T(["voie de l'epee", "path of the blade", "path of the sword"], "lame", self("Talent.rage", { scale: .9 }), self("Frappe.epee2m", { delay: 200 })),
+  // Ménestrel
+  T(["voie du chant", "path of the song"], "magie", area("Talent.chant")),
+  T(["voie du cri de guerre", "path of the warcry"], "rugissement", area("Magie.onde"), self("Talent.rage", { delay: 150 })),
+  T(["voie de l'hymne", "path of the hymn"], "soin", self("Talent.chant", { scale: 1.3 }), tgt("Magie.soin", { delay: 500 })),
+  // Voleur
+  T(["voie de l'assassin", "path of the killer"], "ombre", self("Talent.assassin", { scale: 1.1 })),
+  T(["voie des masques", "path of the face"], "ombre", self("Talent.masque", { scale: 1.1 })),
+  T(["voie du poison", "path of poison"], "poison", self("Magie.venin")),
+  // Talents généraux
+  T(["berserker"], "rugissement", self("Talent.rage", { scale: 1.2 }), self("Combat.lignes", { scale: 1.6 })),
+  T(["bourreau", "executioner"], "ombre", tgt("Magie.ame"), tgt("Talent.assassin", { delay: 700 })),
+  T(["chanceux", "lucky"], "magie", self("Talent.or"), self("Magie.lucioles", { delay: 300 })),
+  T(["charge percutante", "fearsome charge", "charging attack"], "choc", self("Combat.esquive", { scale: 1.3 }), tgt("Combat.bousculade", { delay: 400 })),
+  T(["combat a cheval", "mounted fighter", "horseback fighter"], "terre", self("Talent.galop", { below: true, scale: 1.4 })),
+  T(["chasseur", "quartermaster hunter", "master of the hunt", "hunter"], "corde", self("Talent.vise"), self("Magie.feuilles", { delay: 300 })),
+  T(["pisteur", "pathfinder", "explorateur", "wanderer"], "vent", self("Magie.feuilles")),
+  T(["defenseur", "defender"], "parade", self("Combat.parade")),
+  T(["empoisonneur", "poisoner"], "poison", self("Magie.venin", { scale: .8 })),
+  T(["herboriste", "herbalist"], "soin", self("Magie.feuilles", { scale: .8 }), self("Magie.soin", { delay: 400 })),
+  T(["forgeron", "smith", "blacksmith"], "parade", self("Frappe.marteau", { scale: .8 }), self("Combat.parade", { delay: 330 })),
+  T(["batisseur", "builder"], "terre", self("Frappe.marteau", { scale: .8 }), self("Magie.poussiere", { scale: .7, delay: 330 })),
+  T(["chef de camp", "quartermaster", "cuisinier", "chef", "cook"], "feu", self("Magie.flammes", { scale: .8 })),
+  T(["marin", "sailor", "pecheur", "fisher", "fisherman"], "magie", self("Magie.eau")),
+  T(["impassible", "cold blooded", "cold-blooded"], "glace", self("Magie.givre", { below: true, scale: 1.1 })),
+  T(["impitoyable", "vaillance", "fearless", "incorruptible"], "parade", self("Combat.armure", { scale: 1.1 })),
+  T(["intimidation", "threatening"], "peur", tgt("Combat.peur", { scale: 1.2 })),
+  T(["langue de vipere", "sharp tongue"], "poison", tgt("Magie.venin", { scale: .7 })),
+  T(["maitre des couteaux", "knife fighter"], "lame", self("Talent.assassin")),
+  T(["maitre des haches", "axe fighter"], "lame", self("Frappe.hache"), self("Frappe.hache", { delay: 450 })),
+  T(["maitre des marteaux", "hammer fighter"], "choc", self("Frappe.marteau"), self("Combat.choc", { delay: 330 })),
+  T(["maitre epeiste", "sword fighter"], "lame", self("Frappe.epee2m"), self("Frappe.epee", { delay: 450 })),
+  T(["maitre lancier", "spear fighter"], "lame", self("Frappe.lance"), self("Frappe.lance", { delay: 450 })),
+  T(["ambidextre", "ambidextrous"], "lame", self("Frappe.epee"), self("Frappe.dague", { delay: 350 })),
+  T(["pret a degainer", "lightning draw", "quick draw"], "lame", self("Frappe.sabre")),
+  T(["maitre du bouclier", "shield fighter"], "parade", self("Talent.bouclier")),
+  T(["tireur d'elite", "sharpshooter", "tir rapide", "quick shot", "fast shooter", "facteur d'arc", "bowyer", "frondeur", "slinger"], "corde", tgt("Talent.vise", { scale: 1.1 })),
+  T(["preste", "fast footwork", "quick footwork", "reflexes fulgurants", "lightning fast", "stabilite", "steady feet"], "whoosh_leger", self("Combat.esquive", { scale: 1.2 })),
+  T(["pugilat", "brawler", "poigne ferme", "firm grip"], "choc", self("Frappe.poing"), self("Combat.choc", { scale: .8, delay: 250 })),
+  T(["resistance a la douleur", "pain resistant", "pain resistance"], "sang", self("Combat.sang"), self("Talent.rage", { scale: .9, delay: 300 })),
+  T(["sixieme sens", "sixth sense"], "magie", self("Magie.oeil")),
+  T(["tueur de dragons", "dragonslayer", "dragon slayer"], "feu", self("Talent.bouclier"), self("Magie.flammes", { delay: 500 })),
+  T(["crochetage", "locksmith", "lockpicker"], "magie", self("Magie.runes", { scale: .8 }))
+];
+/** Talent sans scène propre (artisanat, talents inventés). */
+export const TALENT_DEFAUT = T([], "magie", self("Magie.lucioles"));
+export const ATOUT = { reussi: T([], "soin", self("Talent.atout", { scale: 1.6 })), perdu: T([], "ombre", self("Magie.tenebres", { scale: 1 })) };

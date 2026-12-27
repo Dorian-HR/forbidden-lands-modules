@@ -202,8 +202,11 @@ async function tic(actor) {
 }
 
 /* Début de chaque round : les Empoisonnés du combat perdent 1 point. */
+const roundsVus = new Map(); // combat -> dernier round compté (revenir en arrière puis avancer ne fait pas payer deux fois)
 Hooks.on("updateCombat", async (combat, changes) => {
   if (!isActiveGM() || !("round" in changes) || !combat.started) return;
+  if (changes.round > 1 && changes.round <= (roundsVus.get(combat.id) ?? 0)) return;
+  roundsVus.set(combat.id, changes.round);
   const vus = new Set();
   for (const c of combat.combatants) {
     const a = c.actor;
@@ -393,7 +396,13 @@ class Toxicite extends foundry.applications.api.ApplicationV2 {
   }
 
   _replaceHTML(result, content) {
+    // la fenêtre se redessine quand on sélectionne un jeton : on garde ce qui est déjà saisi
+    this.saisie ??= {};
+    for (const c of content.querySelectorAll("[name]")) this.saisie[c.name] = c.value;
+    const focus = content.contains(document.activeElement) ? document.activeElement?.name : null;
     content.replaceChildren(result);
+    for (const c of result.querySelectorAll("[name]")) if (this.saisie[c.name] !== undefined) c.value = this.saisie[c.name];
+    if (focus) result.querySelector(`[name="${focus}"]`)?.focus();
     result.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { this.onglet = b.dataset.tab; this.render(); }));
     result.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => this.#action(b, result)));
   }

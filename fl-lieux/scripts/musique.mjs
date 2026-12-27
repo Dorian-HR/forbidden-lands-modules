@@ -162,7 +162,13 @@ export async function arreter() {
 /** Chez les joueurs (réglage « Toute la table ») : même morceau, même fondu ; le curseur « Musique » de Foundry règle leur volume. */
 let recu = 0;
 export async function recevoir(d) {
+  // un joueur vient d'arriver : le MJ lui dit quel morceau joue en ce moment
+  if (d?.t === "musiqueOu") {
+    if (game.user.isGM && courant?.path && humeurActive && pourTous()) game.socket.emit(`module.${MOD}`, { t: "musique", path: courant.path, pour: d.de });
+    return;
+  }
   if (d?.t !== "musique" && d?.t !== "musiqueStop") return;
+  if (d.pour && d.pour !== game.user.id) return;
   const n = ++recu, ancien = courant;
   courant = null;
   eteindre(ancien);
@@ -172,6 +178,9 @@ export async function recevoir(d) {
   courant = { sound, path: d.path };
   try { sound?.fade?.(volume(), { duration: 2500, from: 0 }); } catch { /* rien */ }
 }
+
+/** À la connexion d'un joueur : demander ce qui joue (réglage « Toute la table »). */
+export function demander() { if (!game.user.isGM && pourTous()) game.socket.emit(`module.${MOD}`, { t: "musiqueOu", de: game.user.id }); }
 
 export function regleVolume() { try { courant?.sound?.fade?.(volume(), { duration: 300 }); } catch { /* rien */ } }
 

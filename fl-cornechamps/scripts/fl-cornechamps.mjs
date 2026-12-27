@@ -57,6 +57,9 @@ async function installer({ ouvrir = true } = {}) {
   const scene = await Scene.create({ name: S.nom, background: { src: S.src }, width: S.largeur, height: S.hauteur,
     padding: 0, grid: { type: 0 }, navigation: false, folder: await dossier("Scene"), notes,
     initial: { x: 4300, y: 1600, scale: 0.4 }, flags: { [MOD]: { cree: true } } });
+  // Foundry 14 range l'image de fond dans le « niveau » de la scène : on vérifie qu'elle y est bien
+  const niveau = scene?.levels?.contents?.[0];
+  if (niveau && !niveau.background?.src) await niveau.update({ "background.src": S.src });
   await game.settings.set(MOD, "installe", D.version);
   ui.notifications.info("Cornechamps est installé : le journal, la scène et les PNJ sont dans les dossiers « Cornechamps ».");
   if (ouvrir) journal?.sheet?.render(true);

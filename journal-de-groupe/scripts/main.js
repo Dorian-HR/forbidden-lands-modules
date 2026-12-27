@@ -60,6 +60,12 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Boolean, default: true
   });
 
+  game.settings.register(MODULE_ID, "gameDate", {
+    name: "Ajouter la date du monde aux entrées",
+    hint: "Avec le module « Calendrier & temps » (fl-temps), le nom d'une nouvelle entrée porte aussi la date du calendrier du jeu.",
+    scope: "world", config: true, type: Boolean, default: true
+  });
+
   game.keybindings.register(MODULE_ID, "open", {
     name: "Ouvrir le journal de groupe",
     editable: [{ key: "KeyJ", modifiers: ["Shift"] }],
@@ -158,6 +164,15 @@ async function openJournal(pageId) {
   return journal;
 }
 
+/** La date dans le monde du jeu, si fl-temps est actif (sinon rien). */
+function gameDate() {
+  if (!game.settings.get(MODULE_ID, "gameDate")) return "";
+  try {
+    const d = globalThis.FLTemps?.getState?.()?.date;
+    return d?.shortLabel ?? d?.label ?? "";
+  } catch { return ""; }
+}
+
 async function newEntry() {
   const journal = getJournal() ?? (game.user.isGM ? await ensureJournal() : null);
   if (!journal) return openJournal();
@@ -171,7 +186,7 @@ async function newEntry() {
   const maxSort = Math.max(0, ...journal.pages.map((p) => p.sort ?? 0));
 
   const [page] = await journal.createEmbeddedDocuments("JournalEntryPage", [{
-    name: `${date} — ${authorName()}`,
+    name: [date, gameDate(), authorName()].filter(Boolean).join(" — "),
     type: "text",
     sort: maxSort + 100000,
     text: { format: HTML, content: "<p></p>" }

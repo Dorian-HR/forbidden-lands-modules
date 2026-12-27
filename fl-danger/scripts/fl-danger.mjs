@@ -234,7 +234,7 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
       <div class="fld-card"><h3>Le principe</h3><p>Forbidden Lands n'a pas de règle d'équilibrage des rencontres. Le module estime donc le danger en jouant, en une fraction de seconde, des centaines de combats entre votre groupe et les adversaires, avec les règles de base du Manuel :</p><ul>
         <li>attaque : attribut actuel + compétence + bonus de l'arme, on ne garde que les 6 ; un PJ qui n'a rien pousse son jet (les 1 des dés de base lui coûtent un point) ;</li>
         <li>défense : l'action rapide sert à esquiver (Agilité + Mouvement) ou à parer (Force + Mêlée + arme qui pare ou bouclier, jamais contre un monstre) ;</li>
-        <li>dégâts : ceux de l'arme + 1 par succès en plus ; l'armure se lance et chaque 6 retire 1 ; la peur des monstres touche l'Esprit sans armure ;</li>
+        <li>dégâts : ceux de l'arme + 1 par succès en plus ; l'armure se lance et chaque 6 retire 1 ; la peur des monstres touche l'Esprit, sans défense ni armure ;</li>
         <li>les monstres tirent une attaque au hasard sur leur table ; un monstre peut agir deux ou trois fois par round (Guide du MJ p. 75) ;</li>
         <li>un combattant à 0 en Force, Agilité ou Esprit est brisé.</li></ul></div>
       <div class="fld-card"><h3>Les niveaux <span class="fld-src">réglage maison</span></h3><ul>

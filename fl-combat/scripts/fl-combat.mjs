@@ -26,7 +26,7 @@ const SPEED = {
   "grapple-attack": "fast", parry: "fast", dodge: "fast", shove: "fast", disarm: "fast", retreat: "fast", run: "fast"
 };
 const ATTR_LABEL = { strength: "Force", agility: "Agilité", wits: "Esprit", empathy: "Empathie" };
-const TYPE_LABEL = { slash: "coup de taille", stab: "coup d'estoc", punch: "coup à mains nues", shoot: "tir", monster: "attaque de monstre", fear: "attaque de peur" };
+const TYPE_LABEL = { slash: "coup de taille", stab: "coup d'estoc", punch: "coup à mains nues", shoot: "tir", monster: "attaque de monstre", fear: "attaque de peur", trap: "piège" };
 /* Tables de blessures critiques (Livre de base) : noms anglais d'origine et traduction française (Babele) */
 const CRIT_TABLES = {
   slash: ["Critical Injuries - Slash Wounds", "Blessures Critiques - Plaies Béantes"],
@@ -586,12 +586,13 @@ async function targetActor(f) {
 function attackState(f) {
   const r = related(f.id);
   const atk = r.attack?.rolls?.[0];
-  const A = atk ? successes(atk) : null;
+  const A = f.succes ?? (atk ? successes(atk) : null); // piège : les succès sont déjà comptés
   const choice = f.defense?.choice ?? "pending";
   const defending = choice !== "none" && choice !== "pending";
   const D = r.defense?.rolls?.[0] ? successes(r.defense.rolls[0]) : null;
   const fear = f.type === "fear";
-  const physical = !fear;
+  const physical = !fear && !f.sansArmure; // un piège de feu, d'acide… passe l'armure
+  const attr = f.attribut ?? (fear ? "wits" : "strength");
   const base = Number(atk?.options?.damage ?? f.weapon.damage ?? 0);
   let net = A === null ? null : A - (defending ? (D ?? 0) : 0);
   let dmg = null;
@@ -603,12 +604,12 @@ function attackState(f) {
   const ones = f.armor ? f.armor.ones : arm ? gearOnes(arm) : 0;
   const waitDef = choice === "pending" || (defending && D === null);
   const ready = A !== null && !waitDef; // tout est lancé : on peut résoudre
-  return { r, A, D, choice, defending, net, dmg, Ar, final, ones, physical, fear, base, ready, waitDef };
+  return { r, A, D, choice, defending, net, dmg, Ar, final, ones, physical, fear, attr, base, ready, waitDef };
 }
 
-function defenseLabel(choice) {
+function defenseLabel(choice, type = "") {
   if (!choice || choice === "pending") return "en attente…";
-  if (choice === "none") return "encaisse";
+  if (choice === "none") return type === "trap" ? "aucune (l'esquive se joue avant)" : "encaisse";
   if (choice === "dodge-ground") return "esquive (finit au sol)";
   if (choice === "dodge-stand") return "esquive en restant debout";
   if (choice.startsWith("parry:") || choice.startsWith("risky:")) return "parade";
@@ -668,7 +669,7 @@ async function resolve(card, { force = false } = {}) {
   try {
     const tgt = await targetActor(f);
     if (!tgt) return;
-    const attr = s.fear ? "wits" : "strength";
+    const attr = s.attr;
     // l'armure n'est lancée qu'une fois, et seulement si l'attaque passe
     if (s.physical && s.net > 0 && s.Ar === null) {
       const armor = await rollArmorFor(tgt);
@@ -704,6 +705,24 @@ for (const h of ["createChatMessage", "updateChatMessage"]) Hooks.on(h, (msg) =>
   if (card) setTimeout(() => resolve(card), 300);
 });
 
+/* ---------- Un piège frappe (fl-pieges) ---------- */
+
+/**
+ * Un piège attaque un jeton : une carte de combat sans défense (l'esquive est un jet à part, dit dans le texte du piège),
+ * puis l'armure et les dégâts se règlent comme pour une attaque ordinaire.
+ * { nom, roll, contenu, cible (jeton), degats, crit: slash|stab|blunt|other, sansArmure, attribut: strength|wits }
+ */
+async function attaquePiege({ nom, roll, contenu, cible, degats = 1, crit = "other", sansArmure = false, attribut = "strength" }) {
+  if (!game.user.isGM || !cible?.actor || !roll) return false;
+  await ChatMessage.create({ speaker: { alias: nom }, content: contenu, rolls: [roll] });
+  await ChatMessage.create({ speaker: { alias: nom }, content: "<p>…</p>", flags: { [MOD]: {
+    card: "attack", id: foundry.utils.randomID(), type: "trap", crit, sansArmure, attribut, attacker: { name: nom },
+    succes: faces(roll).filter((x) => x === 6).length,
+    target: { name: cible.name, uuid: cible.document.uuid, monster: cible.actor.type === "monster" },
+    weapon: { name: "", damage: degats }, defense: { choice: "none" } } } });
+  return true;
+}
+
 /* ---------- La carte ---------- */
 
 function etape(ok, label, detail = "") {
@@ -715,7 +734,7 @@ function etape(ok, label, detail = "") {
 async function renderAttackCard(msg, f) {
   const s = attackState(f);
   const tgt = await targetActor(f);
-  const attr = s.fear ? "wits" : "strength";
+  const attr = s.attr;
   const des = (arr) => (arr ?? []).map((x) => `<span class="flc-d${x === 6 ? " six" : x === 1 ? " one" : ""}">${x}</span>`).join("");
 
   // 1. Le verdict, en gros
@@ -724,15 +743,16 @@ async function renderAttackCard(msg, f) {
   else if (s.net <= 0) { verdict = s.A === 0 ? "Raté" : s.choice.startsWith("dodge") ? "Esquivé" : "Paré"; vcls = "miss"; }
   else if (s.physical && s.Ar === null) { verdict = "Touché ! Armure…"; vcls = "wait"; }
   else if (s.final === 0) { verdict = "Touché, mais l'armure arrête tout"; vcls = "miss"; }
-  else { verdict = `Touché : ${s.final} dégât${s.final > 1 ? "s" : ""} ${s.fear ? "d'Esprit" : "de Force"}`; vcls = "hit"; }
+  else { verdict = `Touché : ${s.final} dégât${s.final > 1 ? "s" : ""} ${attr === "wits" ? "d'Esprit" : "de Force"}`; vcls = "hit"; }
 
   // 2. Les étapes, dans l'ordre du livre
   const steps = [];
   steps.push(etape(s.choice === "pending" ? false : s.defending ? s.D !== null || false : null, "Défense",
-    s.choice === "pending" ? "en attente" : `${esc(defenseLabel(s.choice))}${f.defense?.reason ? ` (${esc(f.defense.reason)})` : ""}${s.defending && s.D !== null ? ` : ${s.D} ⚔` : ""}`));
+    s.choice === "pending" ? "en attente" : `${esc(defenseLabel(s.choice, f.type))}${f.defense?.reason ? ` (${esc(f.defense.reason)})` : ""}${s.defending && s.D !== null ? ` : ${s.D} ⚔` : ""}`));
   steps.push(etape(s.A === null ? false : true, "Attaque", s.A === null ? "en attente" : `${s.A} ⚔${s.defending && s.D !== null ? ` − ${s.D} = <b>${Math.max(0, s.net)}</b>` : ""}`));
   if (s.ready && s.net > 0) {
     steps.push(etape(true, "Dégâts", s.fear ? `${s.dmg} (1 par ⚔, pas d'armure)` : `${s.base} (arme)${s.net > 1 ? ` + ${s.net - 1} (⚔ en plus)` : ""} = <b>${s.dmg}</b>`));
+    if (f.sansArmure) steps.push(etape(null, "Armure", "ne protège pas"));
     if (s.physical) steps.push(etape(s.Ar === null ? false : true, "Armure",
       s.Ar === null ? "à lancer" : f.armor?.none ? "aucune armure" : `${des(f.armor?.dice)}${(f.armor?.arts ?? []).map((a) => `<span class="flc-d art">d${a.f}:${a.v}</span>`).join("")} → −${s.Ar}`));
   }
@@ -744,7 +764,8 @@ async function renderAttackCard(msg, f) {
     if (f.worn) lines.push(`<p class="flc-hint"><i class="fa-solid fa-shield-halved"></i> ${esc(f.worn)}</p>`);
   }
   const defRoll = s.r.defense?.rolls?.[0], atkRoll = s.r.attack?.rolls?.[0];
-  if (s.ready && !f.resolved && (s.net ?? 0) > 0) lines.push(`<p class="flc-hint">On peut encore mettre le paquet : les dégâts seront corrigés tout seuls.</p>`);
+  if (f.type === "trap") { /* un piège ne met pas le paquet */ }
+  else if (s.ready && !f.resolved && (s.net ?? 0) > 0) lines.push(`<p class="flc-hint">On peut encore mettre le paquet : les dégâts seront corrigés tout seuls.</p>`);
   else if (f.resolved && !f.manuel && ((atkRoll && !estPousse(atkRoll)) || (defRoll && !estPousse(defRoll) && defRoll.options?.maxPush !== 0))) lines.push(`<p class="flc-hint">Si quelqu'un met le paquet, les dégâts se corrigent tout seuls.</p>`);
 
   // 3. Boutons du MJ, seulement quand ils servent
@@ -949,7 +970,7 @@ async function cacherBarres() {
 Hooks.once("ready", () => {
   patchSheets();
   cacherBarres();
-  globalThis.flCombat = { remaining: (actor) => remaining(combatantOf(actor, tokenOf(actor), "fast")), spend };
+  globalThis.flCombat = { remaining: (actor) => remaining(combatantOf(actor, tokenOf(actor), "fast")), spend, attaquePiege };
 });
 
 /* Un combat qui (re)commence repart à zéro : nouveau repère, anciennes actions oubliées. */

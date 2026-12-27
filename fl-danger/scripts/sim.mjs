@@ -47,7 +47,7 @@ function agir(a, amis, ennemis) {
       const cible = vivants[(Math.random() * vivants.length) | 0];
       const at = a.attaques[(Math.random() * a.attaques.length) | 0];
       let s = lancer(at.force ? Math.max(0, a.F) : at.des).s;
-      s = defendre(cible, a, s);
+      if (!at.peur) s = defendre(cible, a, s); // on ne se défend pas contre la peur
       if (s > 0) blesser(cible, at.peur ? s : at.degats + s - 1, at.peur);
     }
     return;

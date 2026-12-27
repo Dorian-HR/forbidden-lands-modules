@@ -1444,6 +1444,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
       const c = arr(index().campagne.chronologie)[Number(d.chrono)];
       const jour = await askDay(c?.evenement ?? "", c?.quand);
       if (jour == null) return;
+      const e = current(); // relu : la partie a pu changer pendant que la fenêtre était ouverte
       e.evenements.push({ id: uid(), titre: c?.evenement ?? "Événement", notes: c?.quand ?? "", jour, fait: false });
       saveEtat(e); return this.render();
     }
@@ -1482,6 +1483,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
         if (!titre) return;
         const jour = await askDay(titre);
         if (jour == null) return;
+        const e = current();
         e.evenements.push({ id: uid(), titre, jour, fait: false });
         saveEtat(e); return this.render();
       }
@@ -1531,6 +1533,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const path = t.dataset.path;
     if (!path) return;
     const value = t.type === "checkbox" ? t.checked : t.value;
+    if (path === "groupe.site" && value !== e.groupe.site) e.groupe.lieu = ""; // le « lieu précis » était celui du site quitté
     foundry.utils.setProperty(e, path, value);
     if (/^sites\.[^.]+\.statut$/.test(path)) updatePins(path.split(".")[1], value);
     // les PJ arrivent sur un site encore inconnu : il passe à « visité »

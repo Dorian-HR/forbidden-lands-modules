@@ -21,7 +21,7 @@ const etatBrut = () => game.settings.get(MOD, "etat") ?? {};
 const periodeTxt = () => parSeance() ? "cette séance" : "aujourd'hui";
 function dateTxt() {
   if (temps()) { try { return globalThis.FLTemps.getState().date.label; } catch { /* */ } }
-  return `jour ${jourCle() + 1}`;
+  return `jour ${Math.floor((game.time.worldTime ?? 0) / 86400) + 1}`;
 }
 
 /* ------------------------------------------------------------------ le groupe */
@@ -63,10 +63,11 @@ async function decocherEtape(id) { await sauver((e) => { delete e.etapes[id]; no
 async function utiliserLien(id, qui, cible = null) {
   const l = LIENS.find((y) => y.id === id); if (!l) return;
   const e = etat();
-  if (!degreOk(l, e)) return ui.notifications.warn(`${l.nom} : le groupe n'a pas encore le degré requis.`);
+  const refus = (txt) => { ui.notifications.warn(txt); return false; };
+  if (!degreOk(l, e)) return refus(`${l.nom} : le groupe n'a pas encore le degré requis.`);
   const deja = utilisesAujourdhui(e);
-  if (deja.includes(id)) return ui.notifications.warn(`${l.nom} a déjà servi ${periodeTxt()}.`);
-  if (deja.length >= MAX_PAR_JOUR) return ui.notifications.warn(`Le groupe a déjà utilisé ${MAX_PAR_JOUR} Liens héroïques ${periodeTxt()}.`);
+  if (deja.includes(id)) return refus(`${l.nom} a déjà servi ${periodeTxt()}.`);
+  if (deja.length >= MAX_PAR_JOUR) return refus(`Le groupe a déjà utilisé ${MAX_PAR_JOUR} Liens héroïques ${periodeTxt()}.`);
   let detail = "";
   // effets appliqués aux fiches
   if (l.effet === "volonte" && cible) {
@@ -284,7 +285,7 @@ Hooks.on("renderChatMessageHTML", (msg, html) => {
   else if (f.statut === "refuse") box.insertAdjacentHTML("beforeend", `<p class="flk-no"><i class="fa-solid fa-xmark"></i> Refusé</p>`);
   else if (game.user.isGM) {
     box.insertAdjacentHTML("beforeend", `<div class="flk-buttons"><button type="button" data-ok><i class="fa-solid fa-check"></i> Accepter</button><button type="button" data-non><i class="fa-solid fa-xmark"></i> Refuser</button></div>`);
-    box.querySelector("[data-ok]").addEventListener("click", async () => { await msg.update({ [`flags.${MOD}.statut`]: "accepte" }); await traiter(f.type, f.data); });
+    box.querySelector("[data-ok]").addEventListener("click", async () => { const fait = await traiter(f.type, f.data); await msg.update({ [`flags.${MOD}.statut`]: fait === false ? "refuse" : "accepte" }); });
     box.querySelector("[data-non]").addEventListener("click", () => msg.update({ [`flags.${MOD}.statut`]: "refuse" }));
   } else box.insertAdjacentHTML("beforeend", `<p class="flk-hint">En attente du MJ…</p>`);
 });

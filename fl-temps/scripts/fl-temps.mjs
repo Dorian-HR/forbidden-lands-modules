@@ -315,7 +315,8 @@ async function rollOmen() {
   const [tens, units] = roll.dice[0].results.map((r) => r.result);
   const o = omenFor(tens, units);
   const applied = await applyOmen(o);
-  await roll.toMessage({ speaker: { alias: "Almanach" }, flavor: `Présage (1d66) : ${tens}${units}` }, { rollMode: "gmroll" });
+  await ChatMessage.create({ speaker: { alias: "Almanach" }, flavor: `Présage (1d66) : ${tens}${units}`, rolls: [roll], sound: CONFIG.sounds?.dice,
+    whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id) });
   await ChatMessage.create({
     content: `<div class="flt-chat flt-chat-gm">${omenHTML(o)}${applied ? `<p class="flt-applied"><i class="fa-solid fa-wand-magic-sparkles"></i> Appliqué automatiquement : ${esc(applied)}</p>` : ""}</div>`,
     speaker: { alias: "Almanach" },
@@ -502,6 +503,21 @@ async function announce(st, { whispers = true, force = false } = {}) {
     }
     if (st.moon.isNewToday) await whisper(moonCardHTML("new"));
   }
+}
+
+/** Le temps a sauté plusieurs Quarts : le MJ apprend les fêtes et pleines lunes passées en route (sinon elles passaient inaperçues). */
+async function enChemin(prevQ, nowQ) {
+  if (!setting("gmWhispers")) return;
+  const cfg = getConfig(), vus = [];
+  for (let q = Math.max(prevQ + 1, nowQ - 800); q < nowQ && vus.length < 12; q++) {
+    const k = ((q % 4) + 4) % 4;
+    if (k !== 0 && k !== 2) continue;
+    const st = computeState(q * QUARTER, cfg);
+    if (k === 0 && st.date.isFeast) vus.push(`<i class="fa-solid fa-star"></i> <b>${esc(st.date.feast.name)}</b>, jour de fête`);
+    if (k === 2 && st.moon.isFullToday) vus.push(`<i class="fa-solid fa-circle"></i> <b>Pleine lune</b> le soir du ${esc(st.date.shortLabel ?? st.date.label)}`);
+  }
+  if (!vus.length) return;
+  await ChatMessage.create({ content: `<div class="flt-chat flt-chat-gm"><p><strong>Passé en chemin</strong></p><p>${vus.join("<br>")}</p></div>`, speaker: { alias: "Almanach" }, whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id) });
 }
 
 /* -------------------------------------------- */
@@ -714,6 +730,7 @@ Hooks.on("updateWorldTime", (worldTime, delta) => {
     const prevQ = Math.floor((worldTime - delta) / QUARTER);
     const nowQ = Math.floor(worldTime / QUARTER);
     if (nowQ !== prevQ) announce(computeState(worldTime, getConfig()));
+    if (nowQ - prevQ > 1) enChemin(prevQ, nowQ);
   }
 });
 

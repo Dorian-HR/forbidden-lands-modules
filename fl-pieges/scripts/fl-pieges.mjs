@@ -116,15 +116,41 @@ function roundHTML(p, n) {
     ${n > 1 && p.evolution.length ? `<p><i>Évolution : ${p.evolution.map((x) => esc(x.texte)).join(" ")}</i></p>` : ""}
     ${p.constant.length ? `<p><i>À la fin de son tour : ${p.constant.map((x) => esc(x.texte)).join(" ")}</i></p>` : ""}`;
 }
-/** Le piège attaque : dés de base, chaque 6 est un succès ; un succès = les dégâts, chaque succès de plus +1. */
+/** Ce que montre et fait une attaque selon son genre (« perforant », « feu », « Esprit »…) : effet, son, blessure critique. */
+const GENRES_ATTAQUE = [
+  [/esprit|mental/i, "Combat.peur", "peur", "other"], [/feu|flamm/i, "Magie.explosion", "feu", "other"], [/foudre|tonnerre|[ée]lectr/i, "Magie.foudre", "foudre", "other"],
+  [/acide|poison|gaz/i, "Magie.venin", "poison", "other"], [/froid|glace/i, "Magie.givre", "glace", "other"], [/n[ée]crotique|mort/i, "Magie.mains", "ombre", "other"],
+  [/perforant/i, "Combat.estoc", "chair", "stab"], [/tranchant/i, "Combat.taille", "lame", "slash"], [/contondant/i, "Combat.choc", "choc", "blunt"], [/magi/i, "Magie.runes", "magie", "other"]
+];
+const genreDe = (a) => GENRES_ATTAQUE.find(([re]) => re.test(a.genre)) ?? [null, "Combat.choc", "choc", "other"];
+let astuceCible = false;
+/**
+ * Le piège attaque : dés de base, chaque 6 est un succès ; un succès = les dégâts, chaque succès de plus +1.
+ * Jetons ciblés : un jet par cible, et (avec Combat automatisé) l'armure et les dégâts se règlent tout seuls.
+ */
 async function lancerAttaque(p, a) {
+  const cibles = [...(game.user.targets ?? [])].filter((t) => t.actor);
+  if (!cibles.length) {
+    if (!astuceCible) { astuceCible = true; ui.notifications.info("Astuce : ciblez d'abord les victimes (touche T), et le piège les frappe directement."); }
+    return jetAttaque(p, a);
+  }
+  for (const t of cibles) await jetAttaque(p, a, t);
+}
+async function jetAttaque(p, a, cible = null) {
   const r = await new Roll(`${a.des}d6`).evaluate();
   const des = r.dice[0]?.results?.map((x) => x.result) ?? [];
   const s = des.filter((x) => x === 6).length;
   const deg = s ? a.degats + s - 1 : 0;
   const faces = des.map((x) => `<span class="flp-de${x === 6 ? " flp-six" : ""}">${x}</span>`).join("");
-  return ChatMessage.create({ speaker: { alias: p.titre }, rolls: [r], content: `<div class="flp-chat"><h3>${esc(p.titre)}</h3><p class="flp-des">${faces}</p>
-    <p>${s ? `<b>${s} succès : ${deg} point${deg > 1 ? "s" : ""} de dégâts</b>${a.genre ? ` (${esc(a.genre)})` : ""}. ${a.nue ? "L'armure ne protège pas." : "L'armure peut en arrêter une partie."}` : "<b>Aucun succès : le piège manque sa cible.</b>"}</p></div>` });
+  const [, effet, son, crit] = genreDe(a);
+  const contenu = `<div class="flp-chat"><h3>${esc(p.titre)}</h3>${cible ? `<p>Contre <b>${esc(cible.name)}</b></p>` : ""}<p class="flp-des">${faces}</p>
+    <p>${s ? `<b>${s} succès : ${deg} point${deg > 1 ? "s" : ""} de dégâts</b>${a.genre ? ` (${esc(a.genre)})` : ""}. ${a.nue ? "L'armure ne protège pas." : "L'armure peut en arrêter une partie."}` : "<b>Aucun succès : le piège manque sa cible.</b>"}</p></div>`;
+  if (cible && s) globalThis.FLEffets?.surJeton?.(effet, cible, son);
+  if (cible && globalThis.flCombat?.attaquePiege) {
+    const fait = await globalThis.flCombat.attaquePiege({ nom: p.titre, roll: r, contenu, cible, degats: a.degats, crit, sansArmure: a.nue, attribut: /esprit|mental/i.test(a.genre) ? "wits" : "strength" });
+    if (fait) return;
+  }
+  return ChatMessage.create({ speaker: { alias: p.titre }, rolls: [r], content: contenu });
 }
 
 /* ------------------------------------------------------------------ messages et journaux */
@@ -381,7 +407,7 @@ class PiegesApp extends foundry.applications.api.ApplicationV2 {
         <li><b>Devinettes</b> : trente devinettes écrites en français. Posez-la, donnez l'indice si besoin, puis révélez la réponse.</li>
         <li><b>Secrets</b> : des idées de secrets pour la campagne, la quête et les lieux, à tirer au hasard (le résultat ne s'affiche que pour vous).</li>
         <li><b>Raccourci</b> : Alt+P (⌥+P sur Mac) ouvre cette fenêtre. Elle est aussi dans les outils des notes, à gauche.</li>
-        <li><b>Pièges</b> : filtrez par rang, danger, type et lieu. « Lire aux joueurs » envoie ce qu'ils voient ; « Lancer l'attaque » fait le jet du piège dans le chat (dés de base, chaque 6 est un succès). Les pièges complexes agissent sur plusieurs rounds : « Déclencher » puis « Round suivant » vous envoient, en privé, ce que fait le piège à ce round, carte par carte.</li>
+        <li><b>Pièges</b> : filtrez par rang, danger, type et lieu. « Lire aux joueurs » envoie ce qu'ils voient ; « Lancer l'attaque » fait le jet du piège dans le chat (dés de base, chaque 6 est un succès). Ciblez d'abord les victimes (touche T) : un jet par cible, avec l'effet à l'écran ; si « Combat automatisé » est actif, l'armure et les dégâts se règlent tout seuls (l'esquive dite dans le texte se joue avant). Les pièges complexes agissent sur plusieurs rounds : « Déclencher » puis « Round suivant » vous envoient, en privé, ce que fait le piège à ce round, carte par carte.</li>
       </ul></div></div>`;
   }
 

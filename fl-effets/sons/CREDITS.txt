@@ -23,3 +23,4 @@ griffes, corde, arbalete, fronde, poison, incident, sang, esprit, peur, brise, s
 
 Les sons ont été coupés, raccourcis, égalisés (pour s'entendre aussi sur les haut-parleurs
 d'un portable) et mis au même volume.
+- Fait pour ce module (synthèse) : cloche
