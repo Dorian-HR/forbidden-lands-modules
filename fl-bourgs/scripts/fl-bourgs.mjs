@@ -171,7 +171,7 @@ const TABS = [["bourgs", "Bourgs"], ["habitants", "Habitants"], ["evenements", "
 class BourgsApp extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = { id: MOD, classes: [MOD], tag: "div", window: { title: "Bourgs et habitants", icon: "fa-solid fa-city", resizable: true }, position: { width: 1000, height: 780 } };
   tab = "bourgs"; bourg = null; habitant = null; table = "hist_cause"; essai = null; situation = null; evenement = null; q = ""; bonus = 0; comp = null; flash = null;
-  form = { nom: "", taille: "", melanger: true }; formH = { peuple: "", metier: "", bourg: "" };
+  saisie = { nom: "", taille: "", melanger: true }; saisieH = { peuple: "", metier: "", bourg: "" };
 
   async _renderHTML() {
     const nav = TABS.map(([id, l]) => `<a class="flb-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
@@ -196,7 +196,7 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
   #split(gauche, detail, cle) { return `<div class="flb-split"><div class="flb-scroll flb-gauche">${gauche}</div><div class="flb-detail" data-k="d:${esc(cle)}">${detail}</div></div>`; }
 
   #bourgs() {
-    const b = bourgDe(this.bourg), f = this.form;
+    const b = bourgDe(this.bourg), f = this.saisie;
     const gauche = `<div class="flb-card flb-form"><h3>Fonder un bourg</h3><div class="flb-champs">
         <label>Nom<input type="text" data-form="nom" value="${esc(f.nom)}" placeholder="Au hasard"></label>
         <label>Taille<select data-form="taille"><option value="">Au hasard</option>${D().tables.taille.lignes.map((l, i) => `<option value="${i}" ${String(i) === f.taille ? "selected" : ""}>${esc(l.nom)}</option>`).join("")}</select></label></div>
@@ -208,7 +208,7 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
     return this.#split(gauche, detail, `b:${this.bourg}`);
   }
   #habitants() {
-    const h = ETAT.habitants.find((x) => x.id === this.habitant), f = this.formH, T = D().tables;
+    const h = ETAT.habitants.find((x) => x.id === this.habitant), f = this.saisieH, T = D().tables;
     const opt = (l, v) => `<option value="">Au hasard</option>${l.map((x, i) => `<option value="${i}" ${String(i) === v ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}`;
     const bourgs = (v) => `<option value="">Aucun</option>${ETAT.bourgs.map((b) => `<option value="${b.id}" ${b.id === v ? "selected" : ""}>${esc(b.nom)}</option>`).join("")}`;
     const gauche = `<div class="flb-card flb-form"><h3>Un habitant</h3><div class="flb-champs">
@@ -270,9 +270,9 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
     if (x.fermer && b) { const l = b.lieux.find((y) => y.id === x.fermer); if (l) l.ferme = !l.ferme; return fini(); }
     const nombre = (v) => (v === "" ? null : Number(v));
     switch (x.act) {
-      case "fonder": { const n = M.creerBourg(d, { ...this.form, taille: nombre(this.form.taille) }); n.jour = moisActuel(); ETAT.bourgs.unshift(n); this.bourg = n.id; this.form.nom = ""; this.haut = true; return fini(); }
+      case "fonder": { const n = M.creerBourg(d, { ...this.saisie, taille: nombre(this.saisie.taille) }); n.jour = moisActuel(); ETAT.bourgs.unshift(n); this.bourg = n.id; this.saisie.nom = ""; this.haut = true; return fini(); }
       case "habitant": case "plus-habitant": {
-        const o = x.act === "habitant" ? { peuple: nombre(this.formH.peuple), metier: nombre(this.formH.metier), bourg: this.formH.bourg || null } : { bourg: b?.id };
+        const o = x.act === "habitant" ? { peuple: nombre(this.saisieH.peuple), metier: nombre(this.saisieH.metier), bourg: this.saisieH.bourg || null } : { bourg: b?.id };
         const n = M.creerHabitant(d, o); ETAT.habitants.unshift(n); this.habitant = n.id; if (x.act === "habitant") this.haut = true; return fini(`l:g:${n.id}`);
       }
       case "plus-situation": if (b) b.situations.push(M.creerSituation(d, b.melanger)); return fini();
@@ -294,7 +294,7 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
         if (!h || !(await foundry.applications.api.DialogV2.confirm({ window: { title: "Supprimer l'habitant" }, content: `<p>Supprimer <b>${esc(h.nom)}</b> ? Sa fiche de PNJ, si elle existe, reste en place.</p>` }))) return;
         ETAT.habitants = ETAT.habitants.filter((y) => y !== h); this.habitant = null; return fini();
       }
-      case "situation": this.situation = M.creerSituation(d, this.form.melanger); return this.render();
+      case "situation": this.situation = M.creerSituation(d, this.saisie.melanger); return this.render();
       case "evenement": this.evenement = M.creerEvenement(d); return this.render();
       case "chat-situation": return chat("Une situation", `<p>${esc(this.situation.texte)}</p>`);
       case "chat-evenement": return chat("Un événement", evenementHTML(this.evenement));
@@ -304,8 +304,8 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
   }
   #change(ev) {
     const el = ev.target, x = el.dataset, b = bourgDe(this.bourg), h = ETAT.habitants.find((y) => y.id === this.habitant);
-    if (x.form) this.form[x.form] = el.type === "checkbox" ? el.checked : el.value;
-    else if (x.formh) this.formH[x.formh] = el.value;
+    if (x.form) this.saisie[x.form] = el.type === "checkbox" ? el.checked : el.value;
+    else if (x.formh) this.saisieH[x.formh] = el.value;
     else if ("bonus" in x) this.bonus = Number(el.value) || 0;
     else if ("comp" in x) this.comp = el.value;
     else if ("nomBourg" in x && b) { b.nom = el.value.trim() || b.nom; garder(); this.render(); }
