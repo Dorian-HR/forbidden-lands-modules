@@ -37,6 +37,7 @@ const OUTILS = [
   ["fl-campagne", "Suivi de campagne", "fa-solid fa-feather", () => globalThis.flCampagne?.open?.(), true, "Alt+C", "Pour le MJ"],
   ["fl-cornechamps", "Cornechamps", "fa-solid fa-wheat-awn", () => cornechamps(), true, null, "Pour le MJ"],
   ["fl-villages", "Villages et comptoirs", "fa-solid fa-house-chimney", () => globalThis.FLVillages?.open?.(), true, "Alt+V", "Pour le MJ"],
+  ["fl-chateaux", "Châteaux et forteresses", "fa-solid fa-chess-rook", () => globalThis.FLChateaux?.open?.(), true, "Alt+B", "Pour le MJ"],
   ["fl-pieges", "Pièges et énigmes", "fa-solid fa-puzzle-piece", () => globalThis.FLPieges?.open?.(), true, "Alt+P", "Pour le MJ"],
   ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true, "Alt+D", "Pour le MJ"],
   ["fl-encyclopedie", "Encyclopédie du MJ", "fa-solid fa-book-skull", () => game.packs.get("fl-encyclopedie.encyclopedie")?.render(true), true, null, "Pour le MJ"],

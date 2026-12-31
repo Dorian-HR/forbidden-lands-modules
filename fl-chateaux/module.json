@@ -1,0 +1,14 @@
+{
+  "id": "fl-chateaux",
+  "title": "Forbidden Lands – Châteaux et forteresses",
+  "version": "1.0.0",
+  "description": "Crée des châteaux complets (fondation, histoire, état, lieux, butin, habitants ou monstres) et tient la forteresse des PJ : niveaux des installations, chantiers, entretien, revenus et événements de la semaine, forces ennemies du mois. Un château exploré devient la forteresse du groupe en un clic. Journal à la mise en page du jeu et fiche de forteresse du système. Les tables s'installent avec un module privé (aucun texte des livres ici).",
+  "authors": [{ "name": "DAC 3D" }],
+  "compatibility": { "minimum": "13", "verified": "14" },
+  "relationships": { "systems": [{ "id": "forbidden-lands", "type": "system" }] },
+  "esmodules": ["scripts/fl-chateaux.mjs"],
+  "styles": ["styles/fl-chateaux.css"],
+  "url": "https://github.com/Dorian-HR/forbidden-lands-modules",
+  "manifest": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-chateaux/module.json",
+  "download": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/dist/fl-chateaux.zip"
+}
