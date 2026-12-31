@@ -6,7 +6,7 @@
 //            (une tentative par Quart de jour) ; pas de jet avec un professeur. Jamais les talents des autres professions ni des autres peuples.
 //   Magie : sans maître de rang supérieur, le coût pour monter ou apprendre un talent magique est triplé.
 //   Talents étendus : un module peut fournir ses propres talents (marqués flags["fl-experience"] : extension, rangMax, professions,
-//            magique, multiple). Ils remplacent alors ceux du livre de base qui portent le même nom, et vont jusqu'à leur rang maximum.
+//            magique, multiple). Ils s'ajoutent à ceux du livre de base, qui ne changent jamais, et vont jusqu'à leur rang maximum.
 //   On ne dépense ses EXP qu'en se reposant ou en dormant pendant un Quart de jour.
 const MOD = "fl-experience";
 const H = foundry.utils.escapeHTML ?? ((s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]));
@@ -81,8 +81,11 @@ const etenduDe = (actor, nom) => {
 /** Rang maximum, magie et description d'un talent de la fiche. */
 function infosTalent(actor, item) {
   const ext = etenduDe(actor, item.name), f = etendusActifs() ? marque(item) : null;
-  return { ext, max: ext?.max ?? f?.rangMax ?? 3, magie: ext ? ext.magique : f ? !!f.magique : estMagique(item.name), desc: ext?.uuid ?? item.uuid };
+  // Un talent déjà sur la fiche garde sa propre description.
+  return { ext, max: ext?.max ?? f?.rangMax ?? 3, magie: ext ? ext.magique : f ? !!f.magique : estMagique(item.name), desc: item.uuid };
 }
+/** Le Sorceleur apprend aussi ces trois disciplines du livre de base (mais pas celles des autres magiciens). */
+const MAGIE_SORCELEUR = new Set(["voie des signes", "path of signs", "voie de la pierre", "path of stone", "voie de la mort", "path of death"]);
 const magieDe = (t) => t.ext ? t.magique : estMagique(t.nom);
 
 /* ---------- Le catalogue des talents (compendiums + monde) ---------- */
@@ -114,10 +117,10 @@ async function chargerCatalogue() {
       }
     } catch (e) { console.warn(`${MOD} | compendium ${p.collection} illisible`, e); }
   }
-  // Les talents étendus remplacent ceux du même nom, et tous les anciens talents de profession (la magie non couverte reste).
-  const noms = new Set(ext.map((t) => norm(t.nom))), voies = ext.some((t) => t.professions.length);
-  const base = [...vus.values()].filter((t) => !noms.has(norm(t.nom)) && !(voies && estDeProfession(t.nom, t.cat) && !estMagique(t.nom)));
-  catalogue = [...base, ...ext].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  // Le livre de base passe toujours en premier : un talent étendu du même nom qu'un talent existant est ignoré.
+  // On note seulement les professions en plus qui y ont droit (une magie déjà présente, pour le Sorceleur par exemple).
+  for (const t of ext) { const b = vus.get(norm(t.nom)); if (b) b.aussi = t.professions; }
+  catalogue = [...vus.values(), ...ext.filter((t) => !vus.has(norm(t.nom)) && !PEUPLES.has(norm(t.nom)))].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   return catalogue;
 }
 
@@ -196,17 +199,14 @@ async function monterCompetence(actor, k, nouvelle) {
 async function monterTalent(actor, item, maitre) {
   if (!item) return ui.notifications.warn("Ce talent n'est plus sur la fiche.");
   await chargerCatalogue();
-  const { ext, max, magie } = infosTalent(actor, item);
+  const { max, magie } = infosTalent(actor, item);
   const avant = Number(item.system.rank) || 1, vise = avant + 1;
   const cout = vise * 3 * (magie && !maitre ? 3 : 1);
   if (vise > max) return ui.notifications.warn(`Ce talent ne dépasse pas le rang ${max}.`);
-  // Le talent de la fiche vient encore du livre de base : on y met le texte étendu en même temps que le rang.
-  const nouveau = ext && !marque(item) ? await fromUuid(ext.uuid) : null;
   if (!await confirmer("Monter un talent", `<p><b>${H(item.name)}</b> : rang ${avant} → ${vise}, pour <b>${cout} EXP</b>.</p>`
-    + (magie ? (maitre ? "<p>Avec un maître de rang supérieur.</p>" : "<p>Sans maître : coût triplé.</p>") : "")
-    + (nouveau ? "<p>La description sur la fiche sera remplacée par celle du talent étendu.</p>" : ""))) return;
+    + (magie ? (maitre ? "<p>Avec un maître de rang supérieur.</p>" : "<p>Sans maître : coût triplé.</p>") : ""))) return;
   if (!await payer(actor, cout)) return;
-  await item.update({ "system.rank": vise, ...(nouveau ? { "system.description": nouveau.system.description, [`flags.${MOD}`]: nouveau.toObject().flags[MOD] } : {}) });
+  await item.update({ "system.rank": vise });
   await noter(actor, { quoi: "rang", item: item.id, avant, cout, texte: `${item.name} rang ${avant} → ${vise}` });
   await annoncer(actor, `<b>${H(actor.name)}</b> passe <b>${H(item.name)}</b> au rang ${vise} (${cout} EXP${magie && !maitre ? ", sans maître" : ""}).`);
 }
@@ -431,6 +431,8 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     // Un talent étendu dit lui-même à quelles professions il est réservé.
     const dispo = cat.filter((t) => (t.multiple || !deja.has(norm(t.nom))) && t.cat !== "kin").filter((t) => {
       if (t.ext) return !t.professions.length || (prof && t.professions.includes(prof));
+      if (prof && t.aussi?.includes(prof)) return true;
+      if (prof === "sorceleur" && MAGIE_SORCELEUR.has(norm(t.nom))) return true;
       if (estMagique(t.nom) && !MAGICIENS.includes(prof)) return false;
       if (estMagique(t.nom) && !professionDuTalent(t.nom)) return true;
       const p = estDeProfession(t.nom, t.cat) ? (professionDuTalent(t.nom) ?? "?") : null;
@@ -477,7 +479,7 @@ function ouvrir(actor) {
 
 Hooks.once("init", () => {
   game.settings.register(MOD, "etendus", { name: "Talents étendus", scope: "world", config: true, type: Boolean, default: true,
-    hint: "Si un module fournit des talents étendus (six rangs, nouvelles professions), L'Expérience les propose à la place de ceux du Manuel du joueur. Décochez pour revenir aux talents du Manuel. Sans un tel module, ce réglage ne change rien.",
+    hint: "Si un module fournit des talents étendus (six rangs, nouvelles professions), L'Expérience les propose en plus de ceux du Manuel du joueur, qui ne changent pas. Décochez pour ne plus les proposer. Sans un tel module, ce réglage ne change rien.",
     onChange: () => { catalogue = null; if (fenetre?.rendered) fenetre.render(); } });
   game.keybindings.register(MOD, "ouvrir", { name: "Ouvrir L'Expérience", editable: [{ key: "KeyX", modifiers: ["Alt"] }], onDown: () => { ouvrir(); return true; } });
 });
