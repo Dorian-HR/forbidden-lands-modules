@@ -14,3 +14,9 @@
 .fl-maison-fenetre .flmz-nom { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .fl-maison-fenetre .flmz-touche { flex: 0 0 auto; font-family: inherit; font-size: 11px; color: #706a60; background: rgba(0, 0, 0, .06);
   border: 1px solid rgba(0, 0, 0, .15); border-radius: 3px; padding: 0 4px; box-shadow: none; }
+
+/* Liste longue : deux colonnes, et une barre de défilement si l'écran est vraiment petit. */
+.fl-maison-fenetre .flmz-liste { max-height: calc(100vh - 90px); overflow-y: auto; }
+.fl-maison-fenetre .flmz-liste.flmz-large { display: block; columns: 2; column-gap: 14px; }
+.fl-maison-fenetre .flmz-large button { width: 100%; margin: 0 0 3px; break-inside: avoid; }
+.fl-maison-fenetre .flmz-large .flmz-rubrique { break-after: avoid; }

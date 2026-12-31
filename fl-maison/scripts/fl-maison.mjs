@@ -26,7 +26,8 @@ const OUTILS = [
   ["fl-effets", "Sons des effets", "fa-solid fa-music", () => menu("fl-effets.ecouter"), false, null, "Le monde"],
   ["fl-savoir", "Ce que savent les PJ", "fa-solid fa-book-bookmark", () => globalThis.FLSavoir?.open?.(), false, "Alt+S", "Les personnages"],
   ["fl-experience", "L'Expérience", "fa-solid fa-arrow-up-right-dots", () => globalThis.FLExperience?.open?.(), false, "Alt+X", "Les personnages"],
-  ["fl-professions-prive", "Professions et talents", "fa-solid fa-people-roof", () => game.packs.get("fl-professions-prive.guide")?.render(true), false, null, "Les personnages"],
+  ["fl-professions-prive", "Professions et talents", "fa-solid fa-people-roof", () => game.packs.get("fl-professions-prive.guide")?.render(true), false, "Alt+O", "Les personnages"],
+  ["fl-professions-prive", "Atouts, secrets et noms", "fa-solid fa-dice", () => game.packs.get("fl-professions-prive.tables")?.render(true), false, null, "Les personnages"],
   ["fl-compagnons", "Compagnons de route", "fa-solid fa-people-group", () => globalThis.FLCompagnons?.open?.(), false, "Alt+K", "Les personnages"],
   ["journal-de-groupe", "Journal de groupe", "fa-solid fa-book-open", () => globalThis.JournalDeGroupe?.open?.(), false, "Maj+J", "Les personnages"],
   ["fl-marchand", "Le Marchand", "fa-solid fa-scale-balanced", () => globalThis.FLMarchand?.open?.(), false, "Alt+M", "Les personnages"],
@@ -35,12 +36,14 @@ const OUTILS = [
   ["fl-toxicite", "Poisons et maladies", "fa-solid fa-flask", () => globalThis.FLToxicite?.open?.(), false, null, "Règles et magie"],
   ["reforged-power-sorts-fr", "Sorts de Reforged Power", "fa-solid fa-wand-sparkles", () => game.packs.get("reforged-power-sorts-fr.sorts-reforged-power")?.render(true), false, null, "Règles et magie"],
   ["reforged-power-sorts-fr", "Guide de la magie", "fa-solid fa-hat-wizard", () => game.packs.get("reforged-power-sorts-fr.guide-magie")?.render(true), false, null, "Règles et magie"],
+  ["spells-sorcerers-fr-prive", "Sorts de Spells & Sorcerers", "fa-solid fa-book-journal-whills", () => game.packs.get("spells-sorcerers-fr-prive.sorts-spells-sorcerers")?.render(true), false, null, "Règles et magie"],
   ["fl-campagne", "Suivi de campagne", "fa-solid fa-feather", () => globalThis.flCampagne?.open?.(), true, "Alt+C", "Pour le MJ"],
   ["fl-cornechamps", "Cornechamps", "fa-solid fa-wheat-awn", () => cornechamps(), true, null, "Pour le MJ"],
   ["fl-villages", "Villages et comptoirs", "fa-solid fa-house-chimney", () => globalThis.FLVillages?.open?.(), true, "Alt+V", "Pour le MJ"],
   ["fl-chateaux", "Châteaux et forteresses", "fa-solid fa-chess-rook", () => globalThis.FLChateaux?.open?.(), true, "Alt+B", "Pour le MJ"],
   ["fl-rencontres", "Exploration et rencontres", "fa-solid fa-compass", () => globalThis.FLRencontres?.open?.(), true, "Alt+E", "Pour le MJ"],
   ["fl-bourgs", "Bourgs et habitants", "fa-solid fa-city", () => globalThis.FLBourgs?.open?.(), true, "Alt+G", "Pour le MJ"],
+  ["fl-professions-prive", "Personnages tout prêts", "fa-solid fa-users", () => game.packs.get("fl-professions-prive.personnages")?.render(true), true, null, "Pour le MJ"],
   ["fl-pieges", "Pièges et énigmes", "fa-solid fa-puzzle-piece", () => globalThis.FLPieges?.open?.(), true, "Alt+P", "Pour le MJ"],
   ["fl-batailles", "Batailles et sièges", "fa-solid fa-shield-halved", () => globalThis.FLBatailles?.open?.(), true, "Alt+T", "Pour le MJ"],
   ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true, "Alt+D", "Pour le MJ"],
@@ -79,7 +82,7 @@ function liste() {
 class Maison extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = { id: "fl-maison-fenetre", classes: ["fl-maison-fenetre"], window: { title: "La Maison (Alt+H)", icon: "fa-solid fa-house" }, position: { width: 320, height: "auto" } };
   async _renderHTML() {
-    const el = document.createElement("div"); el.className = "flmz-liste";
+    const el = document.createElement("div"); el.className = `flmz-liste ${longue() ? "flmz-large" : ""}`;
     let rubrique = null;
     for (const o of liste().filter((o) => o.installe)) {
       if (o.rubrique !== rubrique) {
@@ -96,8 +99,10 @@ class Maison extends foundry.applications.api.ApplicationV2 {
   }
   _replaceHTML(result, content) { content.replaceChildren(result); }
 }
+/** Beaucoup de modules : la fenêtre passe sur deux colonnes pour tenir à l'écran. */
+const longue = () => liste().filter((o) => o.installe).length > 18;
 let fenetre = null;
-const ouvrir = () => { fenetre ??= new Maison(); fenetre.rendered ? fenetre.close() : fenetre.render(true); };
+const ouvrir = () => { fenetre ??= new Maison({ position: { width: longue() ? 620 : 320, height: "auto" } }); fenetre.rendered ? fenetre.close() : fenetre.render(true); };
 globalThis.FLMaison = { open: ouvrir };
 
 Hooks.on("getSceneControlButtons", (controls) => {
@@ -118,4 +123,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
 
 Hooks.once("init", () => {
   game.keybindings.register(MOD, "ouvrir", { name: "Ouvrir la Maison", editable: [{ key: "KeyH", modifiers: ["Alt"] }], onDown: () => { ouvrir(); return true; } });
+  // Ce module n'a pas de script : son raccourci est enregistré ici, seulement s'il est activé.
+  if (actif("fl-professions-prive")) game.keybindings.register(MOD, "professions", { name: "Ouvrir Professions et talents", editable: [{ key: "KeyO", modifiers: ["Alt"] }],
+    onDown: () => { game.packs.get("fl-professions-prive.guide")?.render(true); return true; } });
 });
