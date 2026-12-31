@@ -1,0 +1,14 @@
+{
+  "id": "fl-bourgs",
+  "title": "Forbidden Lands – Bourgs et habitants",
+  "version": "1.0.0",
+  "description": "Fonde des bourgs qui vivent : histoire, taille, population, gouvernement, problèmes, matières premières et lieux (taille, état, service, rentabilité). Chaque mois, un jet fait grandir ou décliner le bourg, et le module applique les conséquences. Crée aussi des habitants avec attributs, métier, compétences, objectif et équipement, à transformer en fiche de PNJ, et tire des situations et des événements. Tout se relance ligne par ligne et se range en journal à la mise en page du jeu. Fourni avec ses propres tables. Alt/⌥+G, aussi dans la Maison.",
+  "authors": [{ "name": "DAC 3D" }],
+  "compatibility": { "minimum": "13", "verified": "14" },
+  "relationships": { "systems": [{ "id": "forbidden-lands", "type": "system" }] },
+  "esmodules": ["scripts/fl-bourgs.mjs"],
+  "styles": ["styles/fl-bourgs.css"],
+  "url": "https://github.com/Dorian-HR/forbidden-lands-modules",
+  "manifest": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/fl-bourgs/module.json",
+  "download": "https://raw.githubusercontent.com/Dorian-HR/forbidden-lands-modules/main/dist/fl-bourgs.zip"
+}

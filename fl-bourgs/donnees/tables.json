@@ -1,0 +1,3288 @@
+{
+ "format": "fl-bourgs",
+ "version": 1,
+ "id": "maison",
+ "nom": "Tables maison",
+ "tables": {
+  "age": {
+   "titre": "Ancienneté",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 14,
+     "ans": "d6+1",
+     "evts": 1,
+     "nom": "Des tentes devenues des maisons : tout est neuf ici."
+    },
+    {
+     "de": 15,
+     "a": 26,
+     "ans": "d6*10",
+     "evts": 2,
+     "nom": "Les fondateurs ont encore des enfants vivants."
+    },
+    {
+     "de": 31,
+     "a": 44,
+     "ans": "100+d66",
+     "evts": "d3+1",
+     "nom": "Né dans la Brume Écarlate, longtemps coupé du monde."
+    },
+    {
+     "de": 45,
+     "a": 56,
+     "ans": "200+d66",
+     "evts": "d3+2",
+     "nom": "Plus vieux que la Brume : on y garde des souvenirs de guerre."
+    },
+    {
+     "de": 61,
+     "a": 66,
+     "ans": "300+d66*2",
+     "evts": "d3+3",
+     "nom": "Personne ne sait plus qui a posé la première pierre."
+    }
+   ]
+  },
+  "hist_cause": {
+   "titre": "Histoire : l'événement",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 11,
+     "nom": "Le premier hiver, si long qu'on le compte encore,"
+    },
+    {
+     "de": 12,
+     "a": 12,
+     "nom": "La cloche fondue avec les épées des vaincus"
+    },
+    {
+     "de": 13,
+     "a": 13,
+     "nom": "Un puits creusé trop profond"
+    },
+    {
+     "de": 14,
+     "a": 14,
+     "nom": "La veuve qui a tenu la porte seule"
+    },
+    {
+     "de": 15,
+     "a": 15,
+     "nom": "Un convoi arrivé sans conducteur"
+    },
+    {
+     "de": 16,
+     "a": 16,
+     "nom": "Le pacte signé avec un voisin ({peuple})"
+    },
+    {
+     "de": 21,
+     "a": 21,
+     "nom": "Une nuit où la Brume est entrée dans les maisons"
+    },
+    {
+     "de": 22,
+     "a": 22,
+     "nom": "Le retour d'un enfant qu'on croyait mort"
+    },
+    {
+     "de": 23,
+     "a": 23,
+     "nom": "Un trésor de guerre enterré à la hâte"
+    },
+    {
+     "de": 24,
+     "a": 24,
+     "nom": "La colère d'un passeur mal payé"
+    },
+    {
+     "de": 25,
+     "a": 25,
+     "nom": "Une tombe ouverte par la crue"
+    },
+    {
+     "de": 26,
+     "a": 26,
+     "nom": "Le passage d'une troupe ({groupe})"
+    },
+    {
+     "de": 31,
+     "a": 31,
+     "nom": "La disparition du troupeau commun"
+    },
+    {
+     "de": 32,
+     "a": 32,
+     "nom": "Un prêcheur à la voix douce ({culte})"
+    },
+    {
+     "de": 33,
+     "a": 33,
+     "nom": "La chute de la vieille tour"
+    },
+    {
+     "de": 34,
+     "a": 34,
+     "nom": "Un procès mené sans preuves"
+    },
+    {
+     "de": 35,
+     "a": 35,
+     "nom": "La bête tuée au gué ({monstre})"
+    },
+    {
+     "de": 36,
+     "a": 36,
+     "nom": "Une récolte noire et amère"
+    },
+    {
+     "de": 41,
+     "a": 41,
+     "nom": "Le mariage qui n'a pas eu lieu"
+    },
+    {
+     "de": 42,
+     "a": 42,
+     "nom": "Un sorcier hébergé sans le savoir"
+    },
+    {
+     "de": 43,
+     "a": 43,
+     "nom": "La route neuve, puis son abandon"
+    },
+    {
+     "de": 44,
+     "a": 44,
+     "nom": "Un impôt levé deux fois"
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "Le feu parti de la grange du chef"
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "La trahison d'un guetteur"
+    },
+    {
+     "de": 51,
+     "a": 51,
+     "nom": "Une source aux eaux tièdes"
+    },
+    {
+     "de": 52,
+     "a": 52,
+     "nom": "Un chant interdit qu'on chantait quand même"
+    },
+    {
+     "de": 53,
+     "a": 53,
+     "nom": "La vente d'un champ qui n'était à personne"
+    },
+    {
+     "de": 54,
+     "a": 54,
+     "nom": "Le siège levé sans raison connue"
+    },
+    {
+     "de": 55,
+     "a": 55,
+     "nom": "Un masque trouvé dans un mur"
+    },
+    {
+     "de": 56,
+     "a": 56,
+     "nom": "La promesse faite à un mourant"
+    },
+    {
+     "de": 61,
+     "a": 61,
+     "nom": "Un hiver partagé avec l'ennemi ({peuple})"
+    },
+    {
+     "de": 62,
+     "a": 62,
+     "nom": "La statue sans visage"
+    },
+    {
+     "de": 63,
+     "a": 63,
+     "nom": "Une dette de sang vieille de trois générations"
+    },
+    {
+     "de": 64,
+     "a": 64,
+     "nom": "Le guérisseur qu'on a chassé"
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "Une étoile tombée dans les bois"
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "Le serment des sept familles"
+    }
+   ],
+   "note": "Table maison."
+  },
+  "hist_suite": {
+   "titre": "Histoire : la conséquence",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 11,
+     "nom": "a donné son nom au bourg."
+    },
+    {
+     "de": 12,
+     "a": 12,
+     "nom": "a laissé une rue où personne ne veut habiter."
+    },
+    {
+     "de": 13,
+     "a": 13,
+     "nom": "a fondé la fortune d'une seule famille."
+    },
+    {
+     "de": 14,
+     "a": 14,
+     "nom": "a appris aux habitants à se taire."
+    },
+    {
+     "de": 15,
+     "a": 15,
+     "nom": "a rempli le cimetière en une saison."
+    },
+    {
+     "de": 16,
+     "a": 16,
+     "nom": "a obligé à rebâtir ailleurs ({lieu})."
+    },
+    {
+     "de": 21,
+     "a": 21,
+     "nom": "a donné une fête que plus personne ne comprend."
+    },
+    {
+     "de": 22,
+     "a": 22,
+     "nom": "a brouillé deux quartiers pour longtemps."
+    },
+    {
+     "de": 23,
+     "a": 23,
+     "nom": "a fait venir des colons par dizaines."
+    },
+    {
+     "de": 24,
+     "a": 24,
+     "nom": "a vidé les greniers et les bourses."
+    },
+    {
+     "de": 25,
+     "a": 25,
+     "nom": "a laissé une relique dans une cave."
+    },
+    {
+     "de": 26,
+     "a": 26,
+     "nom": "a ouvert la porte à un culte ({culte})."
+    },
+    {
+     "de": 31,
+     "a": 31,
+     "nom": "a mis une lignée de chefs au pouvoir."
+    },
+    {
+     "de": 32,
+     "a": 32,
+     "nom": "a coûté au bourg ses meilleurs artisans."
+    },
+    {
+     "de": 33,
+     "a": 33,
+     "nom": "a rendu les gens généreux avec les voyageurs."
+    },
+    {
+     "de": 34,
+     "a": 34,
+     "nom": "a rendu les gens durs avec les voyageurs."
+    },
+    {
+     "de": 35,
+     "a": 35,
+     "nom": "a attiré une bête qui rôde encore ({monstre})."
+    },
+    {
+     "de": 36,
+     "a": 36,
+     "nom": "a créé un métier dont on est fier ({metier})."
+    },
+    {
+     "de": 41,
+     "a": 41,
+     "nom": "a laissé un mur que chacun entretient."
+    },
+    {
+     "de": 42,
+     "a": 42,
+     "nom": "a fait naître une chanson moqueuse."
+    },
+    {
+     "de": 43,
+     "a": 43,
+     "nom": "a coupé la route du commerce pendant des années."
+    },
+    {
+     "de": 44,
+     "a": 44,
+     "nom": "a enrichi un étranger, jamais revu."
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "a donné un héros au bourg, et un menteur."
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "a fait jurer de ne plus porter d'arme au marché."
+    },
+    {
+     "de": 51,
+     "a": 51,
+     "nom": "a changé le cours de la rivière."
+    },
+    {
+     "de": 52,
+     "a": 52,
+     "nom": "a laissé une loi absurde, toujours appliquée."
+    },
+    {
+     "de": 53,
+     "a": 53,
+     "nom": "a semé des orphelins dans toutes les maisons."
+    },
+    {
+     "de": 54,
+     "a": 54,
+     "nom": "a brisé l'amitié avec le village voisin."
+    },
+    {
+     "de": 55,
+     "a": 55,
+     "nom": "a fait du silence une politesse."
+    },
+    {
+     "de": 56,
+     "a": 56,
+     "nom": "a tué l'envie de partir."
+    },
+    {
+     "de": 61,
+     "a": 61,
+     "nom": "a donné aux femmes le dernier mot au conseil."
+    },
+    {
+     "de": 62,
+     "a": 62,
+     "nom": "a doublé les tours de garde."
+    },
+    {
+     "de": 63,
+     "a": 63,
+     "nom": "a appris au bourg à cacher ses vivres."
+    },
+    {
+     "de": 64,
+     "a": 64,
+     "nom": "a laissé une créance que quelqu'un viendra réclamer."
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "a planté un arbre auquel on ne touche pas."
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "a tout changé, mais nul ne dit pourquoi."
+    }
+   ],
+   "note": "Table maison."
+  },
+  "taille": {
+   "titre": "Taille du bourg",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 24,
+     "nom": "Avant-poste",
+     "lieux": "d2+1",
+     "mod": -1
+    },
+    {
+     "de": 25,
+     "a": 46,
+     "nom": "Hameau",
+     "lieux": "d4+3",
+     "mod": 0
+    },
+    {
+     "de": 51,
+     "a": 62,
+     "nom": "Village",
+     "lieux": "d6+7",
+     "mod": 0
+    },
+    {
+     "de": 63,
+     "a": 66,
+     "nom": "Bourg",
+     "lieux": "2d6+13",
+     "mod": 1
+    }
+   ]
+  },
+  "etat": {
+   "titre": "État général du bourg",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 15,
+     "nom": "À l'abandon",
+     "mod": -2
+    },
+    {
+     "de": 16,
+     "a": 34,
+     "nom": "Fatigué",
+     "mod": -1
+    },
+    {
+     "de": 35,
+     "a": 54,
+     "nom": "Bien tenu",
+     "mod": 0
+    },
+    {
+     "de": 55,
+     "a": 63,
+     "nom": "Coquet",
+     "mod": 1
+    },
+    {
+     "de": 64,
+     "a": 66,
+     "nom": "Superbe",
+     "mod": 2
+    }
+   ]
+  },
+  "densite": {
+   "titre": "Densité de population",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 16,
+     "nom": "Presque vide",
+     "p0": "d4+1",
+     "p1": "2d6+5",
+     "p2": "2d20+40",
+     "p3": "4d20+180",
+     "mod": -1
+    },
+    {
+     "de": 21,
+     "a": 33,
+     "nom": "Clairsemé",
+     "p0": "d6+5",
+     "p1": "3d6+17",
+     "p2": "2d20+85",
+     "p3": "4d20+270",
+     "mod": 0
+    },
+    {
+     "de": 34,
+     "a": 56,
+     "nom": "Vivant",
+     "p0": "d6+11",
+     "p1": "3d6+35",
+     "p2": "4d20+130",
+     "p3": "6d20+360",
+     "mod": 0
+    },
+    {
+     "de": 61,
+     "a": 66,
+     "nom": "Plein à craquer",
+     "p0": "d6+17",
+     "p1": "4d6+54",
+     "p2": "4d20+215",
+     "p3": "6d20+490",
+     "mod": 1
+    }
+   ]
+  },
+  "probleme": {
+   "titre": "Problème du bourg",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 12,
+     "nom": "fait dormir tout le monde avec un couteau."
+    },
+    {
+     "de": 13,
+     "a": 14,
+     "nom": "a fait fermer les portes avant la nuit."
+    },
+    {
+     "de": 15,
+     "a": 16,
+     "nom": "a vidé la réserve commune."
+    },
+    {
+     "de": 21,
+     "a": 22,
+     "nom": "oppose les anciens et les jeunes."
+    },
+    {
+     "de": 23,
+     "a": 24,
+     "nom": "a mis le chef dans la main de quelqu'un ({personnage})."
+    },
+    {
+     "de": 25,
+     "a": 26,
+     "nom": "fait fuir les caravanes."
+    },
+    {
+     "de": 31,
+     "a": 32,
+     "nom": "a rendu l'eau du puits douteuse."
+    },
+    {
+     "de": 33,
+     "a": 34,
+     "nom": "ramène chaque nuit quelque chose aux abords ({monstre})."
+    },
+    {
+     "de": 35,
+     "a": 36,
+     "nom": "a laissé des enfants sans parents."
+    },
+    {
+     "de": 41,
+     "a": 42,
+     "nom": "sert d'excuse aux fanatiques ({culte})."
+    },
+    {
+     "de": 43,
+     "a": 44,
+     "nom": "a doublé le prix du pain."
+    },
+    {
+     "de": 45,
+     "a": 46,
+     "nom": "retient les hommes valides loin des champs."
+    },
+    {
+     "de": 51,
+     "a": 52,
+     "nom": "a fait naître une milice que personne ne commande."
+    },
+    {
+     "de": 53,
+     "a": 54,
+     "nom": "remplit les geôles d'innocents."
+    },
+    {
+     "de": 55,
+     "a": 56,
+     "nom": "a attiré des profiteurs ({groupe})."
+    },
+    {
+     "de": 61,
+     "a": 62,
+     "nom": "empêche d'enterrer les morts."
+    },
+    {
+     "de": 63,
+     "a": 64,
+     "nom": "a poussé une famille à s'enfermer chez elle."
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "double": 2
+    }
+   ],
+   "note": "Table maison. La cause vient de la table des événements historiques."
+  },
+  "gouvernement": {
+   "titre": "Gouvernement",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 22,
+     "nom": "Le plus fort",
+     "texte": "On obéit à qui a gagné le dernier combat, jusqu'au prochain."
+    },
+    {
+     "de": 23,
+     "a": 36,
+     "nom": "L'assemblée",
+     "texte": "Tout le monde parle, les anciens tranchent."
+    },
+    {
+     "de": 41,
+     "a": 46,
+     "nom": "Une famille",
+     "texte": "La même maison commande depuis toujours."
+    },
+    {
+     "de": 51,
+     "a": 54,
+     "nom": "Un prêtre",
+     "texte": "La loi est lue au temple, par celui qui y vit."
+    },
+    {
+     "de": 55,
+     "a": 62,
+     "nom": "Les bourses pleines",
+     "texte": "Qui paie la garde décide où elle va."
+    },
+    {
+     "de": 63,
+     "a": 64,
+     "nom": "Un protecteur lointain",
+     "texte": "Un seigneur qu'on ne voit pas envoie ses ordres et ses collecteurs."
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "nom": "Personne",
+     "texte": "Le dernier chef est parti ; chacun fait semblant qu'il reviendra."
+    }
+   ]
+  },
+  "particularite": {
+   "titre": "Particularité du bourg",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 11,
+     "nom": "Toutes les portes sont peintes en rouge."
+    },
+    {
+     "de": 12,
+     "a": 12,
+     "nom": "On y salue les corbeaux."
+    },
+    {
+     "de": 13,
+     "a": 13,
+     "nom": "Les toits portent des filets."
+    },
+    {
+     "de": 14,
+     "a": 14,
+     "nom": "On ne siffle jamais après la nuit tombée."
+    },
+    {
+     "de": 15,
+     "a": 15,
+     "nom": "Un four commun qui ne s'éteint pas."
+    },
+    {
+     "de": 16,
+     "a": 16,
+     "nom": "Les chiens n'aboient pas."
+    },
+    {
+     "de": 21,
+     "a": 21,
+     "nom": "Un fromage qu'on vient chercher de loin."
+    },
+    {
+     "de": 22,
+     "a": 22,
+     "nom": "Chaque maison garde une chaise vide."
+    },
+    {
+     "de": 23,
+     "a": 23,
+     "nom": "Les noms des morts sont gravés sur le pont."
+    },
+    {
+     "de": 24,
+     "a": 24,
+     "nom": "On y paie volontiers en sel."
+    },
+    {
+     "de": 25,
+     "a": 25,
+     "nom": "Des ruches dans les murs."
+    },
+    {
+     "de": 26,
+     "a": 26,
+     "nom": "Une horloge à eau, toujours en retard."
+    },
+    {
+     "de": 31,
+     "a": 31,
+     "nom": "Des lutteurs réputés."
+    },
+    {
+     "de": 32,
+     "a": 32,
+     "nom": "On y marche pieds nus au temple."
+    },
+    {
+     "de": 33,
+     "a": 33,
+     "nom": "Les vieux y parlent une langue perdue."
+    },
+    {
+     "de": 34,
+     "a": 34,
+     "nom": "Un géant de pierre à demi enterré."
+    },
+    {
+     "de": 35,
+     "a": 35,
+     "nom": "Des chats partout."
+    },
+    {
+     "de": 36,
+     "a": 36,
+     "nom": "Aucune fenêtre côté nord."
+    },
+    {
+     "de": 41,
+     "a": 41,
+     "nom": "Une bière au goût de fumée."
+    },
+    {
+     "de": 42,
+     "a": 42,
+     "nom": "Les disputes se règlent en vers."
+    },
+    {
+     "de": 43,
+     "a": 43,
+     "nom": "On compte les étrangers à voix haute."
+    },
+    {
+     "de": 44,
+     "a": 44,
+     "nom": "Un pommier qui donne en hiver."
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "Des tatouages pour chaque métier."
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "Le marché se tient la nuit."
+    },
+    {
+     "de": 51,
+     "a": 51,
+     "nom": "Un écho qui répond à côté."
+    },
+    {
+     "de": 52,
+     "a": 52,
+     "nom": "Les enfants montent la garde."
+    },
+    {
+     "de": 53,
+     "a": 53,
+     "nom": "Une fosse où l'on jette les armes brisées."
+    },
+    {
+     "de": 54,
+     "a": 54,
+     "nom": "On n'y vend rien le jour de la pluie."
+    },
+    {
+     "de": 55,
+     "a": 55,
+     "nom": "Un orgueil démesuré pour un petit pont."
+    },
+    {
+     "de": 56,
+     "a": 56,
+     "nom": "Des lanternes bleues contre les esprits."
+    },
+    {
+     "de": 61,
+     "a": 61,
+     "nom": "Une odeur de tan et de cuir."
+    },
+    {
+     "de": 62,
+     "a": 62,
+     "nom": "Des jumeaux dans presque chaque famille."
+    },
+    {
+     "de": 63,
+     "a": 63,
+     "nom": "Un tribunal sous un arbre mort."
+    },
+    {
+     "de": 64,
+     "a": 64,
+     "nom": "Tout le monde sait lire, sauf le chef."
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "Une cloche qu'il est interdit de sonner."
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "*"
+    }
+   ],
+   "note": "Table maison. 66 : une particularité de plus."
+  },
+  "culte": {
+   "titre": "Groupe religieux",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 22,
+     "nom": "Congrégation du Serpent"
+    },
+    {
+     "de": 23,
+     "a": 32,
+     "nom": "Sœurs du Corbeau"
+    },
+    {
+     "de": 33,
+     "a": 36,
+     "nom": "Église du Corbeau"
+    },
+    {
+     "de": 41,
+     "a": 52,
+     "nom": "Frères du Rouillé"
+    },
+    {
+     "de": 53,
+     "a": 54,
+     "nom": "Sœurs de Hème"
+    },
+    {
+     "de": 55,
+     "a": 56,
+     "nom": "Garde de Fer"
+    },
+    {
+     "de": 61,
+     "a": 62,
+     "nom": "Fidèles du Cornu"
+    },
+    {
+     "de": 63,
+     "a": 64,
+     "nom": "Fidèles du Colosse"
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "Ordre des Gardiennes"
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "Faucheurs repentis (Ailes noires)"
+    }
+   ],
+   "note": "Les cultes des Contrées Interdites (Guide du MJ, chapitre III)."
+  },
+  "groupe": {
+   "titre": "Autre groupe",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 14,
+     "nom": "Déserteurs"
+    },
+    {
+     "de": 15,
+     "a": 22,
+     "nom": "Contrebandiers"
+    },
+    {
+     "de": 23,
+     "a": 26,
+     "nom": "Caravaniers"
+    },
+    {
+     "de": 31,
+     "a": 34,
+     "nom": "Chasseurs de primes"
+    },
+    {
+     "de": 35,
+     "a": 42,
+     "nom": "Pèlerins"
+    },
+    {
+     "de": 43,
+     "a": 46,
+     "nom": "Colons sans terre"
+    },
+    {
+     "de": 51,
+     "a": 54,
+     "nom": "Gens d'armes d'un seigneur"
+    },
+    {
+     "de": 55,
+     "a": 56,
+     "nom": "Fouilleurs de ruines"
+    },
+    {
+     "de": 61,
+     "a": 62,
+     "nom": "Bateliers"
+    },
+    {
+     "de": 63,
+     "a": 64,
+     "nom": "Esclavagistes"
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "nom": "Saltimbanques"
+    }
+   ]
+  },
+  "lieu": {
+   "titre": "Lieu du bourg",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 12,
+     "nom": "Auberge"
+    },
+    {
+     "de": 13,
+     "a": 14,
+     "nom": "Taverne"
+    },
+    {
+     "de": 15,
+     "a": 16,
+     "nom": "Forge"
+    },
+    {
+     "de": 21,
+     "a": 22,
+     "nom": "Puits couvert"
+    },
+    {
+     "de": 23,
+     "a": 24,
+     "nom": "Halle aux grains"
+    },
+    {
+     "de": 25,
+     "a": 26,
+     "nom": "Lavoir"
+    },
+    {
+     "de": 31,
+     "a": 31,
+     "nom": "Temple"
+    },
+    {
+     "de": 32,
+     "a": 32,
+     "nom": "Petit sanctuaire"
+    },
+    {
+     "de": 33,
+     "a": 34,
+     "nom": "Moulin à eau"
+    },
+    {
+     "de": 35,
+     "a": 35,
+     "nom": "Tannerie"
+    },
+    {
+     "de": 36,
+     "a": 36,
+     "nom": "Potier"
+    },
+    {
+     "de": 41,
+     "a": 42,
+     "nom": "Écurie"
+    },
+    {
+     "de": 43,
+     "a": 44,
+     "nom": "Corps de garde"
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "Tour de guet"
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "Palissade"
+    },
+    {
+     "de": 51,
+     "a": 52,
+     "nom": "Four commun"
+    },
+    {
+     "de": 53,
+     "a": 53,
+     "nom": "Herboriste"
+    },
+    {
+     "de": 54,
+     "a": 54,
+     "nom": "Charron"
+    },
+    {
+     "de": 55,
+     "a": 55,
+     "nom": "Tisserand"
+    },
+    {
+     "de": 56,
+     "a": 56,
+     "nom": "Scierie"
+    },
+    {
+     "de": 61,
+     "a": 61,
+     "nom": "Maison du conseil"
+    },
+    {
+     "de": 62,
+     "a": 62,
+     "nom": "Cimetière clos"
+    },
+    {
+     "de": 63,
+     "a": 63,
+     "nom": "Gué ou pont"
+    },
+    {
+     "de": 64,
+     "a": 64,
+     "nom": "Comptoir de marchand"
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "Prison"
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "Ruine habitée"
+    }
+   ]
+  },
+  "lieu_taille": {
+   "titre": "Taille d'un lieu",
+   "groupe": "Le bourg",
+   "des": "d6",
+   "lignes": [
+    {
+     "de": 1,
+     "a": 1,
+     "nom": "Réduit",
+     "texte": "On s'y cogne la tête."
+    },
+    {
+     "de": 2,
+     "a": 2,
+     "nom": "Étroit",
+     "texte": "Trois personnes et c'est plein."
+    },
+    {
+     "de": 3,
+     "a": 4,
+     "nom": "Convenable",
+     "texte": "Ce qu'il faut, sans plus."
+    },
+    {
+     "de": 5,
+     "a": 5,
+     "nom": "Vaste",
+     "texte": "On y tient à l'aise."
+    },
+    {
+     "de": 6,
+     "a": 6,
+     "nom": "Démesuré",
+     "texte": "Bâti pour un bourg deux fois plus grand."
+    }
+   ]
+  },
+  "lieu_etat": {
+   "titre": "État d'un lieu",
+   "groupe": "Le bourg",
+   "des": "d6",
+   "lignes": [
+    {
+     "de": 1,
+     "a": 1,
+     "nom": "Croulant",
+     "texte": "Il tient par habitude."
+    },
+    {
+     "de": 2,
+     "a": 2,
+     "nom": "Usé",
+     "texte": "Des planches clouées sur d'autres planches."
+    },
+    {
+     "de": 3,
+     "a": 4,
+     "nom": "Correct",
+     "texte": "Balayé, réparé, fermé la nuit."
+    },
+    {
+     "de": 5,
+     "a": 5,
+     "nom": "Soigné",
+     "texte": "On sent la fierté du propriétaire."
+    },
+    {
+     "de": 6,
+     "a": 6,
+     "nom": "Splendide",
+     "texte": "D'où vient l'argent ?"
+    }
+   ]
+  },
+  "service": {
+   "titre": "Qualité du service",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 14,
+     "nom": "Lamentable",
+     "texte": "Vous dérangez, et on vous le dit."
+    },
+    {
+     "de": 15,
+     "a": 26,
+     "nom": "Brouillon",
+     "texte": "De la bonne volonté, peu de résultats."
+    },
+    {
+     "de": 31,
+     "a": 52,
+     "nom": "Honnête",
+     "texte": "Le travail est fait."
+    },
+    {
+     "de": 53,
+     "a": 63,
+     "nom": "Habile",
+     "texte": "On sent le métier."
+    },
+    {
+     "de": 64,
+     "a": 66,
+     "nom": "Admirable",
+     "texte": "On en parle à trois jours de marche."
+    }
+   ]
+  },
+  "rentabilite": {
+   "titre": "Rentabilité ou rendement",
+   "groupe": "Le bourg",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 14,
+     "nom": "À sec"
+    },
+    {
+     "de": 15,
+     "a": 26,
+     "nom": "Pauvre"
+    },
+    {
+     "de": 31,
+     "a": 52,
+     "nom": "Suffisant"
+    },
+    {
+     "de": 53,
+     "a": 63,
+     "nom": "Généreux"
+    },
+    {
+     "de": 64,
+     "a": 66,
+     "nom": "Florissant"
+    }
+   ]
+  },
+  "tranche_age": {
+   "titre": "Âge",
+   "groupe": "Les habitants",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 12,
+     "nom": "Enfant"
+    },
+    {
+     "de": 13,
+     "a": 32,
+     "nom": "Jeune"
+    },
+    {
+     "de": 33,
+     "a": 54,
+     "nom": "Dans la force de l'âge"
+    },
+    {
+     "de": 55,
+     "a": 64,
+     "nom": "Grisonnant"
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "nom": "Vénérable"
+    }
+   ]
+  },
+  "attribut": {
+   "titre": "Valeur d'un attribut",
+   "groupe": "Les habitants",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 13,
+     "nom": "Faible",
+     "valeur": 1
+    },
+    {
+     "de": 14,
+     "a": 31,
+     "nom": "Ordinaire",
+     "valeur": 2
+    },
+    {
+     "de": 32,
+     "a": 54,
+     "nom": "Solide",
+     "valeur": 3
+    },
+    {
+     "de": 55,
+     "a": 64,
+     "nom": "Fort",
+     "valeur": 4
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "nom": "Hors du commun",
+     "valeur": 5
+    }
+   ],
+   "note": "Un jet par attribut. Le peuple et le métier ajoutent chacun 1 point."
+  },
+  "peuple": {
+   "titre": "Peuple",
+   "groupe": "Les habitants",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 23,
+     "nom": "Humain aulnois",
+     "bonus": "Empathie",
+     "noms": "aulnois"
+    },
+    {
+     "de": 24,
+     "a": 34,
+     "nom": "Humain ailander",
+     "bonus": "Empathie",
+     "noms": "ailander"
+    },
+    {
+     "de": 35,
+     "a": 42,
+     "nom": "Humain aslène",
+     "bonus": "Empathie",
+     "noms": "aslene"
+    },
+    {
+     "de": 43,
+     "a": 44,
+     "nom": "Demi-elfe bourgeon",
+     "bonus": "Esprit",
+     "noms": "elfe"
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "Demi-elfe rameau",
+     "bonus": "Esprit",
+     "noms": "elfe"
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "Elfe",
+     "bonus": "Agilité",
+     "noms": "elfe"
+    },
+    {
+     "de": 51,
+     "a": 54,
+     "nom": "Nain",
+     "bonus": "Force",
+     "noms": "nain"
+    },
+    {
+     "de": 55,
+     "a": 56,
+     "nom": "Halfelin",
+     "bonus": "Empathie",
+     "noms": "halfelin"
+    },
+    {
+     "de": 61,
+     "a": 62,
+     "nom": "Gobelin",
+     "bonus": "Agilité",
+     "noms": "gobelin"
+    },
+    {
+     "de": 63,
+     "a": 64,
+     "nom": "Orque",
+     "bonus": "Force",
+     "noms": "orque"
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "Lycan",
+     "bonus": "Agilité",
+     "noms": "lycan"
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "Ogre",
+     "bonus": "Force",
+     "noms": "orque"
+    }
+   ]
+  },
+  "metier": {
+   "titre": "Métier",
+   "groupe": "Les habitants",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 11,
+     "nom": "Berger",
+     "attribut": "Empathie",
+     "c1": "Dressage",
+     "c2": "Survie",
+     "c3": "Perception"
+    },
+    {
+     "de": 12,
+     "a": 12,
+     "nom": "Laboureur",
+     "attribut": "Force",
+     "c1": "Endurance",
+     "c2": "Dressage",
+     "c3": "Survie"
+    },
+    {
+     "de": 13,
+     "a": 13,
+     "nom": "Passeur",
+     "attribut": "Force",
+     "c1": "Vigueur",
+     "c2": "Perception",
+     "c3": "Manipulation"
+    },
+    {
+     "de": 14,
+     "a": 14,
+     "nom": "Aubergiste",
+     "attribut": "Empathie",
+     "c1": "Manipulation",
+     "c2": "Intuition",
+     "c3": "Représentation"
+    },
+    {
+     "de": 15,
+     "a": 15,
+     "nom": "Forgeron",
+     "attribut": "Force",
+     "c1": "Artisanat",
+     "c2": "Vigueur",
+     "c3": "Érudition"
+    },
+    {
+     "de": 16,
+     "a": 16,
+     "nom": "Charron",
+     "attribut": "Force",
+     "c1": "Artisanat",
+     "c2": "Dextérité",
+     "c3": "Endurance"
+    },
+    {
+     "de": 21,
+     "a": 21,
+     "nom": "Tanneur",
+     "attribut": "Force",
+     "c1": "Artisanat",
+     "c2": "Endurance",
+     "c3": "Survie"
+    },
+    {
+     "de": 22,
+     "a": 22,
+     "nom": "Tisserand",
+     "attribut": "Agilité",
+     "c1": "Dextérité",
+     "c2": "Artisanat",
+     "c3": "Intuition"
+    },
+    {
+     "de": 23,
+     "a": 23,
+     "nom": "Potier",
+     "attribut": "Agilité",
+     "c1": "Artisanat",
+     "c2": "Dextérité",
+     "c3": "Manipulation"
+    },
+    {
+     "de": 24,
+     "a": 24,
+     "nom": "Herboriste",
+     "attribut": "Esprit",
+     "c1": "Soins",
+     "c2": "Érudition",
+     "c3": "Survie"
+    },
+    {
+     "de": 25,
+     "a": 25,
+     "nom": "Sage-femme",
+     "attribut": "Empathie",
+     "c1": "Soins",
+     "c2": "Intuition",
+     "c3": "Manipulation"
+    },
+    {
+     "de": 26,
+     "a": 26,
+     "nom": "Fossoyeur",
+     "attribut": "Force",
+     "c1": "Endurance",
+     "c2": "Érudition",
+     "c3": "Vigueur"
+    },
+    {
+     "de": 31,
+     "a": 31,
+     "nom": "Trappeur",
+     "attribut": "Agilité",
+     "c1": "Survie",
+     "c2": "Tir",
+     "c3": "Furtivité"
+    },
+    {
+     "de": 32,
+     "a": 32,
+     "nom": "Braconnier",
+     "attribut": "Agilité",
+     "c1": "Furtivité",
+     "c2": "Tir",
+     "c3": "Survie"
+    },
+    {
+     "de": 33,
+     "a": 33,
+     "nom": "Garde du bourg",
+     "attribut": "Force",
+     "c1": "Mêlée",
+     "c2": "Perception",
+     "c3": "Intuition"
+    },
+    {
+     "de": 34,
+     "a": 34,
+     "nom": "Guetteur",
+     "attribut": "Esprit",
+     "c1": "Perception",
+     "c2": "Tir",
+     "c3": "Endurance"
+    },
+    {
+     "de": 35,
+     "a": 35,
+     "nom": "Vétéran",
+     "attribut": "Force",
+     "c1": "Mêlée",
+     "c2": "Endurance",
+     "c3": "Intuition"
+    },
+    {
+     "de": 36,
+     "a": 36,
+     "nom": "Mercenaire",
+     "attribut": "Force",
+     "c1": "Mêlée",
+     "c2": "Souplesse",
+     "c3": "Manipulation"
+    },
+    {
+     "de": 41,
+     "a": 41,
+     "nom": "Colporteur",
+     "attribut": "Empathie",
+     "c1": "Manipulation",
+     "c2": "Perception",
+     "c3": "Survie"
+    },
+    {
+     "de": 42,
+     "a": 42,
+     "nom": "Usurier",
+     "attribut": "Esprit",
+     "c1": "Intuition",
+     "c2": "Manipulation",
+     "c3": "Érudition"
+    },
+    {
+     "de": 43,
+     "a": 43,
+     "nom": "Scribe",
+     "attribut": "Esprit",
+     "c1": "Érudition",
+     "c2": "Dextérité",
+     "c3": "Intuition"
+    },
+    {
+     "de": 44,
+     "a": 44,
+     "nom": "Prêtre",
+     "attribut": "Empathie",
+     "c1": "Érudition",
+     "c2": "Représentation",
+     "c3": "Manipulation"
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "Ermite",
+     "attribut": "Esprit",
+     "c1": "Survie",
+     "c2": "Érudition",
+     "c3": "Soins"
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "Conteur",
+     "attribut": "Empathie",
+     "c1": "Représentation",
+     "c2": "Érudition",
+     "c3": "Manipulation"
+    },
+    {
+     "de": 51,
+     "a": 51,
+     "nom": "Joueur de dés",
+     "attribut": "Agilité",
+     "c1": "Dextérité",
+     "c2": "Intuition",
+     "c3": "Manipulation"
+    },
+    {
+     "de": 52,
+     "a": 52,
+     "nom": "Tire-laine",
+     "attribut": "Agilité",
+     "c1": "Dextérité",
+     "c2": "Furtivité",
+     "c3": "Souplesse"
+    },
+    {
+     "de": 53,
+     "a": 53,
+     "nom": "Contrebandier",
+     "attribut": "Esprit",
+     "c1": "Furtivité",
+     "c2": "Manipulation",
+     "c3": "Perception"
+    },
+    {
+     "de": 54,
+     "a": 54,
+     "nom": "Palefrenier",
+     "attribut": "Empathie",
+     "c1": "Dressage",
+     "c2": "Vigueur",
+     "c3": "Perception"
+    },
+    {
+     "de": 55,
+     "a": 55,
+     "nom": "Maçon",
+     "attribut": "Force",
+     "c1": "Artisanat",
+     "c2": "Vigueur",
+     "c3": "Endurance"
+    },
+    {
+     "de": 56,
+     "a": 56,
+     "nom": "Charbonnier",
+     "attribut": "Force",
+     "c1": "Endurance",
+     "c2": "Survie",
+     "c3": "Artisanat"
+    },
+    {
+     "de": 61,
+     "a": 61,
+     "nom": "Brasseur",
+     "attribut": "Esprit",
+     "c1": "Artisanat",
+     "c2": "Érudition",
+     "c3": "Manipulation"
+    },
+    {
+     "de": 62,
+     "a": 62,
+     "nom": "Boucher",
+     "attribut": "Force",
+     "c1": "Dextérité",
+     "c2": "Vigueur",
+     "c3": "Mêlée"
+    },
+    {
+     "de": 63,
+     "a": 63,
+     "nom": "Batelier",
+     "attribut": "Agilité",
+     "c1": "Souplesse",
+     "c2": "Vigueur",
+     "c3": "Survie"
+    },
+    {
+     "de": 64,
+     "a": 64,
+     "nom": "Collecteur",
+     "attribut": "Esprit",
+     "c1": "Intuition",
+     "c2": "Mêlée",
+     "c3": "Érudition"
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "Sorcier caché",
+     "attribut": "Esprit",
+     "c1": "Érudition",
+     "c2": "Intuition",
+     "c3": "Furtivité"
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "Notable",
+     "attribut": "Empathie",
+     "c1": "Manipulation",
+     "c2": "Érudition",
+     "c3": "Représentation"
+    }
+   ]
+  },
+  "experience": {
+   "titre": "Expérience du métier",
+   "groupe": "Les habitants",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 24,
+     "nom": "Apprenti",
+     "valeur": 1,
+     "reputation": 0
+    },
+    {
+     "de": 25,
+     "a": 44,
+     "nom": "Confirmé",
+     "valeur": 2,
+     "reputation": 1
+    },
+    {
+     "de": 45,
+     "a": 56,
+     "nom": "Rompu au métier",
+     "valeur": 3,
+     "reputation": 2
+    },
+    {
+     "de": 61,
+     "a": 64,
+     "nom": "Maître",
+     "valeur": 4,
+     "reputation": 3
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "nom": "Sans égal",
+     "valeur": 5,
+     "reputation": 4
+    }
+   ],
+   "note": "1re compétence : la valeur indiquée ; 2e : 1 de moins ; 3e : 2 de moins."
+  },
+  "experience_autre": {
+   "titre": "Expérience hors du métier",
+   "groupe": "Les habitants",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 32,
+     "nom": "Aucune",
+     "valeur": 0
+    },
+    {
+     "de": 33,
+     "a": 46,
+     "nom": "Quelques notions",
+     "valeur": 1
+    },
+    {
+     "de": 51,
+     "a": 56,
+     "nom": "Débrouillard",
+     "valeur": 2
+    },
+    {
+     "de": 61,
+     "a": 64,
+     "nom": "Doué",
+     "valeur": 3
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "nom": "Un vrai second métier",
+     "valeur": 4
+    }
+   ]
+  },
+  "reputation": {
+   "titre": "Réputation",
+   "groupe": "Les habitants",
+   "des": "d6+",
+   "lignes": [
+    {
+     "de": 1,
+     "a": 3,
+     "nom": "Un visage dans la foule",
+     "valeur": 0
+    },
+    {
+     "de": 4,
+     "a": 4,
+     "nom": "Connu de ses voisins",
+     "valeur": 1
+    },
+    {
+     "de": 5,
+     "a": 5,
+     "nom": "Connu dans le bourg",
+     "valeur": 2
+    },
+    {
+     "de": 6,
+     "a": 6,
+     "nom": "On demande son avis",
+     "valeur": 3
+    },
+    {
+     "de": 7,
+     "a": 7,
+     "nom": "Connu des bourgs voisins",
+     "valeur": 4
+    },
+    {
+     "de": 8,
+     "a": 8,
+     "nom": "Connu dans la région",
+     "valeur": 5
+    },
+    {
+     "de": 9,
+     "a": 10,
+     "nom": "Son nom voyage sans lui",
+     "valeur": 6
+    }
+   ],
+   "note": "Un D6, plus le bonus de l'expérience."
+  },
+  "but": {
+   "titre": "Objectif",
+   "groupe": "Les habitants",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 12,
+     "nom": "Pour retrouver quelqu'un qui est parti"
+    },
+    {
+     "de": 13,
+     "a": 14,
+     "nom": "Pour quitter ce bourg avant l'hiver"
+    },
+    {
+     "de": 15,
+     "a": 16,
+     "nom": "Pour que son nom reste sur une pierre"
+    },
+    {
+     "de": 21,
+     "a": 22,
+     "nom": "Pour racheter la terre de ses parents"
+    },
+    {
+     "de": 23,
+     "a": 24,
+     "nom": "Pour cacher ce qu'il ou elle a fait"
+    },
+    {
+     "de": 25,
+     "a": 26,
+     "nom": "Pour marier ses enfants mieux que soi"
+    },
+    {
+     "de": 31,
+     "a": 32,
+     "nom": "Pour prendre la place du chef"
+    },
+    {
+     "de": 33,
+     "a": 34,
+     "nom": "Pour ne plus jamais avoir faim"
+    },
+    {
+     "de": 35,
+     "a": 36,
+     "nom": "Pour convertir ses voisins ({culte})"
+    },
+    {
+     "de": 41,
+     "a": 42,
+     "nom": "Pour voir la mer une fois"
+    },
+    {
+     "de": 43,
+     "a": 44,
+     "nom": "Pour faire payer un vieil affront"
+    },
+    {
+     "de": 45,
+     "a": 46,
+     "nom": "Pour finir l'ouvrage de son maître"
+    },
+    {
+     "de": 51,
+     "a": 52,
+     "nom": "Pour protéger un secret de famille"
+    },
+    {
+     "de": 53,
+     "a": 54,
+     "nom": "Pour rembourser une dette dangereuse ({groupe})"
+    },
+    {
+     "de": 55,
+     "a": 56,
+     "nom": "Pour prouver que la légende est vraie"
+    },
+    {
+     "de": 61,
+     "a": 62,
+     "nom": "Pour gagner le cœur de quelqu'un ({metier})"
+    },
+    {
+     "de": 63,
+     "a": 64,
+     "nom": "Pour que la Brume ne revienne jamais"
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "nom": "Pour qu'on lui fiche la paix"
+    }
+   ]
+  },
+  "moyen": {
+   "titre": "Méthode",
+   "groupe": "Les habitants",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 12,
+     "nom": "flatte tous ceux qui passent."
+    },
+    {
+     "de": 13,
+     "a": 14,
+     "nom": "note tout dans un petit carnet."
+    },
+    {
+     "de": 15,
+     "a": 16,
+     "nom": "vole un peu, jamais beaucoup."
+    },
+    {
+     "de": 21,
+     "a": 22,
+     "nom": "travaille jusqu'à tomber."
+    },
+    {
+     "de": 23,
+     "a": 24,
+     "nom": "fait courir des rumeurs."
+    },
+    {
+     "de": 25,
+     "a": 26,
+     "nom": "prie, et attend un signe."
+    },
+    {
+     "de": 31,
+     "a": 32,
+     "nom": "engage des étrangers pour les sales besognes."
+    },
+    {
+     "de": 33,
+     "a": 34,
+     "nom": "ment sans rougir."
+    },
+    {
+     "de": 35,
+     "a": 36,
+     "nom": "se prive de tout."
+    },
+    {
+     "de": 41,
+     "a": 42,
+     "nom": "rend service, et garde le compte."
+    },
+    {
+     "de": 43,
+     "a": 44,
+     "nom": "creuse la nuit, là où personne ne va."
+    },
+    {
+     "de": 45,
+     "a": 46,
+     "nom": "cherche des alliés chez un autre peuple ({peuple})."
+    },
+    {
+     "de": 51,
+     "a": 52,
+     "nom": "menace d'abord, réfléchit ensuite."
+    },
+    {
+     "de": 53,
+     "a": 54,
+     "nom": "demande conseil aux morts."
+    },
+    {
+     "de": 55,
+     "a": 56,
+     "nom": "joue ses économies aux dés."
+    },
+    {
+     "de": 61,
+     "a": 62,
+     "nom": "apprend un métier en cachette ({metier})."
+    },
+    {
+     "de": 63,
+     "a": 64,
+     "nom": "attend que les autres se trompent."
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "nom": "dit la vérité, même quand elle blesse."
+    }
+   ]
+  },
+  "richesse": {
+   "titre": "Richesse",
+   "groupe": "Les habitants",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 14,
+     "nom": "Doit de l'argent à tout le monde",
+     "mod": -2
+    },
+    {
+     "de": 15,
+     "a": 26,
+     "nom": "Tire le diable par la queue",
+     "mod": -1
+    },
+    {
+     "de": 31,
+     "a": 53,
+     "nom": "Mange à sa faim",
+     "mod": 0
+    },
+    {
+     "de": 54,
+     "a": 64,
+     "nom": "A de quoi voir venir",
+     "mod": 1
+    },
+    {
+     "de": 65,
+     "a": 66,
+     "nom": "Ne compte plus",
+     "mod": 2
+    }
+   ]
+  },
+  "equipement": {
+   "titre": "Équipement",
+   "groupe": "Les habitants",
+   "des": "d6+",
+   "lignes": [
+    {
+     "de": 0,
+     "a": 1,
+     "nom": "Mains nues",
+     "arme": 0,
+     "armure": "Habits de tous les jours",
+     "protection": 0
+    },
+    {
+     "de": 2,
+     "a": 3,
+     "nom": "Couteau ou bâton",
+     "arme": 1,
+     "armure": "Veste épaisse",
+     "protection": 1
+    },
+    {
+     "de": 4,
+     "a": 4,
+     "nom": "Arme courante",
+     "arme": 1,
+     "armure": "Cuir",
+     "protection": 2
+    },
+    {
+     "de": 5,
+     "a": 5,
+     "nom": "Arme de soldat",
+     "arme": 2,
+     "armure": "Cuir clouté",
+     "protection": 3
+    },
+    {
+     "de": 6,
+     "a": 6,
+     "nom": "Belle arme",
+     "arme": 2,
+     "armure": "Mailles",
+     "protection": 6
+    },
+    {
+     "de": 7,
+     "a": 7,
+     "nom": "Arme de maître",
+     "arme": 3,
+     "armure": "Mailles et casque",
+     "protection": 7
+    }
+   ],
+   "note": "Un D6 pour l'arme, un D6 pour l'armure, plus le modificateur de richesse."
+  },
+  "situ_cause": {
+   "titre": "Situation : la cause",
+   "groupe": "Situations et événements",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 11,
+     "nom": "Un cercueil livré à la mauvaise adresse"
+    },
+    {
+     "de": 12,
+     "a": 12,
+     "nom": "Le puits qui chante la nuit"
+    },
+    {
+     "de": 13,
+     "a": 13,
+     "nom": "Un collecteur retrouvé ligoté"
+    },
+    {
+     "de": 14,
+     "a": 14,
+     "nom": "La fille du chef et son promis"
+    },
+    {
+     "de": 15,
+     "a": 15,
+     "nom": "Une charrette pleine de masques"
+    },
+    {
+     "de": 16,
+     "a": 16,
+     "nom": "Le vieux qui parle aux arbres"
+    },
+    {
+     "de": 21,
+     "a": 21,
+     "nom": "Un faux aventurier"
+    },
+    {
+     "de": 22,
+     "a": 22,
+     "nom": "La clé que tout le monde cherche"
+    },
+    {
+     "de": 23,
+     "a": 23,
+     "nom": "Un camp installé sous les murs ({groupe})"
+    },
+    {
+     "de": 24,
+     "a": 24,
+     "nom": "Le chien d'un mort"
+    },
+    {
+     "de": 25,
+     "a": 25,
+     "nom": "Un prêche de trop ({culte})"
+    },
+    {
+     "de": 26,
+     "a": 26,
+     "nom": "La lettre ouverte par erreur"
+    },
+    {
+     "de": 31,
+     "a": 31,
+     "nom": "Un enfant qui dessine des démons"
+    },
+    {
+     "de": 32,
+     "a": 32,
+     "nom": "La dernière barrique de l'année"
+    },
+    {
+     "de": 33,
+     "a": 33,
+     "nom": "Un étranger qui paie en or ancien"
+    },
+    {
+     "de": 34,
+     "a": 34,
+     "nom": "Une trace de pas trop grande ({monstre})"
+    },
+    {
+     "de": 35,
+     "a": 35,
+     "nom": "Le procès de demain"
+    },
+    {
+     "de": 36,
+     "a": 36,
+     "nom": "Une cave plus longue que la maison"
+    },
+    {
+     "de": 41,
+     "a": 41,
+     "nom": "Le serment d'un ivrogne"
+    },
+    {
+     "de": 42,
+     "a": 42,
+     "nom": "Un marché conclu avec l'ennemi ({peuple})"
+    },
+    {
+     "de": 43,
+     "a": 43,
+     "nom": "La cloche fêlée"
+    },
+    {
+     "de": 44,
+     "a": 44,
+     "nom": "Une maladie des chevaux"
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "Le testament d'un avare"
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "Un pont dont personne ne paie les réparations"
+    },
+    {
+     "de": 51,
+     "a": 51,
+     "nom": "Une épée plantée devant l'auberge"
+    },
+    {
+     "de": 52,
+     "a": 52,
+     "nom": "Le retour d'un banni"
+    },
+    {
+     "de": 53,
+     "a": 53,
+     "nom": "Un œuf trouvé dans la mine"
+    },
+    {
+     "de": 54,
+     "a": 54,
+     "nom": "Une promesse de mariage faite deux fois"
+    },
+    {
+     "de": 55,
+     "a": 55,
+     "nom": "Le jeu de dés du conseil"
+    },
+    {
+     "de": 56,
+     "a": 56,
+     "nom": "Un spectre qui réclame son dû"
+    },
+    {
+     "de": 61,
+     "a": 61,
+     "nom": "La disparition du guérisseur"
+    },
+    {
+     "de": 62,
+     "a": 62,
+     "nom": "Une carte cousue dans un manteau"
+    },
+    {
+     "de": 63,
+     "a": 63,
+     "nom": "Le silence d'un village voisin"
+    },
+    {
+     "de": 64,
+     "a": 64,
+     "nom": "Un concours truqué"
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "Une bête en cage ({monstre})"
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "La boue rouge du chemin"
+    }
+   ],
+   "note": "Table maison."
+  },
+  "situ_portee": {
+   "titre": "Situation : ce que ça change",
+   "groupe": "Situations et événements",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 11,
+     "nom": "met deux familles à couteaux tirés."
+    },
+    {
+     "de": 12,
+     "a": 12,
+     "nom": "empêche tout le monde de dormir."
+    },
+    {
+     "de": 13,
+     "a": 13,
+     "nom": "vaut une petite fortune à qui saura se taire."
+    },
+    {
+     "de": 14,
+     "a": 14,
+     "nom": "fait trembler le chef."
+    },
+    {
+     "de": 15,
+     "a": 15,
+     "nom": "attire les curieux de loin."
+    },
+    {
+     "de": 16,
+     "a": 16,
+     "nom": "cache une affaire bien plus grave."
+    },
+    {
+     "de": 21,
+     "a": 21,
+     "nom": "donne des idées à un voleur."
+    },
+    {
+     "de": 22,
+     "a": 22,
+     "nom": "oblige à choisir un camp avant la nuit."
+    },
+    {
+     "de": 23,
+     "a": 23,
+     "nom": "réveille quelque chose sous le bourg ({monstre})."
+    },
+    {
+     "de": 24,
+     "a": 24,
+     "nom": "vide les rues dès le crépuscule."
+    },
+    {
+     "de": 25,
+     "a": 25,
+     "nom": "sert les plans de quelqu'un ({personnage})."
+    },
+    {
+     "de": 26,
+     "a": 26,
+     "nom": "a déjà coûté un doigt à un curieux."
+    },
+    {
+     "de": 31,
+     "a": 31,
+     "nom": "fait rire tout le monde, sauf un."
+    },
+    {
+     "de": 32,
+     "a": 32,
+     "nom": "bloque la seule route."
+    },
+    {
+     "de": 33,
+     "a": 33,
+     "nom": "met un innocent en danger."
+    },
+    {
+     "de": 34,
+     "a": 34,
+     "nom": "rend fou celui qui s'en approche."
+    },
+    {
+     "de": 35,
+     "a": 35,
+     "nom": "intéresse beaucoup les prêtres ({culte})."
+    },
+    {
+     "de": 36,
+     "a": 36,
+     "nom": "fait monter les prix d'heure en heure."
+    },
+    {
+     "de": 41,
+     "a": 41,
+     "nom": "n'est pas ce qu'on raconte."
+    },
+    {
+     "de": 42,
+     "a": 42,
+     "nom": "ravive une peur d'enfant."
+    },
+    {
+     "de": 43,
+     "a": 43,
+     "nom": "divise le conseil en deux moitiés égales."
+    },
+    {
+     "de": 44,
+     "a": 44,
+     "nom": "a fait partir le garde le plus honnête."
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "réclame des mains solides, et vite."
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "promet une récompense que personne ne peut payer."
+    },
+    {
+     "de": 51,
+     "a": 51,
+     "nom": "rappelle une histoire que les anciens refusent de dire."
+    },
+    {
+     "de": 52,
+     "a": 52,
+     "nom": "a fait un mort, et ce n'est pas le dernier."
+    },
+    {
+     "de": 53,
+     "a": 53,
+     "nom": "arrange trop de monde pour être un hasard."
+    },
+    {
+     "de": 54,
+     "a": 54,
+     "nom": "fait venir une troupe armée ({groupe})."
+    },
+    {
+     "de": 55,
+     "a": 55,
+     "nom": "prive le bourg d'eau."
+    },
+    {
+     "de": 56,
+     "a": 56,
+     "nom": "donne à un lâche l'occasion d'être brave."
+    },
+    {
+     "de": 61,
+     "a": 61,
+     "nom": "transforme une fête en veillée d'armes."
+    },
+    {
+     "de": 62,
+     "a": 62,
+     "nom": "pousse un ami à mentir."
+    },
+    {
+     "de": 63,
+     "a": 63,
+     "nom": "se réglera au lever du jour, d'une façon ou d'une autre."
+    },
+    {
+     "de": 64,
+     "a": 64,
+     "nom": "laisse une odeur de soufre."
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "fait croire au retour de la Brume."
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "pourrait sauver le bourg, si quelqu'un comprenait."
+    }
+   ],
+   "note": "Table maison."
+  },
+  "element": {
+   "titre": "Éléments d'un événement",
+   "groupe": "Situations et événements",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 24,
+     "table": "circonstance"
+    },
+    {
+     "de": 25,
+     "a": 33,
+     "table": "metier"
+    },
+    {
+     "de": 34,
+     "a": 36,
+     "table": "culte"
+    },
+    {
+     "de": 41,
+     "a": 44,
+     "table": "groupe"
+    },
+    {
+     "de": 45,
+     "a": 46,
+     "table": "monstre"
+    },
+    {
+     "de": 51,
+     "a": 54,
+     "table": "lieu"
+    },
+    {
+     "de": 55,
+     "a": 66,
+     "table": "action"
+    }
+   ],
+   "note": "Quatre jets : reliez les morceaux dans l'ordre que vous voulez."
+  },
+  "circonstance": {
+   "titre": "Circonstance",
+   "groupe": "Situations et événements",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 11,
+     "nom": "Jour de marché"
+    },
+    {
+     "de": 12,
+     "a": 12,
+     "nom": "Enterrement"
+    },
+    {
+     "de": 13,
+     "a": 13,
+     "nom": "Orage de grêle"
+    },
+    {
+     "de": 14,
+     "a": 14,
+     "nom": "Coupure du pont"
+    },
+    {
+     "de": 15,
+     "a": 15,
+     "nom": "Naissance attendue"
+    },
+    {
+     "de": 16,
+     "a": 16,
+     "nom": "Relève de la garde"
+    },
+    {
+     "de": 21,
+     "a": 21,
+     "nom": "Chaleur écrasante"
+    },
+    {
+     "de": 22,
+     "a": 22,
+     "nom": "Vente aux enchères"
+    },
+    {
+     "de": 23,
+     "a": 23,
+     "nom": "Partie de dés qui dure"
+    },
+    {
+     "de": 24,
+     "a": 24,
+     "nom": "Fuite du bétail"
+    },
+    {
+     "de": 25,
+     "a": 25,
+     "nom": "Répétition d'un chœur"
+    },
+    {
+     "de": 26,
+     "a": 26,
+     "nom": "Chantier en cours"
+    },
+    {
+     "de": 31,
+     "a": 31,
+     "nom": "Brouillard épais"
+    },
+    {
+     "de": 32,
+     "a": 32,
+     "nom": "Arrivée d'une caravane"
+    },
+    {
+     "de": 33,
+     "a": 33,
+     "nom": "Jugement public"
+    },
+    {
+     "de": 34,
+     "a": 34,
+     "nom": "Veillée au coin du feu"
+    },
+    {
+     "de": 35,
+     "a": 35,
+     "nom": "Fumée à l'horizon"
+    },
+    {
+     "de": 36,
+     "a": 36,
+     "nom": "Dispute de voisins"
+    },
+    {
+     "de": 41,
+     "a": 41,
+     "nom": "Nuit sans lune"
+    },
+    {
+     "de": 42,
+     "a": 42,
+     "nom": "Banquet trop arrosé"
+    },
+    {
+     "de": 43,
+     "a": 43,
+     "nom": "Toit effondré"
+    },
+    {
+     "de": 44,
+     "a": 44,
+     "nom": "Chasse organisée"
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "Repas partagé avec des étrangers"
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "Alarme sonnée par erreur"
+    },
+    {
+     "de": 51,
+     "a": 51,
+     "nom": "Première neige"
+    },
+    {
+     "de": 52,
+     "a": 52,
+     "nom": "Passage d'un messager épuisé"
+    },
+    {
+     "de": 53,
+     "a": 53,
+     "nom": "Pesée des impôts"
+    },
+    {
+     "de": 54,
+     "a": 54,
+     "nom": "Baignade au gué"
+    },
+    {
+     "de": 55,
+     "a": 55,
+     "nom": "Odeur de brûlé"
+    },
+    {
+     "de": 56,
+     "a": 56,
+     "nom": "Volée de corbeaux"
+    },
+    {
+     "de": 61,
+     "a": 61,
+     "nom": "Lecture d'une loi nouvelle"
+    },
+    {
+     "de": 62,
+     "a": 62,
+     "nom": "Lutte amicale"
+    },
+    {
+     "de": 63,
+     "a": 63,
+     "nom": "Cave inondée"
+    },
+    {
+     "de": 64,
+     "a": 64,
+     "nom": "Réconciliation"
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "Porte trouvée ouverte"
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "Silence soudain"
+    }
+   ],
+   "note": "Table maison."
+  },
+  "action": {
+   "titre": "Action",
+   "groupe": "Situations et événements",
+   "des": "d66",
+   "lignes": [
+    {
+     "de": 11,
+     "a": 11,
+     "nom": "cacher"
+    },
+    {
+     "de": 12,
+     "a": 12,
+     "nom": "réclamer"
+    },
+    {
+     "de": 13,
+     "a": 13,
+     "nom": "guider"
+    },
+    {
+     "de": 14,
+     "a": 14,
+     "nom": "empoisonner"
+    },
+    {
+     "de": 15,
+     "a": 15,
+     "nom": "réparer"
+    },
+    {
+     "de": 16,
+     "a": 16,
+     "nom": "dénoncer"
+    },
+    {
+     "de": 21,
+     "a": 21,
+     "nom": "suivre"
+    },
+    {
+     "de": 22,
+     "a": 22,
+     "nom": "troquer"
+    },
+    {
+     "de": 23,
+     "a": 23,
+     "nom": "enterrer"
+    },
+    {
+     "de": 24,
+     "a": 24,
+     "nom": "séparer"
+    },
+    {
+     "de": 25,
+     "a": 25,
+     "nom": "soigner"
+    },
+    {
+     "de": 26,
+     "a": 26,
+     "nom": "jurer"
+    },
+    {
+     "de": 31,
+     "a": 31,
+     "nom": "brûler"
+    },
+    {
+     "de": 32,
+     "a": 32,
+     "nom": "supplier"
+    },
+    {
+     "de": 33,
+     "a": 33,
+     "nom": "échapper"
+    },
+    {
+     "de": 34,
+     "a": 34,
+     "nom": "réveiller"
+    },
+    {
+     "de": 35,
+     "a": 35,
+     "nom": "parier"
+    },
+    {
+     "de": 36,
+     "a": 36,
+     "nom": "protéger"
+    },
+    {
+     "de": 41,
+     "a": 41,
+     "nom": "mentir"
+    },
+    {
+     "de": 42,
+     "a": 42,
+     "nom": "nourrir"
+    },
+    {
+     "de": 43,
+     "a": 43,
+     "nom": "enfermer"
+    },
+    {
+     "de": 44,
+     "a": 44,
+     "nom": "retrouver"
+    },
+    {
+     "de": 45,
+     "a": 45,
+     "nom": "voler"
+    },
+    {
+     "de": 46,
+     "a": 46,
+     "nom": "pardonner"
+    },
+    {
+     "de": 51,
+     "a": 51,
+     "nom": "chanter"
+    },
+    {
+     "de": 52,
+     "a": 52,
+     "nom": "creuser"
+    },
+    {
+     "de": 53,
+     "a": 53,
+     "nom": "couper"
+    },
+    {
+     "de": 54,
+     "a": 54,
+     "nom": "rassurer"
+    },
+    {
+     "de": 55,
+     "a": 55,
+     "nom": "chasser"
+    },
+    {
+     "de": 56,
+     "a": 56,
+     "nom": "traduire"
+    },
+    {
+     "de": 61,
+     "a": 61,
+     "nom": "attendre"
+    },
+    {
+     "de": 62,
+     "a": 62,
+     "nom": "remplacer"
+    },
+    {
+     "de": 63,
+     "a": 63,
+     "nom": "avouer"
+    },
+    {
+     "de": 64,
+     "a": 64,
+     "nom": "briser"
+    },
+    {
+     "de": 65,
+     "a": 65,
+     "nom": "célébrer"
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "nom": "disparaître"
+    }
+   ],
+   "note": "Table maison."
+  },
+  "monstre": {
+   "titre": "Monstre",
+   "groupe": "Situations et événements",
+   "des": "hasard",
+   "lignes": [
+    {
+     "nom": "liane étrangleuse"
+    },
+    {
+     "nom": "fantôme"
+    },
+    {
+     "nom": "mort-vivant"
+    },
+    {
+     "nom": "minotaure"
+    },
+    {
+     "nom": "loup nocturne"
+    },
+    {
+     "nom": "ver des abysses"
+    },
+    {
+     "nom": "calmar géant"
+    },
+    {
+     "nom": "créature de sang"
+    },
+    {
+     "nom": "hydre"
+    },
+    {
+     "nom": "manticore"
+    },
+    {
+     "nom": "drakewyrm"
+    },
+    {
+     "nom": "démon"
+    },
+    {
+     "nom": "dragon"
+    },
+    {
+     "nom": "insectoïde"
+    },
+    {
+     "nom": "goule"
+    },
+    {
+     "nom": "troll"
+    }
+   ],
+   "note": "Simple tirage à parts égales parmi des créatures du Guide du MJ. Remplacez par votre table de rencontres si vous préférez."
+  },
+  "vicissitude": {
+   "titre": "Vicissitudes du mois",
+   "groupe": "Vicissitudes",
+   "des": "3d6",
+   "lignes": [
+    {
+     "de": -99,
+     "a": 3,
+     "nom": "Le mois noir",
+     "probleme": 1,
+     "pop": "-8d6",
+     "pire": "d4+1",
+     "etat": -1
+    },
+    {
+     "de": 4,
+     "a": 6,
+     "nom": "Tout va de travers",
+     "situation": 1,
+     "pop": "-3d6",
+     "pire": "d3"
+    },
+    {
+     "de": 7,
+     "a": 8,
+     "nom": "Mauvaise passe",
+     "pop": "-d6",
+     "pire": "1",
+     "suivant": -1
+    },
+    {
+     "de": 9,
+     "a": 12,
+     "nom": "Un mois comme les autres"
+    },
+    {
+     "de": 13,
+     "a": 14,
+     "nom": "Bon mois",
+     "pop": "d6",
+     "mieux": "1",
+     "suivant": 1
+    },
+    {
+     "de": 15,
+     "a": 17,
+     "nom": "Le vent tourne",
+     "lieux": "1",
+     "pop": "3d6",
+     "mieux": "d3"
+    },
+    {
+     "de": 18,
+     "a": 99,
+     "nom": "Le bourg grandit",
+     "lieux": "d3",
+     "pop": "8d6",
+     "mieux": "d4+1",
+     "etat": 1
+    }
+   ]
+  }
+ },
+ "ressources": [
+  {
+   "cle": "pature",
+   "titre": "Terres et pâtures",
+   "lieu": "Champs et prés",
+   "plages": [
+    {
+     "de": 11,
+     "a": 14,
+     "d": 0
+    },
+    {
+     "de": 15,
+     "a": 25,
+     "d": 6
+    },
+    {
+     "de": 26,
+     "a": 42,
+     "d": 8
+    },
+    {
+     "de": 43,
+     "a": 56,
+     "d": 10
+    },
+    {
+     "de": 61,
+     "a": 66,
+     "d": 12
+    }
+   ]
+  },
+  {
+   "cle": "bois",
+   "titre": "Bois",
+   "lieu": "Camp de bûcherons",
+   "plages": [
+    {
+     "de": 11,
+     "a": 15,
+     "d": 0
+    },
+    {
+     "de": 16,
+     "a": 33,
+     "d": 6
+    },
+    {
+     "de": 34,
+     "a": 52,
+     "d": 8
+    },
+    {
+     "de": 53,
+     "a": 62,
+     "d": 10
+    },
+    {
+     "de": 63,
+     "a": 66,
+     "d": 12
+    }
+   ]
+  },
+  {
+   "cle": "pierre",
+   "titre": "Pierre",
+   "lieu": "Carrière",
+   "plages": [
+    {
+     "de": 11,
+     "a": 34,
+     "d": 0
+    },
+    {
+     "de": 35,
+     "a": 51,
+     "d": 6
+    },
+    {
+     "de": 52,
+     "a": 61,
+     "d": 8
+    },
+    {
+     "de": 62,
+     "a": 66,
+     "d": 10
+    }
+   ]
+  },
+  {
+   "cle": "fer",
+   "titre": "Fer",
+   "lieu": "Mine de fer",
+   "plages": [
+    {
+     "de": 11,
+     "a": 42,
+     "d": 0
+    },
+    {
+     "de": 43,
+     "a": 54,
+     "d": 6
+    },
+    {
+     "de": 55,
+     "a": 63,
+     "d": 8
+    },
+    {
+     "de": 64,
+     "a": 66,
+     "d": 10
+    }
+   ]
+  },
+  {
+   "cle": "argent",
+   "titre": "Argent",
+   "lieu": "Mine d'argent",
+   "plages": [
+    {
+     "de": 11,
+     "a": 52,
+     "d": 0
+    },
+    {
+     "de": 53,
+     "a": 62,
+     "d": 6
+    },
+    {
+     "de": 63,
+     "a": 66,
+     "d": 8
+    }
+   ]
+  },
+  {
+   "cle": "or",
+   "titre": "Or",
+   "lieu": "Mine d'or",
+   "plages": [
+    {
+     "de": 11,
+     "a": 62,
+     "d": 0
+    },
+    {
+     "de": 63,
+     "a": 65,
+     "d": 6
+    },
+    {
+     "de": 66,
+     "a": 66,
+     "d": 8
+    }
+   ]
+  }
+ ],
+ "regles": [
+  {
+   "titre": "Fonder un bourg",
+   "html": "<p>Le module lance l'ancienneté, l'histoire, la taille, la population, l'état, un problème, le gouvernement, une particularité, les matières premières et tous les lieux. Une ligne ne vous plaît pas ? Le dé à côté de son titre la relance seule.</p><p>Deux résultats se contredisent : demandez-vous pourquoi avant de relancer. C'est souvent là que se trouve l'aventure.</p>"
+  },
+  {
+   "titre": "Les habitants",
+   "html": "<p>Quatre attributs, plus 1 point pour le peuple et 1 pour le métier. L'expérience donne la 1re compétence, la 2e vaut 1 de moins, la 3e 2 de moins. La richesse modifie l'équipement. Une compétence hors du métier se lance au moment où vous en avez besoin.</p>"
+  },
+  {
+   "titre": "Un mois passe",
+   "html": "<p>3D6, plus : l'état du bourg, sa densité, −1 par problème en cours, +1 par problème résolu, −1 par agitateur, +1 si personne ne conteste l'autorité. Le module applique le résultat : population, lieux, état, problèmes.</p><p>Un lieu qui s'améliore ou se dégrade relance sa taille, son état et sa rentabilité ; chacun ne bouge que d'un niveau. Un lieu qui descend sous le plus bas niveau ferme.</p>"
+  },
+  {
+   "titre": "Les matières premières",
+   "html": "<p>Tous les trois mois, une ressource exploitée lance son dé : sur 1, elle baisse d'un niveau, jusqu'à disparaître. Tous les six mois, une terre ou une forêt laissée au repos peut revenir ou s'étendre.</p>"
+  },
+  {
+   "titre": "Situations et événements",
+   "html": "<p>Une situation est une affaire à découvrir ; un événement tombe sur les personnages. Dans les deux cas, les dés donnent des morceaux : à vous de les relier.</p>"
+  }
+ ]
+}

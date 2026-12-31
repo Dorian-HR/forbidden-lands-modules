@@ -40,6 +40,7 @@ const OUTILS = [
   ["fl-villages", "Villages et comptoirs", "fa-solid fa-house-chimney", () => globalThis.FLVillages?.open?.(), true, "Alt+V", "Pour le MJ"],
   ["fl-chateaux", "Châteaux et forteresses", "fa-solid fa-chess-rook", () => globalThis.FLChateaux?.open?.(), true, "Alt+B", "Pour le MJ"],
   ["fl-rencontres", "Exploration et rencontres", "fa-solid fa-compass", () => globalThis.FLRencontres?.open?.(), true, "Alt+E", "Pour le MJ"],
+  ["fl-bourgs", "Bourgs et habitants", "fa-solid fa-city", () => globalThis.FLBourgs?.open?.(), true, "Alt+G", "Pour le MJ"],
   ["fl-pieges", "Pièges et énigmes", "fa-solid fa-puzzle-piece", () => globalThis.FLPieges?.open?.(), true, "Alt+P", "Pour le MJ"],
   ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true, "Alt+D", "Pour le MJ"],
   ["fl-encyclopedie", "Encyclopédie du MJ", "fa-solid fa-book-skull", () => game.packs.get("fl-encyclopedie.encyclopedie")?.render(true), true, null, "Pour le MJ"],
