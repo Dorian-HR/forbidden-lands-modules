@@ -1,0 +1,388 @@
+// Forbidden Lands – Exploration et rencontres
+// Ce que le groupe trouve dans un hexagone : lieu, gens, monstre ou scène, terrain par terrain.
+// Aucun texte des livres dans ce module : tout le contenu vient du module privé « fl-rencontres-prive ».
+const MOD = "fl-rencontres";
+const PRIVE = "fl-rencontres-prive";
+const SYS_ART = "systems/forbidden-lands/assets/journal-art";
+const DOSSIER = "Rencontres de voyage";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/’/g, "'").toLowerCase().replace(/^\[[^\]]*\]\s*/, "").trim();
+const maj = (s) => String(s ?? "").replace(/^./, (c) => c.toUpperCase());
+const auHasard = (l) => l[Math.floor(Math.random() * l.length)];
+const de6 = () => Math.ceil(Math.random() * 6);
+const d66 = () => de6() * 10 + de6();
+const lire = (table, n) => table.find(([a, b]) => a <= n && n <= b)?.[2] ?? "";
+const plage = (a, b) => (a === b ? `${a}` : `${a}-${b}`);
+
+const ICONES = { plaine: "fa-wheat-awn", foret: "fa-tree", "foret-dense": "fa-moon", collines: "fa-mound", montagne: "fa-mountain", lac: "fa-water", marecages: "fa-frog", tourbiere: "fa-droplet", ruines: "fa-archway" };
+const LIB_POSSIBLE = { rien: "Pas de rencontre", brume: "La Brume Écarlate", rencontre: "Des gens, ou une scène", monstre: "Un monstre", deux: "Lancer deux fois" };
+const COMP = { "Mêlée": "melee", "Tir": "marksmanship", "Endurance": "endurance", "Survie": "survival", "Perception": "scouting", "Intuition": "insight", "Vigueur": "might", "Souplesse": "move", "Furtivité": "stealth", "Soins": "healing", "Manipulation": "manipulation", "Érudition": "lore", "Dressage": "animal-handling", "Artisanat": "crafting", "Dextérité": "sleight-of-hand", "Représentation": "performance" };
+const ATTR = [["Force", "strength"], ["Agilité", "agility"], ["Esprit", "wits"], ["Empathie", "empathy"]];
+
+/* ------------------------------------------------------------------ données du module privé */
+let DATA = null, CHARGE = false;
+async function charger() {
+  CHARGE = true; DATA = null;
+  if (!game.modules.get(PRIVE)?.active) return;
+  try {
+    const r = await fetch(foundry.utils.getRoute(`modules/${PRIVE}/donnees/rencontres.json`), { cache: "no-cache" });
+    const d = r.ok ? await r.json() : null;
+    if (d?.format === "fl-rencontres") DATA = d;
+  } catch (e) { console.warn("fl-rencontres | contenu privé illisible", e); }
+}
+const terrain = (id) => DATA?.terrains.find((t) => t.id === id);
+const sceneNum = (n) => DATA?.scenes.find((s) => s.num === Number(n));
+
+/* ------------------------------------------------------------------ scènes déjà jouées (réglage du monde) */
+const jouees = () => game.settings.get(MOD, "jouees") ?? [];
+const estJouee = (n) => jouees().includes(n);
+async function basculerJouee(n) { const l = jouees(); await game.settings.set(MOD, "jouees", l.includes(n) ? l.filter((x) => x !== n) : [...l, n]); }
+
+/* ------------------------------------------------------------------ tirages */
+const tirerLieu = (t) => { const d = d66(); return { type: "lieu", d, valeur: lire(t.lieux, d) }; };
+/** Rencontres possibles : le résultat « lancer deux fois » se résout tout seul. */
+function tirerPossible(t) {
+  const d = d66(), v = lire(t.possibles, d);
+  if (v !== "deux") return { des: [d], valeurs: [v] };
+  const des = [d], valeurs = [];
+  while (valeurs.length < 2) { const e = d66(), w = lire(t.possibles, e); if (w === "deux") continue; des.push(e); valeurs.push(w); }
+  const utiles = valeurs.filter((x) => x !== "rien");
+  return { des, valeurs: utiles.length ? utiles : ["rien"] };
+}
+const tirerMonstre = (t) => { const d = d66(); return { type: "monstre", d, valeur: lire(t.monstres, d) }; };
+function tirerGens(t, melange = false) {
+  const g = (n) => t.gens.find((x) => x[0] === n);
+  const des = melange ? [d66(), d66(), d66()] : [d66()];
+  const [a, b, c] = melange ? des : [des[0], des[0], des[0]];
+  return { type: "gens", d: des.join(" · "), melange, qui: g(a)[1], quoi: g(b)[2], but: g(c)[3], scene: tirerScene(t)?.num ?? null };
+}
+/** Une scène du terrain, de préférence pas encore jouée ; les cases vides de la table ne comptent pas. */
+function tirerScene(t, sauf = null) {
+  const vues = new Set(jouees());
+  const toutes = t.scenes.filter(([, n]) => n !== sauf);
+  const neuves = toutes.filter(([, n]) => !vues.has(n));
+  const choix = auHasard(neuves.length ? neuves : toutes);
+  return choix ? sceneNum(choix[1]) : null;
+}
+/** Tout ce que donne un hexagone. */
+function explorer(t, { lieu = true, nuit = false } = {}) {
+  const res = [];
+  if (lieu && !nuit) res.push(tirerLieu(t));
+  const p = tirerPossible(t);
+  for (const v of p.valeurs) {
+    if (v === "monstre") res.push({ ...tirerMonstre(t), via: p.des });
+    else if (v === "rencontre") res.push({ ...tirerGens(t), via: p.des });
+    else res.push({ type: v, d: p.des.join(" · ") });
+  }
+  return res;
+}
+
+/* ------------------------------------------------------------------ fiches des créatures (monde, puis compendiums) */
+async function trouverFiche(nom) {
+  const noms = [nom, ...(DATA?.creatures?.[nom]?.noms ?? [])].map(norm);
+  for (const n of noms) { const a = game.actors.find((x) => norm(x.name) === n); if (a) return a; }
+  const packs = game.packs.filter((p) => p.documentName === "Actor");
+  const index = await Promise.all(packs.map((p) => p.getIndex().catch(() => [])));
+  for (const n of noms) for (let i = 0; i < packs.length; i++) {
+    const e = [...index[i]].find((x) => norm(x.name) === n || norm(x.originalName) === n);
+    if (e) return packs[i].getDocument(e._id);
+  }
+  return null;
+}
+async function ouvrirFiche(nom) {
+  const a = await trouverFiche(nom);
+  if (a) return a.sheet.render(true);
+  ui.notifications.warn(`Aucune fiche « ${nom} » dans ce monde ni dans vos compendiums (${DATA?.creatures?.[nom]?.livre ?? "Guide du MJ"}).`);
+}
+
+let TARIFS = null;
+async function objet(nom) {
+  if (!TARIFS) { try { TARIFS = await import(foundry.utils.getRoute("modules/fl-marchand/scripts/tarifs.mjs")); } catch { TARIFS = {}; } }
+  const st = TARIFS.statsSysteme?.({ "Armure de cuir": "Armure en cuir" }[nom] ?? nom);
+  return { name: nom, type: st?.type ?? "gear", system: { ...(st?.system ?? {}) } };
+}
+/** Crée (ou rouvre) la fiche d'un PNJ propre à une scène. */
+async function creerPNJ(s, i) {
+  const f = s.fiches[i], cle = `${s.num}.${i}`;
+  const deja = game.actors.find((a) => a.getFlag?.(MOD, "fiche") === cle);
+  if (deja) return deja.sheet.render(true);
+  const folder = (game.folders.find((x) => x.type === "Actor" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "Actor" }))?.id;
+  const system = { subtype: { type: "npc" }, attribute: {}, skill: {}, bio: { note: { value: `<p>Scène ${s.num} : ${esc(s.titre)}.</p>${f.note ? `<p>${esc(f.note)}</p>` : ""}` } } };
+  ATTR.forEach(([, k], j) => { system.attribute[k] = { value: f.attributs[j], max: f.attributs[j] }; });
+  for (const [c, v] of Object.entries(f.competences)) if (COMP[c]) system.skill[COMP[c]] = { value: v };
+  const KIN = ["Paix intérieure", "Énergie psychique", "Adaptation"];
+  const talents = f.talents.map((t) => { const m = t.match(/^(.*?)\s+(\d)$/), name = m?.[1] ?? t; return { name, type: "talent", system: { category: KIN.includes(name) ? "kin" : /^Voie/.test(name) ? "profession" : "general", rank: Number(m?.[2] ?? 1), description: "" } }; });
+  const a = await Actor.create({ name: f.nom, type: "character", system, folder, items: [...talents, ...await Promise.all(f.equipement.map(objet))], flags: { [MOD]: { fiche: cle } }, prototypeToken: { name: f.nom, disposition: -1 } });
+  ui.notifications.info(`Fiche « ${f.nom} » créée dans le dossier « ${DOSSIER} ».`);
+  a?.sheet?.render(true);
+}
+
+/* ------------------------------------------------------------------ rendu d'une scène */
+const ligne = (t, v) => `<div class="flx-ligne"><div class="flx-lib">${esc(t)}</div><div class="flx-val">${v}</div></div>`;
+/** « Titre : texte » → le titre en gras. */
+const puce = (t) => { const m = String(t).match(/^([^:.]{2,90}?)\s*:\s+(.*)$/s); return m ? `<li><b>${esc(m[1])} :</b> ${esc(m[2])}</li>` : `<li>${esc(t)}</li>`; };
+function tableHTML(t, tire) {
+  return `<h3 class="flx-h3">${esc(t.titre)}</h3><table class="flx-table"><tbody>${t.lignes.map(([a, b, v]) => `<tr><td class="flx-plage">${plage(a, b)}</td><td>${tire === v ? `<b>${esc(v)}</b>` : esc(v)}</td></tr>`).join("")}</tbody></table>`;
+}
+function pnjHTML(f, i, outils) {
+  const vide = f.attributs.slice(2).every((x) => !x);
+  const comp = Object.entries(f.competences).map(([k, v]) => `${k} ${v}`).join(", ");
+  return `<div class="flx-pnj"><h3>${esc(f.nom)}</h3>
+    <p class="flx-attributs">${ATTR.map(([l], j) => (vide && j > 1 ? "" : `<span>${l} <b>${f.attributs[j]}</b></span>`)).join("")}</p>
+    ${comp ? ligne("Compétences", esc(comp)) : ""}${f.talents.length ? ligne("Talents", esc(f.talents.join(", "))) : ""}
+    ${f.equipement.length ? ligne("Équipement", esc(f.equipement.join(", "))) : ""}${f.note ? ligne("Particularités", esc(f.note)) : ""}
+    ${outils && !vide ? `<p class="flx-center"><button type="button" class="flx-small" data-pnj="${i}"><i class="fa-solid fa-user-plus"></i> Créer ou ouvrir sa fiche</button></p>` : ""}</div>`;
+}
+function sceneHTML(s, { outils = false, tires = {} } = {}) {
+  const sec = (t, c) => (c ? `<section class="flx-section"><h2>${esc(t)}</h2>${c}</section>` : "");
+  const liste = (l) => (l.length ? `<ul class="flx-pistes">${l.map(puce).join("")}</ul>` : "");
+  const tags = s.terrains.map((id) => `<span class="flx-tag">${esc(terrain(id)?.nom)}</span>`).join(" ");
+  return `<div class="flx-fiche">
+    <header class="flx-tete"><h1>${esc(s.titre)}</h1><p class="flx-soustitre">Scène n<sup>o</sup> ${s.num}</p></header>
+    <p class="flx-center">${tags}</p>
+    <div class="flx-scene"><p>${esc(s.scene)}</p>${outils ? `<p class="flx-center"><button type="button" class="flx-small" data-act="lire"><i class="fa-solid fa-book-open"></i> Lire aux joueurs</button></p>` : ""}</div>
+    ${sec("Pour le MJ", s.mj.map((p) => `<p>${esc(p)}</p>`).join(""))}
+    ${outils && s.creatures.length ? `<p class="flx-buttons">${s.creatures.map((c) => `<button type="button" class="flx-small" data-fiche="${esc(c)}"><i class="fa-solid fa-skull"></i> ${esc(c)}</button>`).join("")}</p>` : ""}
+    ${sec("Jets et règles", liste(s.regles))}
+    ${s.tables.map((t, i) => tableHTML(t, tires[i]) + (outils ? `<p class="flx-center"><button type="button" class="flx-small" data-table="${i}"><i class="fa-solid fa-dice"></i> Tirer</button></p>` : "")).join("")}
+    ${s.fiches.map((f, i) => pnjHTML(f, i, outils)).join("")}
+    ${sec("Pour aller plus loin", liste(s.plus))}
+    ${s.notes.map((n) => `<p class="flx-hint">Note : ${esc(n)}</p>`).join("")}
+    <p class="flx-hint flx-center">D'après ${esc(DATA.source)}.</p></div>`;
+}
+
+/* ------------------------------------------------------------------ messages et journaux */
+const MJ = () => game.users.filter((u) => u.isGM).map((u) => u.id);
+const auChat = (titre, corps, { mj = false } = {}) => ChatMessage.create({ content: `<div class="flx-chat"><h3>${esc(titre)}</h3>${corps}</div>`, speaker: { alias: mj ? "Voyage (MJ)" : "En chemin" }, ...(mj ? { whisper: MJ() } : {}) });
+async function journalScene(s) {
+  const { OBSERVER, NONE, LIMITED } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
+  const folder = (game.folders.find((x) => x.type === "JournalEntry" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "JournalEntry" }))?.id;
+  // Le nom du journal se voit dans la barre des joueurs : il ne doit rien trahir, le titre reste sur la page du MJ.
+  const j = await JournalEntry.create({ name: `Rencontre n° ${s.num}`, folder, ownership: { default: LIMITED }, flags: { [MOD]: { scene: s.num } }, pages: [
+    { name: "Pour le MJ", type: "text", title: { show: false, level: 1 }, ownership: { default: NONE }, text: { format: 1, content: sceneHTML(s) } },
+    { name: "Pour les joueurs", type: "text", title: { show: false, level: 1 }, ownership: { default: OBSERVER }, text: { format: 1, content: `<div class="flx-fiche"><p><i>${esc(s.scene)}</i></p></div>` } }
+  ] });
+  ui.notifications.info(`Journal créé dans le dossier « ${DOSSIER} ». Les joueurs ne voient que la page « Pour les joueurs ».`);
+  j?.sheet?.render(true);
+}
+const texteResultat = (r) => ({
+  lieu: () => (r.valeur ? `Lieu : ${r.valeur.toLowerCase()}` : "Aucun lieu"), monstre: () => `Monstre : ${r.valeur}`, gens: () => `${maj(r.qui)} (${r.quoi} ; ${r.but})`,
+  scene: () => `Scène ${r.num} : ${sceneNum(r.num)?.titre}`, brume: () => "La Brume Écarlate", rien: () => "Pas de rencontre"
+}[r.type]?.() ?? "");
+
+/* ------------------------------------------------------------------ rendu sans clignotement (repris de fl-villages) */
+function morphKey(n) { if (n.nodeType !== 1) return null; for (const a of ["data-k", "data-tab"]) { const v = n.getAttribute(a); if (v != null) return `${n.tagName}|${a}|${v}`; } return null; }
+const sameKind = (a, b) => a.nodeType === b.nodeType && (a.nodeType !== 1 || a.tagName === b.tagName);
+function morphNode(from, to) {
+  if (from.nodeType === 3 || from.nodeType === 8) { if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue; return; }
+  for (const { name } of [...from.attributes]) if (!to.hasAttribute(name)) from.removeAttribute(name);
+  for (const { name, value } of [...to.attributes]) if (from.getAttribute(name) !== value) from.setAttribute(name, value);
+  const focused = from === document.activeElement;
+  if (from.tagName === "INPUT") {
+    if (from.type === "checkbox") { const c = to.hasAttribute("checked"); if (from.checked !== c) from.checked = c; }
+    else if (!focused) { const v = to.getAttribute("value") ?? ""; if (from.value !== v) from.value = v; }
+    return;
+  }
+  morphChildren(from, to);
+}
+function morphChildren(from, to) {
+  const keyed = new Map();
+  for (let n = from.firstChild; n; n = n.nextSibling) { const k = morphKey(n); if (k && !keyed.has(k)) keyed.set(k, n); }
+  let cur = from.firstChild;
+  for (const t of [...to.childNodes]) {
+    const k = morphKey(t); let m = null;
+    if (k && keyed.has(k)) { m = keyed.get(k); keyed.delete(k); } else if (!k && cur && !morphKey(cur) && sameKind(cur, t)) m = cur;
+    if (m && !sameKind(m, t)) m = null;
+    if (m) { if (m === cur) cur = cur.nextSibling; else from.insertBefore(m, cur); morphNode(m, t); } else from.insertBefore(t, cur);
+  }
+  while (cur) { const nx = cur.nextSibling; from.removeChild(cur); cur = nx; }
+}
+
+/* ------------------------------------------------------------------ fenêtre */
+const TABS = [["explorer", "Explorer"], ["scenes", "Scènes"], ["tables", "Tables"], ["conseils", "Conseils"]];
+
+class RencontresApp extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = { id: "fl-rencontres", classes: ["fl-rencontres"], tag: "div", window: { title: "Exploration et rencontres", icon: "fa-solid fa-compass", resizable: true }, position: { width: 940, height: 760 } };
+  tab = "explorer";
+  terrain = "plaine";
+  avecLieu = true;      // chercher un lieu (décoché quand on reprend un chemin déjà suivi)
+  resultats = null;     // ce qu'a donné le dernier hexagone
+  nuit = false;
+  carnet = [];          // les derniers tirages de la séance
+  scene = null;
+  filtre = "";
+  q = "";
+  tires = {};           // tables d'une scène : "num.i" -> valeur tirée
+
+  async _renderHTML() {
+    if (!CHARGE) await charger();
+    if (!DATA) return `<nav class="flx-nav"><a class="flx-tab active"><span>Exploration</span></a></nav><section class="flx-body">${this.#vide()}</section>`;
+    const nav = TABS.map(([id, l]) => `<a class="flx-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
+    const recherche = this.tab === "scenes" ? `<input type="search" class="flx-search" data-q placeholder="Chercher une scène…" value="${esc(this.q)}">` : "";
+    const body = { explorer: () => this.#explorer(), scenes: () => this.#scenes(), tables: () => this.#tables(), conseils: () => this.#conseils() }[this.tab]();
+    return `<nav class="flx-nav">${nav}${recherche}</nav><section class="flx-body">${body}</section>`;
+  }
+  _replaceHTML(html, content) {
+    const tpl = document.createElement("template"); tpl.innerHTML = html;
+    const cle = `${this.tab}|${this.scene}`, avant = this._last;
+    morphChildren(content, tpl.content);
+    if (avant !== cle) content.querySelector(".flx-detail")?.scrollTo?.(0, 0);
+    if (avant?.split("|")[0] !== this.tab) { const b = content.querySelector(".flx-body"); b?.classList.remove("flx-enter"); void b?.offsetWidth; b?.classList.add("flx-enter"); }
+    this._last = cle;
+  }
+  _onRender() {
+    const el = this.element; if (el.dataset.flxBound) return; el.dataset.flxBound = "1";
+    el.addEventListener("click", (ev) => this.#click(ev));
+    el.addEventListener("input", (ev) => { if (ev.target.matches("[data-q]")) { this.q = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); } });
+    el.addEventListener("change", (ev) => {
+      if (ev.target.matches("[data-filtre]")) { this.filtre = ev.target.value; this.render(); }
+      if (ev.target.matches("[data-lieu]")) { this.avecLieu = ev.target.checked; this.render(); }
+    });
+  }
+  #vide() {
+    return `<div class="flx-empty"><img class="flx-raven" src="${SYS_ART}/ravens/raven4.webp" alt=""><h2>Aucun contenu</h2>
+      <p>Ce module ne contient aucun texte des livres. Activez le module privé <b>${PRIVE}</b> dans ce monde, puis rouvrez cette fenêtre.</p>
+      <button type="button" class="flx-official" data-act="recharger"><i class="fa-solid fa-rotate"></i> Réessayer</button></div>`;
+  }
+  #choixTerrain(large = false) {
+    return `<div class="flx-terrains${large ? " flx-ligne-t" : ""}">${DATA.terrains.map((t) => `<button type="button" class="flx-terrain${this.terrain === t.id ? " active" : ""}" data-terrain="${t.id}"><i class="fa-solid ${ICONES[t.id] ?? "fa-map"}"></i>${esc(t.nom)}</button>`).join("")}</div>`;
+  }
+
+  /* ---------------- explorer */
+  #explorer() {
+    const t = terrain(this.terrain);
+    const carnet = this.carnet.length ? `<h4>Les derniers tirages</h4><ul class="flx-liste flx-journal">${this.carnet.map((c) => `<li><span>${esc(c)}</span></li>`).join("")}</ul>` : "";
+    const res = this.resultats;
+    const detail = res ? `<h2>${esc(t.nom)}</h2><p class="flx-sub">${this.nuit ? "Une nuit au camp" : "Ce que le groupe trouve ici"}</p>${res.map((r, i) => this.#resultat(r, i)).join("")}
+        <p class="flx-center"><button type="button" class="flx-small" data-act="chat"><i class="fa-solid fa-comment"></i> Garder une trace dans le chat (MJ seul)</button></p>`
+      : `<div class="flx-accueil"><h2>Sur les routes du Corvan</h2><p class="flx-sub">Neuf terrains, ${DATA.scenes.length} scènes</p>
+          <p>Choisissez le terrain de l'hexagone, puis entrez-y. Le module tire le lieu à découvrir et la rencontre éventuelle : des gens, un monstre, ou une scène toute prête. Rien n'est montré aux joueurs tant que vous ne le décidez pas.</p></div>`;
+    return `<div class="flx-split"><div class="flx-gauche"><h3>Le terrain</h3>${this.#choixTerrain()}
+      <label class="flx-check"><input type="checkbox" data-lieu ${this.avecLieu ? "checked" : ""}><span>Chercher un lieu <span class="flx-hint">(à décocher si le groupe reprend un chemin déjà suivi)</span></span></label>
+      <div class="flx-actions"><button type="button" class="flx-official" data-act="entrer"><i class="fa-solid fa-dice"></i> Entrer dans l'hexagone</button>
+        <button type="button" data-act="nuit"><i class="fa-solid fa-campground"></i> Une nuit au camp</button></div>
+      <h4>Tirer une seule chose</h4><div class="flx-buttons">
+        <button type="button" class="flx-small" data-seul="lieu">Lieu</button><button type="button" class="flx-small" data-seul="gens">Gens</button>
+        <button type="button" class="flx-small" data-seul="monstre">Monstre</button><button type="button" class="flx-small" data-seul="scene">Scène</button></div>${carnet}</div>
+      <div class="flx-detail">${detail}</div></div>`;
+  }
+  #resultat(r, i) {
+    const relance = ["lieu", "gens", "monstre", "scene"].includes(r.type) ? `<a class="flx-relancer flx-relance" data-relance="${i}" title="Relancer"><i class="fa-solid fa-dice"></i></a>` : "";
+    const carte = (titre, corps) => `<div class="flx-card flx-resultat"><h3>${titre}</h3>${relance}${corps}${r.d ? `<p class="flx-hint flx-center">D66 : ${esc(r.via ? `${r.via.join(" · ")} → ${r.d}` : r.d)}</p>` : ""}</div>`;
+    const btn = (attr, ic, txt, cl = "") => `<button type="button" class="flx-small ${cl}" ${attr}><i class="fa-solid ${ic}"></i> ${txt}</button>`;
+    switch (r.type) {
+      case "lieu": {
+        if (!r.valeur) return carte("Un lieu ?", `<p class="flx-valeur flx-rien">Rien de particulier</p>`);
+        const village = r.valeur === "Village" && globalThis.FLVillages?.open;
+        const chateau = r.valeur === "Château" && globalThis.FLChateaux?.open;
+        return carte("Un lieu", `<p class="flx-valeur">${esc(r.valeur)}</p><div class="flx-buttons">${chateau ? btn(`data-act="chateau"`, "fa-chess-rook", "Ouvrir Châteaux et forteresses") : village ? btn(`data-act="village"`, "fa-house-chimney", "Ouvrir Villages et comptoirs") : `<span class="flx-hint">${r.valeur === "Village" ? "Guide du MJ, p. 168" : r.valeur === "Donjon" ? "Guide du MJ, p. 172" : "Guide du MJ, p. 178"}</span>`}</div>`);
+      }
+      case "monstre":
+        return carte("Un monstre", `<p class="flx-valeur">${esc(r.valeur)}</p><p class="flx-sub">${esc(DATA.creatures[r.valeur]?.livre)}</p><div class="flx-buttons">${btn(`data-fiche="${esc(r.valeur)}"`, "fa-skull", "Ouvrir la fiche")}${globalThis.FLDanger?.open ? btn(`data-act="danger"`, "fa-skull-crossbones", "Estimer le danger") : ""}</div>`);
+      case "gens": {
+        const s = sceneNum(r.scene);
+        return carte("Des gens", `<div class="flx-gens">${ligne("Qui ?", `<b>${esc(maj(r.qui))}</b>`)}${ligne("Que font-ils ?", esc(maj(r.quoi)))}${ligne("Dans quel but ?", esc(maj(r.but)))}</div>
+          <div class="flx-buttons">${btn(`data-melange="${i}"`, "fa-shuffle", "Mélanger (trois jets)")}</div>
+          ${s ? `<p class="flx-center" style="margin-top:12px"><i>Ou bien, une scène toute prête :</i></p><p class="flx-center"><a data-ouvrir="${s.num}"><b>${s.num}. ${esc(s.titre)}</b></a> <a class="flx-relancer" data-autre="${i}" title="Une autre scène"><i class="fa-solid fa-dice"></i></a></p>` : ""}`);
+      }
+      case "scene": { const s = sceneNum(r.num); return carte("Une scène", `<p class="flx-valeur">${esc(s.titre)}</p><p class="flx-center"><i>${esc(s.scene)}</i></p><div class="flx-buttons">${btn(`data-ouvrir="${s.num}"`, "fa-book-open", "Ouvrir la scène", "flx-official")}</div>`); }
+      case "brume": return carte("Rencontre", `<p class="flx-valeur">La Brume Écarlate</p><p class="flx-center">Jouez-la selon le Guide du MJ. Si elle a quitté votre campagne, il ne se passe rien.</p>`);
+      default: return carte("Rencontre", `<p class="flx-valeur flx-rien">Pas de rencontre</p>`);
+    }
+  }
+  #noter(res, nuit = false) { this.carnet = [`${terrain(this.terrain).nom}${nuit ? ", la nuit" : ""} : ${res.map(texteResultat).join(" · ")}`, ...this.carnet].slice(0, 8); }
+
+  /* ---------------- scènes */
+  #listeScenes() {
+    const q = norm(this.q);
+    return DATA.scenes.filter((s) => (!this.filtre || s.terrains.includes(this.filtre)) && (!q || norm(`${s.num} ${s.titre} ${s.scene} ${s.mj.join(" ")} ${s.creatures.join(" ")}`).includes(q)));
+  }
+  #scenes() {
+    const liste = this.#listeScenes(), s = sceneNum(this.scene), vues = new Set(jouees());
+    const items = liste.map((x) => `<li class="${this.scene === x.num ? "sel" : ""}${vues.has(x.num) ? " flx-jouee" : ""}" data-scene="${x.num}" data-k="s:${x.num}"><span><b>${x.num}.</b> ${esc(x.titre)}</span>${vues.has(x.num) ? `<span class="flx-tag">jouée</span>` : ""}</li>`).join("") || `<li class="flx-rien">Aucune scène ne correspond.</li>`;
+    const tires = Object.fromEntries((s?.tables ?? []).map((_, i) => [i, this.tires[`${s.num}.${i}`]]));
+    const detail = s ? `<div class="flx-buttons flx-haut"><button type="button" data-act="journal"><i class="fa-solid fa-book"></i> En faire un journal</button>
+        <button type="button" data-act="jouee"><i class="fa-solid ${vues.has(s.num) ? "fa-rotate-left" : "fa-check"}"></i> ${vues.has(s.num) ? "Pas encore jouée" : "Marquer comme jouée"}</button></div>${sceneHTML(s, { outils: true, tires })}`
+      : `<div class="flx-accueil"><h2>${DATA.scenes.length} scènes</h2><p class="flx-sub">Des rencontres prêtes à jouer</p>
+        <p>Chaque scène commence par un texte à lire aux joueurs, puis dit ce que le MJ doit savoir, les jets à faire et comment aller plus loin.</p>
+        <p class="flx-center"><button type="button" class="flx-official" data-act="hasard"><i class="fa-solid fa-dice"></i> Une scène au hasard</button></p></div>`;
+    return `<div class="flx-split"><div class="flx-gauche"><div class="flx-selects" style="grid-template-columns:1fr"><select data-filtre><option value="">Tous les terrains</option>${DATA.terrains.map((t) => `<option value="${t.id}" ${this.filtre === t.id ? "selected" : ""}>${esc(t.nom)}</option>`).join("")}</select></div>
+      <p class="flx-hint flx-center">${liste.length} scène${liste.length > 1 ? "s" : ""}</p><ul class="flx-liste">${items}</ul>
+      <p class="flx-center"><button type="button" class="flx-small" data-act="hasard"><i class="fa-solid fa-dice"></i> Au hasard</button></p></div><div class="flx-detail">${detail}</div></div>`;
+  }
+
+  /* ---------------- tables */
+  #tables() {
+    const t = terrain(this.terrain);
+    const table = (titre, l, f, cl = "") => `<div class="${cl}"><h4>${titre}</h4><table class="flx-table"><tbody>${l.map(f).join("")}</tbody></table></div>`;
+    const l3 = (f) => ([a, b, v]) => `<tr><td class="flx-plage">${plage(a, b)}</td><td>${f(v)}</td></tr>`;
+    return `<div class="flx-scroll">${this.#choixTerrain(true)}<h2>${esc(t.nom)}</h2><p class="flx-sub">Toutes les tables se lisent avec un D66</p><div class="flx-tables">
+      <div>${table("Lieux", t.lieux, l3((v) => esc(v || "Aucun")))}${table("Rencontres possibles", t.possibles, l3((v) => esc(LIB_POSSIBLE[v])))}</div>
+      ${table("Monstres", t.monstres, l3((v) => `<a data-fiche="${esc(v)}">${esc(v)}</a>`))}
+      <div class="flx-large"><h4>Des gens sur la route</h4><table class="flx-table"><thead><tr><th>D66</th><th>Qui</th><th>Action</th><th>But</th></tr></thead><tbody>${t.gens.map(([n, a, b, c]) => `<tr><td class="flx-plage">${n}</td><td>${esc(maj(a))}</td><td>${esc(maj(b))}</td><td>${esc(maj(c))}</td></tr>`).join("")}</tbody></table></div>
+      ${table("Scènes", t.scenes, ([n, s]) => `<tr><td class="flx-plage">${n}</td><td><a data-ouvrir="${s}">${s}. ${esc(sceneNum(s)?.titre)}</a></td></tr>`, "flx-large")}</div></div>`;
+  }
+
+  /* ---------------- conseils */
+  #conseils() {
+    return `<div class="flx-scroll"><div class="flx-aide"><h2>Voyager</h2><p class="flx-sub">Conseils au MJ</p>
+      ${DATA.conseils.map((c) => `<h4>${esc(c.titre)}</h4>${c.p.map((p) => `<p>${esc(p)}</p>`).join("")}`).join("")}
+      <h4>Ce module</h4><ul class="flx-pistes">
+        <li><b>Explorer</b> : choisissez le terrain et entrez dans l'hexagone. Le petit dé d'une carte relance ce résultat seul.</li>
+        <li><b>Scènes</b> : « Lire aux joueurs » envoie le texte d'ambiance dans le chat. « En faire un journal » crée une page pour vous et une page pour eux ; le nom du journal ne trahit rien.</li>
+        <li><b>Fiches</b> : les boutons à tête de mort cherchent la créature dans votre monde, puis dans vos compendiums. Les PNJ propres à une scène ont un bouton pour créer leur fiche.</li>
+        <li><b>Raccourci</b> : Alt+E (⌥+E sur Mac). La fenêtre est aussi dans la Maison et dans les outils des notes.</li></ul>
+      ${DATA.errata?.length ? `<h4>Corrections apportées au livre</h4><ul class="flx-pistes">${DATA.errata.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div></div>`;
+  }
+
+  /* ---------------- actions */
+  montrer(num) { this.tab = "scenes"; this.scene = Number(num); this.filtre = ""; this.q = ""; return this.render(); }
+  #seul(type, t) { return type === "lieu" ? tirerLieu(t) : type === "monstre" ? tirerMonstre(t) : type === "gens" ? tirerGens(t) : { type: "scene", num: tirerScene(t).num }; }
+  async #click(ev) {
+    const a = ev.target.closest("[data-tab],[data-act],[data-terrain],[data-seul],[data-relance],[data-melange],[data-autre],[data-ouvrir],[data-fiche],[data-pnj],[data-table],[data-scene]");
+    if (!a) return;
+    const D = a.dataset, t = terrain(this.terrain), s = sceneNum(this.scene);
+    if (D.tab) { this.tab = D.tab; return this.render(); }
+    if (D.terrain) { if (this.terrain !== D.terrain) { this.terrain = D.terrain; this.resultats = null; } return this.render(); }
+    if (D.seul) { this.resultats = [this.#seul(D.seul, t)]; this.nuit = false; this.#noter(this.resultats); return this.render(); }
+    if (D.relance != null) { const r = this.resultats[D.relance]; this.resultats[D.relance] = r.type === "scene" ? { type: "scene", num: tirerScene(t, r.num).num } : this.#seul(r.type, t); return this.render(); }
+    if (D.melange != null) { this.resultats[D.melange] = { ...tirerGens(t, true), scene: this.resultats[D.melange].scene }; return this.render(); }
+    if (D.autre != null) { const r = this.resultats[D.autre]; r.scene = tirerScene(t, r.scene)?.num ?? r.scene; return this.render(); }
+    if (D.ouvrir) return this.montrer(D.ouvrir);
+    if (D.fiche) return ouvrirFiche(D.fiche);
+    if (D.scene) { this.scene = Number(D.scene); return this.render(); }
+    if (D.pnj != null) return s && creerPNJ(s, Number(D.pnj));
+    if (D.table != null) { const d = d66(), tb = s?.tables[D.table]; if (!tb) return; const v = lire(tb.lignes, d); this.tires[`${s.num}.${D.table}`] = v; this.render(); return auChat(tb.titre, `<p>D66 : ${d}</p><p><b>${esc(v)}</b></p>`, { mj: true }); }
+    switch (D.act) {
+      case "recharger": CHARGE = false; return this.render();
+      case "entrer": case "nuit": this.nuit = D.act === "nuit"; this.resultats = explorer(t, { lieu: this.avecLieu, nuit: this.nuit }); this.#noter(this.resultats, this.nuit); return this.render();
+      case "chat": return auChat(`${t.nom}${this.nuit ? ", la nuit" : ""}`, this.resultats.map((r) => `<p>${esc(texteResultat(r))}</p>${r.type === "gens" && r.scene ? `<p><i>Ou la scène ${r.scene} : ${esc(sceneNum(r.scene).titre)}</i></p>` : ""}`).join(""), { mj: true });
+      case "village": return globalThis.FLVillages?.open?.();
+      case "chateau": return globalThis.FLChateaux?.open?.();
+      case "danger": return globalThis.FLDanger?.open?.();
+      case "hasard": { const l = this.#listeScenes().filter((x) => x.num !== this.scene), n = l.filter((x) => !estJouee(x.num)); const c = auHasard(n.length ? n : l); if (c) this.scene = c.num; return this.render(); }
+      case "journal": return s && journalScene(s);
+      case "jouee": if (s) await basculerJouee(s.num); return this.render();
+      case "lire": return s && auChat("En chemin", `<p><i>${esc(s.scene)}</i></p>`);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ ouverture, raccourci, bouton */
+let app = null;
+function open(num) {
+  if (!game.user.isGM) return ui.notifications.warn("L'exploration et les rencontres sont réservées au MJ.");
+  app ??= new RencontresApp();
+  if (Number.isInteger(num)) { app.tab = "scenes"; app.scene = num; }
+  return app.render({ force: true });
+}
+Hooks.once("init", () => {
+  game.settings.register(MOD, "jouees", { scope: "world", config: false, type: Array, default: [] });
+  game.keybindings.register(MOD, "open", { name: "Ouvrir Exploration et rencontres", editable: [{ key: "KeyE", modifiers: ["Alt"] }], restricted: true, onDown: () => { open(); return true; } });
+});
+Hooks.once("ready", () => { globalThis.FLRencontres = { open, scenes: () => DATA?.scenes ?? [], terrains: () => DATA?.terrains ?? [] }; });
+Hooks.on("getSceneControlButtons", (controls) => {
+  if (!game.user?.isGM) return;
+  const notes = controls.notes ?? controls.journal; if (!notes?.tools) return;
+  notes.tools["fl-rencontres"] = { name: "fl-rencontres", title: "Exploration et rencontres (Alt/⌥+E)", icon: "fa-solid fa-compass", button: true, onChange: () => open(), order: 103 };
+});
