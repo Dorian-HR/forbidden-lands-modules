@@ -5,6 +5,8 @@
 //   Talent : rang visé × 3 EXP (max 3). Nouveau talent : 3 EXP, un Quart de jour d'entraînement et un jet d'Esprit réussi
 //            (une tentative par Quart de jour) ; pas de jet avec un professeur. Jamais les talents des autres professions ni des autres peuples.
 //   Magie : sans maître de rang supérieur, le coût pour monter ou apprendre un talent magique est triplé.
+//   Talents étendus : un module peut fournir ses propres talents (marqués flags["fl-experience"] : extension, rangMax, professions,
+//            magique, multiple). Ils remplacent alors ceux du livre de base qui portent le même nom, et vont jusqu'à leur rang maximum.
 //   On ne dépense ses EXP qu'en se reposant ou en dormant pendant un Quart de jour.
 const MOD = "fl-experience";
 const H = foundry.utils.escapeHTML ?? ((s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]));
@@ -29,7 +31,16 @@ const PROFESSIONS = {
   colporteur: { noms: ["colporteur", "colporteuse", "peddler"], talents: ["voie de l or", "path of gold", "voie de l abondance", "path of many things", "voie du mensonge", "path of lies"] },
   cavalier: { noms: ["cavalier", "cavaliere", "rider"], talents: ["voie du compagnon", "path of the companion", "voie du chevalier", "path of the knight", "voie des plaines", "path of the plains"] },
   voleur: { noms: ["voleur", "voleuse", "rogue"], talents: ["voie des masques", "path of the face", "voie du poison", "path of poison", "voie de l assassin", "path of the killer"] },
-  sorcier: { noms: ["sorcier", "sorciere", "sorcerer"], talents: ["voie des signes", "path of signs", "voie de la pierre", "path of stone", "voie du sang", "path of blood", "voie de la mort", "path of death"] }
+  sorcier: { noms: ["sorcier", "sorciere", "sorcerer"], talents: ["voie des signes", "path of signs", "voie de la pierre", "path of stone", "voie du sang", "path of blood", "voie de la mort", "path of death"] },
+  // Professions sans talent dans le livre de base : leurs talents viennent d'un module de talents étendus.
+  champion: { noms: ["champion", "championne"], talents: [] },
+  seigneur: { noms: ["seigneur de guerre", "seigneur", "dame de guerre", "warlord"], talents: [] },
+  artisan: { noms: ["artisan", "artisane"], talents: [] },
+  danseur: { noms: ["danseur", "danseuse", "dancer"], talents: [] },
+  sorceleur: { noms: ["sorceleur", "sorceleuse", "witcher"], talents: [] },
+  erudit: { noms: ["erudit", "erudite", "scholar"], talents: [] },
+  aristocrate: { noms: ["aristocrate", "aristocrat"], talents: [] },
+  heraut: { noms: ["heraut", "heraute", "herald"], talents: [] }
 };
 const MAGIQUES = new Set([...PROFESSIONS.druide.talents, ...PROFESSIONS.sorcier.talents]);
 // Talents magiques : ceux du Druide et du Sorcier, et tout talent nommé « Magie … » (par exemple Magie du Feu).
@@ -38,6 +49,12 @@ const MAGICIENS = ["druide", "sorcier"];
 const professionDe = (actor) => {
   const p = norm(actor?.system?.bio?.profession?.value);
   return Object.entries(PROFESSIONS).find(([, v]) => v.noms.some((n) => p === n || p.split(" ").includes(n)))?.[0] ?? null;
+};
+/** Les noms de profession à écrire sur la fiche, pour le message d'aide. */
+const nomsProfessions = () => {
+  const l = ["Druide", "Sorcier", "Guerrier", "Chasseur", "Ménestrel", "Colporteur", "Cavalier", "Voleur"];
+  if (etendus().length) l.push("Champion", "Seigneur de guerre", "Artisan", "Danseur", "Sorceleur", "Érudit", "Aristocrate", "Héraut");
+  return `${l.slice(0, -1).join(", ")} ou ${l.at(-1)}`;
 };
 const professionDuTalent = (nom) => Object.entries(PROFESSIONS).find(([, v]) => v.talents.includes(norm(nom)))?.[0] ?? null;
 
@@ -52,6 +69,22 @@ const PEUPLES = new Set(["adaptation", "adaptive", "paix interieure", "inner pea
   "insaisissable", "hard to catch", "instinct du predateur", "hunting instincts", "inebranlable", "unbreakable", "nocturne", "nocturnal"]);
 const categorie = (i) => PEUPLES.has(norm(i.name)) ? "kin" : (i.system?.category || "general");
 
+/* ---------- Talents étendus (fournis par un autre module) ---------- */
+const etendusActifs = () => game.settings.get(MOD, "etendus");
+const marque = (x) => { const f = x?.flags?.[MOD]; return f?.extension ? f : null; };
+const etendus = () => (catalogue ?? []).filter((t) => t.ext);
+/** Le talent étendu qui correspond à ce nom pour ce personnage (« Voie du Compagnon » n'est pas la même pour le Chasseur et le Cavalier). */
+const etenduDe = (actor, nom) => {
+  const k = norm(nom), prof = professionDe(actor);
+  return etendus().find((t) => norm(t.nom) === k && (!t.professions.length || t.professions.includes(prof))) ?? null;
+};
+/** Rang maximum, magie et description d'un talent de la fiche. */
+function infosTalent(actor, item) {
+  const ext = etenduDe(actor, item.name), f = etendusActifs() ? marque(item) : null;
+  return { ext, max: ext?.max ?? f?.rangMax ?? 3, magie: ext ? ext.magique : f ? !!f.magique : estMagique(item.name), desc: ext?.uuid ?? item.uuid };
+}
+const magieDe = (t) => t.ext ? t.magique : estMagique(t.nom);
+
 /* ---------- Le catalogue des talents (compendiums + monde) ---------- */
 // Les compendiums contiennent aussi des capacités de monstres ou de PNJ rangées comme « talents » (Ailes…) :
 // on ne garde que les vrais talents de personnage, ceux qui ont des rangs, ou ceux de la liste du Manuel du joueur (p. 60-61).
@@ -65,16 +98,26 @@ const talentDePersonnage = (nom, desc) => GENERAUX.has(norm(nom)) || !!professio
 let catalogue = null;
 async function chargerCatalogue() {
   if (catalogue) return catalogue;
-  const vus = new Map();
+  const vus = new Map(), ext = [], oui = etendusActifs();
+  // Un talent marqué « étendu » est rangé à part ; si le réglage est désactivé, on l'ignore.
+  const etendu = (nom, uuid, cat, f) => { if (oui) ext.push({ nom, uuid, cat: cat || "general", ext: true, max: Number(f.rangMax) || 3, professions: f.professions ?? [], magique: !!f.magique, multiple: !!f.multiple }); };
   const ajouter = (nom, uuid, cat) => { const k = norm(nom); if (k && !vus.has(k)) vus.set(k, { nom, uuid, cat: PEUPLES.has(k) ? "kin" : (cat || "general") }); };
-  for (const i of game.items.filter((i) => i.type === "talent" && talentDePersonnage(i.name, i.system?.description))) ajouter(i.name, i.uuid, categorie(i));
+  for (const i of game.items.filter((i) => i.type === "talent" && !marque(i) && talentDePersonnage(i.name, i.system?.description))) ajouter(i.name, i.uuid, categorie(i));
   for (const p of game.packs.filter((p) => p.documentName === "Item")) {
     try {
-      const index = await p.getIndex({ fields: ["type", "system.category", "system.description"] });
-      for (const e of index) if (e.type === "talent" && talentDePersonnage(e.name, e.system?.description)) ajouter(e.name, e.uuid ?? `Compendium.${p.collection}.Item.${e._id}`, e.system?.category);
+      const index = await p.getIndex({ fields: ["type", "system.category", "system.description", `flags.${MOD}`] });
+      for (const e of index) {
+        if (e.type !== "talent") continue;
+        const uuid = e.uuid ?? `Compendium.${p.collection}.Item.${e._id}`, f = marque(e);
+        if (f) etendu(e.name, uuid, e.system?.category, f);
+        else if (talentDePersonnage(e.name, e.system?.description)) ajouter(e.name, uuid, e.system?.category);
+      }
     } catch (e) { console.warn(`${MOD} | compendium ${p.collection} illisible`, e); }
   }
-  catalogue = [...vus.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  // Les talents étendus remplacent ceux du même nom, et tous les anciens talents de profession (la magie non couverte reste).
+  const noms = new Set(ext.map((t) => norm(t.nom))), voies = ext.some((t) => t.professions.length);
+  const base = [...vus.values()].filter((t) => !noms.has(norm(t.nom)) && !(voies && estDeProfession(t.nom, t.cat) && !estMagique(t.nom)));
+  catalogue = [...base, ...ext].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   return catalogue;
 }
 
@@ -152,19 +195,24 @@ async function monterCompetence(actor, k, nouvelle) {
 
 async function monterTalent(actor, item, maitre) {
   if (!item) return ui.notifications.warn("Ce talent n'est plus sur la fiche.");
-  const avant = Number(item.system.rank) || 1, vise = avant + 1, magie = estMagique(item.name);
+  await chargerCatalogue();
+  const { ext, max, magie } = infosTalent(actor, item);
+  const avant = Number(item.system.rank) || 1, vise = avant + 1;
   const cout = vise * 3 * (magie && !maitre ? 3 : 1);
-  if (vise > 3) return ui.notifications.warn("Un talent ne dépasse pas le rang 3.");
+  if (vise > max) return ui.notifications.warn(`Ce talent ne dépasse pas le rang ${max}.`);
+  // Le talent de la fiche vient encore du livre de base : on y met le texte étendu en même temps que le rang.
+  const nouveau = ext && !marque(item) ? await fromUuid(ext.uuid) : null;
   if (!await confirmer("Monter un talent", `<p><b>${H(item.name)}</b> : rang ${avant} → ${vise}, pour <b>${cout} EXP</b>.</p>`
-    + (magie ? (maitre ? "<p>Avec un maître de rang supérieur.</p>" : "<p>Sans maître : coût triplé.</p>") : ""))) return;
+    + (magie ? (maitre ? "<p>Avec un maître de rang supérieur.</p>" : "<p>Sans maître : coût triplé.</p>") : "")
+    + (nouveau ? "<p>La description sur la fiche sera remplacée par celle du talent étendu.</p>" : ""))) return;
   if (!await payer(actor, cout)) return;
-  await item.update({ "system.rank": vise });
+  await item.update({ "system.rank": vise, ...(nouveau ? { "system.description": nouveau.system.description, [`flags.${MOD}`]: nouveau.toObject().flags[MOD] } : {}) });
   await noter(actor, { quoi: "rang", item: item.id, avant, cout, texte: `${item.name} rang ${avant} → ${vise}` });
   await annoncer(actor, `<b>${H(actor.name)}</b> passe <b>${H(item.name)}</b> au rang ${vise} (${cout} EXP${magie && !maitre ? ", sans maître" : ""}).`);
 }
 
 async function apprendreTalent(actor, t, { professeur, maitre }) {
-  const magie = estMagique(t.nom), cout = 3 * (magie && !maitre ? 3 : 1);
+  const magie = magieDe(t), cout = 3 * (magie && !maitre ? 3 : 1);
   const sansJet = professeur || (magie && maitre);
   if (exp(actor) < cout) return ui.notifications.warn(`${actor.name} n'a que ${exp(actor)} EXP : il en faut ${cout}.`);
   if (!await confirmer("Apprendre un talent", `<p><b>${H(t.nom)}</b> au rang 1, pour <b>${cout} EXP</b>${magie && !maitre ? " (sans maître : coût triplé)" : ""}.</p>`
@@ -278,6 +326,7 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     if (!a) { el.innerHTML = `<p class="flx-vide">Aucun personnage à faire progresser.</p>`; return el; }
     this.acteur = a.id;
     this.resumes = await resumesCompetences();
+    await chargerCatalogue();
     for (const u of this.ouverts) if (!u.startsWith("comp:")) await descriptionTalent(u);
     const choix = l.map((x) => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${H(x.name)}</option>`).join("");
     const onglets = [["competences", "Compétences", "fa-dice-d6"], ["talents", "Talents", "fa-star"], ["nouveau", "Apprendre", "fa-plus"], ["historique", "Historique", "fa-clock-rotate-left"]]
@@ -363,15 +412,15 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     const kin = talents(a).filter((i) => categorie(i) === "kin");
     const peuple = kin.map((i) => H(i.name)).join(", ");
     const lignes = liste.map((i) => {
-      const r = Number(i.system.rank) || 1, magie = estMagique(i.name), cout = (r + 1) * 3 * (magie && !this.maitre ? 3 : 1), max = r >= 3;
-      return `<tr><td>${this.nom(i.uuid, i.name)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""} <small>${estDeProfession(i.name, categorie(i)) ? "profession" : "général"}</small></td>
-        <td class="flx-c">${r}</td><td class="flx-c">${max ? "–" : cout}</td>
-        <td class="flx-d">${max ? "" : `<button type="button" data-rang="${i.id}" ${x < cout ? "disabled" : ""}>→ ${r + 1}</button>`}</td></tr>${this.desc(i.uuid, 4)}`;
+      const r = Number(i.system.rank) || 1, { max: rmax, magie, desc } = infosTalent(a, i), cout = (r + 1) * 3 * (magie && !this.maitre ? 3 : 1), max = r >= rmax;
+      return `<tr><td>${this.nom(desc, i.name)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""} <small>${estDeProfession(i.name, categorie(i)) ? "profession" : "général"}</small></td>
+        <td class="flx-c">${r}<small> / ${rmax}</small></td><td class="flx-c">${max ? "–" : cout}</td>
+        <td class="flx-d">${max ? "" : `<button type="button" data-rang="${i.id}" ${x < cout ? "disabled" : ""}>→ ${r + 1}</button>`}</td></tr>${this.desc(desc, 4)}`;
     }).join("");
-    return `<p class="flx-regle">Cliquez sur un nom pour voir le talent et tous ses rangs. Rang visé × 3 EXP (rang 3 au plus). Talents magiques : il faut un maître de rang supérieur, sinon le coût est triplé.${peuple ? ` Le talent de peuple (${peuple}) n'a qu'un rang.` : ""}</p>
+    return `<p class="flx-regle">Cliquez sur un nom pour voir le talent et tous ses rangs. Rang visé × 3 EXP (rang ${etendus().length ? "6 au plus pour les talents étendus, 3 pour les autres" : "3 au plus"}). Talents magiques : il faut un maître de rang supérieur, sinon le coût est triplé.${peuple ? ` Le talent de peuple (${peuple}) ${kin.some((i) => infosTalent(a, i).ext) ? "évolue avec l'âge, sans EXP" : "n'a qu'un rang"}.` : ""}</p>
       ${this.maitreCase()}
       ${liste.length ? `<table class="flx-t"><thead><tr><th>Talent</th><th>Rang</th><th>Coût</th><th></th></tr></thead><tbody>${lignes}</tbody></table>` : `<p class="flx-vide">Aucun talent à monter.</p>`}
-      ${kin.length ? `<h2>Talent de peuple</h2><table class="flx-t"><tbody>${kin.map((i) => `<tr><td>${this.nom(i.uuid, i.name)}</td><td class="flx-d">rang unique</td></tr>${this.desc(i.uuid, 2)}`).join("")}</tbody></table>` : ""}`;
+      ${kin.length ? `<h2>Talent de peuple</h2><table class="flx-t"><tbody>${kin.map((i) => { const { ext, desc } = infosTalent(a, i); return `<tr><td>${this.nom(desc, i.name)}</td><td class="flx-d">${ext ? "selon l'âge" : "rang unique"}</td></tr>${this.desc(desc, 2)}`; }).join("")}</tbody></table>` : ""}`;
   }
 
   async nouveau(a) {
@@ -379,21 +428,23 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     const cat = await chargerCatalogue();
     // Talents de peuple : jamais. Talents de profession : seulement ceux de sa profession (aucun si la profession n'est pas reconnue).
     // Magie : réservée aux Druides et aux Sorciers.
-    const dispo = cat.filter((t) => !deja.has(norm(t.nom)) && t.cat !== "kin").filter((t) => {
+    // Un talent étendu dit lui-même à quelles professions il est réservé.
+    const dispo = cat.filter((t) => (t.multiple || !deja.has(norm(t.nom))) && t.cat !== "kin").filter((t) => {
+      if (t.ext) return !t.professions.length || (prof && t.professions.includes(prof));
       if (estMagique(t.nom) && !MAGICIENS.includes(prof)) return false;
       if (estMagique(t.nom) && !professionDuTalent(t.nom)) return true;
       const p = estDeProfession(t.nom, t.cat) ? (professionDuTalent(t.nom) ?? "?") : null;
       return !p || (prof && p === prof);
     });
     const ligne = (t) => {
-      const magie = estMagique(t.nom), cout = 3 * (magie && !this.maitre ? 3 : 1);
+      const magie = magieDe(t), cout = 3 * (magie && !this.maitre ? 3 : 1);
       const cache = this.filtre && !norm(t.nom).includes(norm(this.filtre)) ? "hidden" : "";
       return `<tr data-nom="${H(norm(t.nom))}" ${cache}><td>${this.nom(t.uuid, t.nom)}${magie ? ` <i class="fa-solid fa-wand-sparkles" title="Talent magique"></i>` : ""}</td>
         <td class="flx-c">${cout}</td><td class="flx-d"><button type="button" data-apprendre="${H(t.uuid)}" ${x < cout ? "disabled" : ""}>Apprendre</button></td></tr>${cache ? "" : this.desc(t.uuid, 3)}`;
     };
     const profs = dispo.filter((t) => estDeProfession(t.nom, t.cat)), gens = dispo.filter((t) => !estDeProfession(t.nom, t.cat));
-    const avert = prof ? "" : `<p class="flx-avert">Profession non reconnue (« ${H(a.system?.bio?.profession?.value || "vide")} ») : aucun talent de profession ni de magie n'est proposé. Écrivez la profession sur la fiche (Druide, Sorcier, Guerrier, Chasseur, Ménestrel, Colporteur, Cavalier ou Voleur).</p>`;
-    return `<p class="flx-regle">Cliquez sur un nom pour voir le talent et tous ses rangs. 3 EXP par nouveau talent, au rang 1. Il faut s'entraîner un Quart de jour et réussir un jet d'Esprit (une tentative par Quart de jour) ; avec un professeur, pas de jet. Seuls sont proposés les talents généraux et ceux de la profession du personnage : jamais ceux des autres professions, jamais les talents de peuple (chacun n'a que celui de son peuple), et la magie est réservée aux Druides et aux Sorciers.</p>
+    const avert = prof ? "" : `<p class="flx-avert">Profession non reconnue (« ${H(a.system?.bio?.profession?.value || "vide")} ») : aucun talent de profession ni de magie n'est proposé. Écrivez la profession sur la fiche (${nomsProfessions()}).</p>`;
+    return `<p class="flx-regle">Cliquez sur un nom pour voir le talent et tous ses rangs. 3 EXP par nouveau talent, au rang 1. Il faut s'entraîner un Quart de jour et réussir un jet d'Esprit (une tentative par Quart de jour) ; avec un professeur, pas de jet. Seuls sont proposés les talents généraux et ceux de la profession du personnage : jamais ceux des autres professions, jamais les talents de peuple (chacun n'a que celui de son peuple), et la magie est réservée aux Druides et aux Sorciers${etendus().length ? " (et aux Sorceleurs)" : ""}.</p>
       ${avert}
       <label class="flx-opt"><input type="checkbox" name="professeur" ${this.professeur ? "checked" : ""}> Avec un professeur (pas de jet d'Esprit)</label>
       ${this.maitreCase()}
@@ -425,6 +476,9 @@ function ouvrir(actor) {
 }
 
 Hooks.once("init", () => {
+  game.settings.register(MOD, "etendus", { name: "Talents étendus", scope: "world", config: true, type: Boolean, default: true,
+    hint: "Si un module fournit des talents étendus (six rangs, nouvelles professions), L'Expérience les propose à la place de ceux du Manuel du joueur. Décochez pour revenir aux talents du Manuel. Sans un tel module, ce réglage ne change rien.",
+    onChange: () => { catalogue = null; if (fenetre?.rendered) fenetre.render(); } });
   game.keybindings.register(MOD, "ouvrir", { name: "Ouvrir L'Expérience", editable: [{ key: "KeyX", modifiers: ["Alt"] }], onDown: () => { ouvrir(); return true; } });
 });
 Hooks.once("ready", () => { globalThis.FLExperience = { open: ouvrir, donner }; });

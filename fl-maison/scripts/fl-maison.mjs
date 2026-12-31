@@ -26,6 +26,7 @@ const OUTILS = [
   ["fl-effets", "Sons des effets", "fa-solid fa-music", () => menu("fl-effets.ecouter"), false, null, "Le monde"],
   ["fl-savoir", "Ce que savent les PJ", "fa-solid fa-book-bookmark", () => globalThis.FLSavoir?.open?.(), false, "Alt+S", "Les personnages"],
   ["fl-experience", "L'Expérience", "fa-solid fa-arrow-up-right-dots", () => globalThis.FLExperience?.open?.(), false, "Alt+X", "Les personnages"],
+  ["fl-professions-prive", "Professions et talents", "fa-solid fa-people-roof", () => game.packs.get("fl-professions-prive.guide")?.render(true), false, null, "Les personnages"],
   ["fl-compagnons", "Compagnons de route", "fa-solid fa-people-group", () => globalThis.FLCompagnons?.open?.(), false, "Alt+K", "Les personnages"],
   ["journal-de-groupe", "Journal de groupe", "fa-solid fa-book-open", () => globalThis.JournalDeGroupe?.open?.(), false, "Maj+J", "Les personnages"],
   ["fl-marchand", "Le Marchand", "fa-solid fa-scale-balanced", () => globalThis.FLMarchand?.open?.(), false, "Alt+M", "Les personnages"],
@@ -64,6 +65,7 @@ function liste() {
   return OUTILS.map(([id, nom, icon, action, mj, touche, rubrique], i) => {
     const title = touche ? `${nom} (${touche})` : nom;
     if (mj && !game.user.isGM) return null;
+    if (id?.endsWith("-prive") && !game.modules.get(id)) return null; // module personnel : on ne le montre pas s'il n'est pas installé
     const on = !id || actif(id), installe = !id || !!game.modules.get(id);
     return { i, on, installe, icon, nom, touche, rubrique, title: on ? title : `${title} (${installe ? "module non activé" : "module non installé"})`,
       run: () => on ? action() : ui.notifications.warn(game.modules.get(id) ? `« ${game.modules.get(id).title} » n'est pas activé : Paramètres › Gérer les modules.` : `Le module ${id} n'est pas installé.`) };
