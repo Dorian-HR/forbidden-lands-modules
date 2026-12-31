@@ -26,8 +26,6 @@ const OUTILS = [
   ["fl-effets", "Sons des effets", "fa-solid fa-music", () => menu("fl-effets.ecouter"), false, null, "Le monde"],
   ["fl-savoir", "Ce que savent les PJ", "fa-solid fa-book-bookmark", () => globalThis.FLSavoir?.open?.(), false, "Alt+S", "Les personnages"],
   ["fl-experience", "L'Expérience", "fa-solid fa-arrow-up-right-dots", () => globalThis.FLExperience?.open?.(), false, "Alt+X", "Les personnages"],
-  ["fl-professions-prive", "Professions et talents", "fa-solid fa-people-roof", () => game.packs.get("fl-professions-prive.guide")?.render(true), false, "Alt+O", "Les personnages"],
-  ["fl-professions-prive", "Atouts, secrets et noms", "fa-solid fa-dice", () => game.packs.get("fl-professions-prive.tables")?.render(true), false, null, "Les personnages"],
   ["fl-compagnons", "Compagnons de route", "fa-solid fa-people-group", () => globalThis.FLCompagnons?.open?.(), false, "Alt+K", "Les personnages"],
   ["journal-de-groupe", "Journal de groupe", "fa-solid fa-book-open", () => globalThis.JournalDeGroupe?.open?.(), false, "Maj+J", "Les personnages"],
   ["fl-marchand", "Le Marchand", "fa-solid fa-scale-balanced", () => globalThis.FLMarchand?.open?.(), false, "Alt+M", "Les personnages"],
@@ -43,7 +41,6 @@ const OUTILS = [
   ["fl-chateaux", "Châteaux et forteresses", "fa-solid fa-chess-rook", () => globalThis.FLChateaux?.open?.(), true, "Alt+B", "Pour le MJ"],
   ["fl-rencontres", "Exploration et rencontres", "fa-solid fa-compass", () => globalThis.FLRencontres?.open?.(), true, "Alt+E", "Pour le MJ"],
   ["fl-bourgs", "Bourgs et habitants", "fa-solid fa-city", () => globalThis.FLBourgs?.open?.(), true, "Alt+G", "Pour le MJ"],
-  ["fl-professions-prive", "Personnages tout prêts", "fa-solid fa-users", () => game.packs.get("fl-professions-prive.personnages")?.render(true), true, null, "Pour le MJ"],
   ["fl-pieges", "Pièges et énigmes", "fa-solid fa-puzzle-piece", () => globalThis.FLPieges?.open?.(), true, "Alt+P", "Pour le MJ"],
   ["fl-batailles", "Batailles et sièges", "fa-solid fa-shield-halved", () => globalThis.FLBatailles?.open?.(), true, "Alt+T", "Pour le MJ"],
   ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true, "Alt+D", "Pour le MJ"],
@@ -123,7 +120,4 @@ Hooks.on("getSceneControlButtons", (controls) => {
 
 Hooks.once("init", () => {
   game.keybindings.register(MOD, "ouvrir", { name: "Ouvrir la Maison", editable: [{ key: "KeyH", modifiers: ["Alt"] }], onDown: () => { ouvrir(); return true; } });
-  // Ce module n'a pas de script : son raccourci est enregistré ici, seulement s'il est activé.
-  if (actif("fl-professions-prive")) game.keybindings.register(MOD, "professions", { name: "Ouvrir Professions et talents", editable: [{ key: "KeyO", modifiers: ["Alt"] }],
-    onDown: () => { game.packs.get("fl-professions-prive.guide")?.render(true); return true; } });
 });
