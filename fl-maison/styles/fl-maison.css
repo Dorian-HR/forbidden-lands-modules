@@ -38,3 +38,11 @@
 .fl-maison-controle :is(.flmz-neuf, .flmz-ko) td:last-child, .fl-maison-controle :is(.flmz-neuf, .flmz-ko) i { color: #a00404; }
 .fl-maison-controle .flmz-erreurs { margin: 4px 0 0 18px; padding: 0; } .fl-maison-controle .flmz-erreurs li { margin: 3px 0; user-select: text; }
 .fl-maison-controle .flmz-erreurs b { font-weight: normal; color: #a00404; }
+
+/* ---------------------------------------------------------------- le temps a passé */
+.fl-maison-fenetre .flmz-attend { margin: 0 0 4px; font-size: 13px; line-height: 1.35; break-inside: avoid; }
+.flmz-monde { font-family: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif; font-size: 14.5px; line-height: 1.4; }
+.flmz-monde h3 { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif; font-size: 14px; text-transform: uppercase; letter-spacing: .4px; text-align: center; margin: 0 0 6px; border: 0; }
+.flmz-monde ul { margin: 0 0 8px; padding-left: 18px; }
+.flmz-monde-boutons { display: flex; gap: 6px; flex-wrap: wrap; }
+.flmz-monde-boutons button { flex: 1 1 auto; width: auto; height: auto; min-height: 30px; line-height: 1.25; white-space: normal; padding: 5px 8px; }

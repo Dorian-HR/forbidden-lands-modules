@@ -138,6 +138,27 @@ export function creerBourg(D, { nom = "", taille = null, melanger = true } = {})
   b.situations = [creerSituation(D, melanger)];
   return b;
 }
+/** Un village déjà écrit ailleurs devient un bourg suivi : on garde tout ce qu'on sait de lui, les tables complètent le reste.
+ *  v : { origine, nom, taille (0 à 3), population, etat (0 à 4), age, gouvernement, lieux, particularites, problemes, situations, histoire, ressources } */
+export function depuisVillage(D, v) {
+  const b = creerBourg(D, { nom: v.nom ?? "", taille: v.taille ?? null }), T = D.tables, plein = (l) => Array.isArray(l) && l.length;
+  b.origine = v.origine ?? null;
+  if (v.etat != null) b.etat = col(D, "etat", borner(v.etat, 0, T.etat.lignes.length - 1));
+  if (v.population) { b.population = v.population; b.densite = col(D, "densite", densiteDe(D, rangTaille(D, b), v.population)); }
+  if (v.gouvernement) b.gouvernement = v.gouvernement;
+  if (v.age) b.age = { ...b.age, ...v.age };
+  if (plein(v.particularites)) b.particularites = v.particularites;
+  b.histoire = plein(v.histoire) ? v.histoire : [];
+  if (v.problemes) b.problemes = v.problemes.map((texte) => ({ id: nouvelId(), texte, resolu: false }));
+  if (v.situations) b.situations = v.situations.map((texte) => ({ id: nouvelId(), texte, resolu: false }));
+  if (plein(v.ressources)) for (const r of b.ressources) { const la = v.ressources.includes(r.cle); Object.assign(r, { de: la ? Math.max(8, r.de) : 0, jamais: !la, exploitee: la }); }
+  // les lieux connus d'abord ; si la taille en demande plus, des lieux tirés, sans répéter ceux qu'on a déjà
+  b.lieux = (v.lieux ?? []).map((nom) => creerLieu(D, b, nom));
+  const min = bornes(T.taille.lignes[rangTaille(D, b)].lieux)[0], deja = new Set(b.lieux.map((l) => l.nom.toLowerCase().split(/[ ,:(]/)[0]));
+  for (let garde = 0; b.lieux.length < min && garde < 200; garde++) { const l = creerLieu(D, b), k = l.nom.toLowerCase().split(/[ ,:(]/)[0]; if (deja.has(k)) continue; deja.add(k); b.lieux.push(l); }
+  lieuxDesRessources(D, b);
+  return b;
+}
 /** Relance une partie du bourg ; ce qui en dépend suit (taille → population et lieux ; âge → histoire). */
 export function relancer(D, b, quoi) {
   if (!ETAPES[quoi]) return b;

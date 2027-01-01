@@ -3,6 +3,7 @@
 // chaque résultat pouvant changer les jets suivants. Les tables s'importent depuis un fichier privé (aucun texte des
 // livres dans ce module). La fiche obtenue devient un journal du monde, à la mise en page du jeu.
 import { generer, relancer, nouveauNom, valider, tirer, indexer, modifiable, completer, facteursDe, peuplesDe } from "./moteur.mjs";
+import { pourBourgs } from "./bourg.mjs";
 import { compendiumPNJ, fichePNJ, ficheChef, COMP, chercherPortraits, portraitDe, promptImage, installes, installer, liberer } from "./pnj.mjs";
 
 const MOD = "fl-villages";
@@ -413,6 +414,18 @@ async function versMarchand(f, source) {
   M.ouvrirLieu?.(id);
 }
 
+/* ------------------------------------------------------------------ Bourgs et habitants (module « fl-bourgs ») */
+const bourgs = () => (game.modules.get("fl-bourgs")?.active && globalThis.FLBourgs?.accueillir ? globalThis.FLBourgs : null);
+/** Le village devient un bourg suivi, qui change chaque mois. Il garde la même boutique dans Le Marchand. */
+async function versBourg(f, source) {
+  const B = bourgs(); if (!B) return;
+  const deja = B.depuis(source); if (deja) return B.ouvrirBourg(deja);
+  const id = B.accueillir(pourBourgs(f, source)); if (!id) return ui.notifications.warn("Bourgs et habitants n'a pas pu accueillir ce village : ses tables ne sont pas chargées.");
+  ui.notifications.info(`« ${f.nom} » est maintenant suivi dans Bourgs et habitants. Ce que la fiche ne disait pas a été tiré au hasard.`);
+  return B.ouvrirBourg(id);
+}
+const boutonBourg = (act, source) => (bourgs() ? `<button type="button" data-act="${act}"><i class="fa-solid fa-city"></i> ${bourgs().depuis(source) ? "Ouvrir son bourg" : "Le faire vivre, mois après mois"}</button>` : "");
+
 /* ------------------------------------------------------------------ lieux tout faits */
 const pnjDuLieu = (l) => (PNJS ?? []).filter((p) => p.lieu === l.id);
 const chefDuLieu = (l) => pnjDuLieu(l).find((p) => p.chef) ?? null;
@@ -585,6 +598,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
         <button type="button" class="flv-official" data-act="generer"><i class="fa-solid fa-dice-d20"></i> ${this.fiche ? "Tout relancer" : "Créer le lieu"}</button>
         ${this.fiche ? `<button type="button" data-act="journal"><i class="fa-solid fa-book-open"></i> En faire un journal</button>` : ""}
         ${this.fiche && marchand() ? `<button type="button" data-act="marchand"><i class="fa-solid fa-scale-balanced"></i> Envoyer au Marchand</button>` : ""}
+        ${this.fiche && this.fiche.nature !== "auberge" ? boutonBourg("bourg", `fl-villages:${this.fiche.creee}`) : ""}
         ${this.fiche?.lignes.some((l) => l.id === "profil_chef") ? `<button type="button" data-act="chef"><i class="fa-solid fa-crown"></i> Fiche du chef</button>` : ""}
         ${this.fiche?.gens?.length ? `<button type="button" data-act="gens"><i class="fa-solid fa-users"></i> Fiches des gens du lieu</button>` : ""}
       </div></div>`;
@@ -640,6 +654,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
         <button type="button" class="flv-official" data-act="journal-lieu"><i class="fa-solid fa-book-open"></i> En faire un journal</button>
         ${l.carte ? `<button type="button" data-act="scene-lieu"><i class="fa-solid fa-map"></i> Créer une scène avec la carte</button>` : ""}
         ${marchand() ? `<button type="button" data-act="marchand-lieu"><i class="fa-solid fa-scale-balanced"></i> Envoyer au Marchand</button>` : ""}
+        ${boutonBourg("bourg-lieu", `fl-villages:${l.id}`)}
         ${chefDuLieu(l) || ficheDuLieu(l).lignes.some((x) => x.id === "profil_chef") ? `<button type="button" data-act="chef-lieu"><i class="fa-solid fa-crown"></i> Fiche du chef</button>` : ""}
         ${pnjDuLieu(l).length ? `<button type="button" data-act="pnj-lieu"><i class="fa-solid fa-users"></i> Fiches des PNJ du lieu</button>` : ""}
       </div>${lieuHTML(l, { outils: true })}` : `<p class="flv-hint flv-center">Choisissez un lieu à gauche. Chacun a sa carte, son histoire, des pistes de partie et ses résultats.</p>`;
@@ -723,6 +738,7 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
         <li>Une ligne ne vous plaît pas ? Le <i class="fa-solid fa-dice"></i> à côté de son titre la relance seule, avec le même modificateur. Les autres lignes ne bougent pas.</li>
         <li><b>En faire un journal</b> range la fiche dans le dossier « ${DOSSIER} », à la mise en page du jeu. Vous pouvez ensuite la modifier comme n'importe quel journal.</li>
         <li><b>Envoyer au Marchand</b> (si Le Marchand est actif) crée le lieu dans Le Marchand : sa taille, ses établissements, ses aubergistes, ses facteurs de prix (les mêmes que ceux affichés dans la fiche) et ses gardes du corps.</li>
+        <li><b>Le faire vivre, mois après mois</b> (si Bourgs et habitants est actif) confie le village à cet autre module : il y garde son nom, ses habitants, son chef, ses lieux et ses ennuis, puis change chaque mois. S'il est aussi dans Le Marchand, ses étals suivent.</li>
         <li>L'onglet <b>Lieux tout faits</b> contient seize lieux prêts à jouer, avec leur carte, leur histoire et des pistes. Vous pouvez en faire un journal (la carte devient une page à montrer aux joueurs) ou une scène avec la carte en fond.</li>
         <li>L'onglet <b>Les PNJ</b> contient les PNJ de village du livre, adaptés au Corvan, rangés par métier : aubergistes, forgerons, prêtres, chefs de village… <b>Créer la fiche</b> crée le PNJ dans le monde (dossier « PNJ des villages »), au format du jeu, avec son histoire, son secret, ses caractéristiques, ses compétences et son équipement (avec les statistiques des armes et armures si Le Marchand est installé). <b>Tous dans un compendium</b> crée le compendium « PNJ des villages », que vous pouvez importer dans n'importe quel monde. Les PNJ des lieux tout faits y sont aussi, un dossier par lieu ; dans l'onglet des lieux, <b>Fiches des PNJ du lieu</b> les crée tous d'un coup.</li>
         <li>Un PNJ du livre <b>s'installe</b> dans un lieu créé quand vous en faites un journal, l'envoyez au Marchand ou créez les fiches de ses gens : il ne sera plus proposé ailleurs, et sa fiche dit où il vit. On peut le rendre de nouveau disponible dans l'onglet des PNJ. <b>Ce qu'on dit d'eux</b> donne une rumeur vraie et une fausse sur les gens du lieu (le MJ voit laquelle).</li>
@@ -776,6 +792,8 @@ class VillagesApp extends foundry.applications.api.ApplicationV2 {
         return this.render();
       }
       case "journal": return this.fiche && creerJournal(this.fiche);
+      case "bourg": return this.fiche && versBourg(this.fiche, `fl-villages:${this.fiche.creee}`);
+      case "bourg-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && versBourg(ficheDuLieu(l), `fl-villages:${l.id}`); }
       case "marchand": return this.fiche && versMarchand(this.fiche, `fl-villages:${this.fiche.creee}`);
       case "marchand-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && versMarchand(ficheDuLieu(l), `fl-villages:${l.id}`); }
       case "journal-lieu": { const l = LIEUX?.find((x) => x.id === this.lieu); return l && journalDuLieu(l); }

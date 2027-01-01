@@ -348,3 +348,42 @@
 .fl-rencontres .flrc-table a:hover { color: var(--flrc-accent); }
 .fl-rencontres .flrc-terrains.flrc-ligne-t { grid-template-columns: repeat(9, 1fr); }
 @container (max-width: 760px) { .fl-rencontres .flrc-terrains.flrc-ligne-t { grid-template-columns: repeat(3, 1fr); } }
+
+/* ---------------------------------------------------------------- la journée de voyage */
+.flrc-voyage { grid-template-columns: minmax(270px, .8fr) minmax(0, 1.5fr); }
+.flrc-jour { margin-bottom: 14px; }
+.fl-rencontres .flrc-date { font-family: var(--flrc-title); font-size: 20px; line-height: 1.15; text-align: center; margin: 2px 0 6px; }
+.flrc-quarts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-bottom: 6px; }
+.flrc-quarts span { padding: 5px 2px; text-align: center; font-size: 13px; line-height: 1.2; border-bottom: 2px solid var(--flrc-g2); color: var(--flrc-g6); }
+.flrc-quarts span > i:first-child { display: block; font-size: 15px; margin-bottom: 2px; }
+.flrc-quarts span > i + i { font-size: 10px; }
+.flrc-quarts .ici { color: var(--flrc-ink); font-weight: bold; border-color: var(--flrc-accent); }
+.flrc-quarts .passe { border-color: var(--flrc-g4); }
+.flrc-voyage .flrc-terrains { margin-bottom: 6px; }
+.flrc-pj { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; gap: 4px 10px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--flrc-g2); }
+.flrc-pj-nom { min-width: 0; overflow-wrap: anywhere; }
+.fl-rencontres .flrc-pj-nom a { color: var(--flrc-ink); }
+.flrc-etat { color: var(--flrc-accent); }
+.application.fl-rencontres .flrc-pj select { width: 100%; min-height: 28px; padding: 2px 6px; font-size: 13px; }
+.flrc-pj-conso { display: flex; gap: 2px; }
+.fl-rencontres .flrc-pj-conso a { width: 28px; height: 28px; display: grid; place-items: center; color: var(--flrc-g6); font-size: 14px; }
+.fl-rencontres .flrc-pj-conso a:hover { color: var(--flrc-accent); }
+.fl-rencontres .flrc-pj-conso a.vide { opacity: .35; }
+.fl-rencontres .flrc-pj-conso a.pris { color: var(--flrc-teal-d); }
+.flrc-pj-jets { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.flrc-pj-jets:empty { display: none; }
+.flrc-pj-jet { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.application.fl-rencontres button.flrc-attendu { border-color: var(--flrc-ink); box-shadow: inset 0 0 0 1px var(--flrc-ink); }
+.flrc-res-jet { font-family: var(--flrc-ui); font-size: 12.5px; font-weight: bold; }
+.flrc-res-jet.ok { color: var(--flrc-teal-d); }
+.flrc-res-jet.non { color: var(--flrc-accent); }
+.fl-rencontres .flrc-rappels { list-style: none; margin: 10px 0 0; padding: 8px 12px; background: var(--flrc-zebra); font-size: 14px; line-height: 1.35; }
+.flrc-rappels li { margin: 4px 0; }
+.flrc-rappels li.grave { color: var(--flrc-accent); }
+.flrc-bilan .flrc-pistes { list-style: none; margin: 8px 0 4px; padding: 0; }
+.flrc-bilan .flrc-pistes li { margin: 6px 0; }
+.flrc-quart { font-size: 13.5px; margin: 6px 0; }
+.fl-rencontres .flrc-quart ul { margin: 2px 0 0; padding-left: 16px; }
+.flrc-demande { display: flex; flex-direction: column; gap: 5px; }
+.flrc-demande button { width: 100%; height: auto; min-height: 30px; line-height: 1.25; white-space: normal; padding: 5px 8px; }
+@container (max-width: 560px) { .flrc-pj { grid-template-columns: minmax(0, 1fr) auto; } .flrc-pj select { grid-column: 1 / -1; grid-row: 2; } }

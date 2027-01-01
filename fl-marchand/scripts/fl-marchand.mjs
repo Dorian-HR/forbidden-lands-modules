@@ -1641,6 +1641,14 @@ Hooks.once("ready", () => {
     },
     /** Le lieu déjà créé depuis une source (par exemple une fiche de fl-villages), s'il existe. */
     lieuDepuis: (source) => Object.values(etat().lieux ?? {}).find((l) => l.source === source)?.id ?? null,
+    /** Change un lieu déjà créé. « etabs » se fusionne : seuls les établissements nommés ouvrent (true) ou ferment (false). */
+    majLieu: async (id, { etabs = null, ...data } = {}) => {
+      const e = etat(), l = e.lieux[id]; if (!game.user.isGM || !l) return false;
+      const avant = JSON.stringify(l); Object.assign(l, data);
+      if (etabs) { l.etabs ??= {}; for (const [k, v] of Object.entries(etabs)) { if (v) l.etabs[k] = true; else delete l.etabs[k]; } }
+      if (JSON.stringify(l) === avant) return false;
+      await saveEtat(e); appMaj(); return true;
+    },
     ouvrirLieu: (id) => { open(); if (app) { app.lieuVu = id; app.tab = "lieux"; app.render(); } },
   };
   if (isActiveGM()) setTimeout(async () => {

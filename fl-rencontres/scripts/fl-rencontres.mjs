@@ -1,6 +1,9 @@
 // Forbidden Lands – Exploration et rencontres
 // Ce que le groupe trouve dans un hexagone : lieu, gens, monstre ou scène, terrain par terrain.
 // Aucun texte des livres dans ce module : tout le contenu vient du module privé « fl-rencontres-prive ».
+// L'onglet Voyage (voyage.mjs) marche même sans lui.
+import { TERRAINS, voyageHTML, clicVoyage, changeVoyage, inscrireVoyage } from "./voyage.mjs";
+
 const MOD = "fl-rencontres";
 const PRIVE = "fl-rencontres-prive";
 const SYS_ART = "systems/forbidden-lands/assets/journal-art";
@@ -65,9 +68,10 @@ function tirerScene(t, sauf = null) {
   return choix ? sceneNum(choix[1]) : null;
 }
 /** Tout ce que donne un hexagone. */
-function explorer(t, { lieu = true, nuit = false } = {}) {
+function explorer(t, { lieu = true, nuit = false, rencontre = true } = {}) {
   const res = [];
   if (lieu && !nuit) res.push(tirerLieu(t));
+  if (!rencontre) return res;
   const p = tirerPossible(t);
   for (const v of p.valeurs) {
     if (v === "monstre") res.push({ ...tirerMonstre(t), via: p.des });
@@ -204,11 +208,11 @@ function morphChildren(from, to) {
 }
 
 /* ------------------------------------------------------------------ fenêtre */
-const TABS = [["explorer", "Explorer"], ["scenes", "Scènes"], ["tables", "Tables"], ["conseils", "Conseils"]];
+const TABS = [["voyage", "Voyage"], ["explorer", "Explorer"], ["scenes", "Scènes"], ["tables", "Tables"], ["conseils", "Conseils"]];
 
 class RencontresApp extends foundry.applications.api.ApplicationV2 {
-  static DEFAULT_OPTIONS = { id: "fl-rencontres", classes: ["fl-rencontres"], tag: "div", window: { title: "Exploration et rencontres", icon: "fa-solid fa-compass", resizable: true }, position: { width: 940, height: 760 } };
-  tab = "explorer";
+  static DEFAULT_OPTIONS = { id: "fl-rencontres", classes: ["fl-rencontres"], tag: "div", window: { title: "Voyage, exploration et rencontres", icon: "fa-solid fa-compass", resizable: true }, position: { width: 940, height: 760 } };
+  tab = "voyage";
   terrain = "plaine";
   avecLieu = true;      // chercher un lieu (décoché quand on reprend un chemin déjà suivi)
   resultats = null;     // ce qu'a donné le dernier hexagone
@@ -221,11 +225,11 @@ class RencontresApp extends foundry.applications.api.ApplicationV2 {
 
   async _renderHTML() {
     if (!CHARGE) await charger();
-    if (DATA && !this._repris) { this._repris = true; this.#reprendre(); }
-    if (!DATA) return `<nav class="flrc-nav"><a class="flrc-tab active"><span>Exploration</span></a></nav><section class="flrc-body">${this.#vide()}</section>`;
-    const nav = TABS.map(([id, l]) => `<a class="flrc-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
+    if (!this._repris) { this._repris = true; this.#reprendre(); }
+    if (!DATA && this.tab !== "voyage") this.tab = "explorer"; // sans contenu privé : le voyage, et une page d'explication
+    const nav = (DATA ? TABS : TABS.slice(0, 2)).map(([id, l]) => `<a class="flrc-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
     const recherche = this.tab === "scenes" ? `<input type="search" class="flrc-search" data-q placeholder="Chercher une scène…" value="${esc(this.q)}">` : "";
-    const body = { explorer: () => this.#explorer(), scenes: () => this.#scenes(), tables: () => this.#tables(), conseils: () => this.#conseils() }[this.tab]();
+    const body = { voyage: () => this.#voyage(), explorer: () => (DATA ? this.#explorer() : this.#vide()), scenes: () => this.#scenes(), tables: () => this.#tables(), conseils: () => this.#conseils() }[this.tab]();
     return `<nav class="flrc-nav">${nav}${recherche}</nav><section class="flrc-body">${body}</section>`;
   }
   _replaceHTML(html, content) {
@@ -238,9 +242,10 @@ class RencontresApp extends foundry.applications.api.ApplicationV2 {
   }
   _onRender() {
     const el = this.element; if (el.dataset.flxBound) return; el.dataset.flxBound = "1";
-    el.addEventListener("click", (ev) => this.#click(ev));
+    el.addEventListener("click", (ev) => { this.#click(ev).catch((e) => { console.error(e); ui.notifications.error("Exploration et rencontres : une erreur est survenue (voir la console F12)."); }); });
     el.addEventListener("input", (ev) => { if (ev.target.matches("[data-q]")) { this.q = ev.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.render(), 200); } });
     el.addEventListener("change", (ev) => {
+      if (this.tab === "voyage") return changeVoyage(ev, this.#contexte());
       if (ev.target.matches("[data-filtre]")) { this.filtre = ev.target.value; this.render(); }
       if (ev.target.matches("[data-lieu]")) { this.avecLieu = ev.target.checked; this.#retenir(); this.render(); }
     });
@@ -251,7 +256,20 @@ class RencontresApp extends foundry.applications.api.ApplicationV2 {
       <button type="button" class="flrc-official" data-act="recharger"><i class="fa-solid fa-rotate"></i> Réessayer</button></div>`;
   }
   #choixTerrain(large = false) {
-    return `<div class="flrc-terrains${large ? " flrc-ligne-t" : ""}">${DATA.terrains.map((t) => `<button type="button" class="flrc-terrain${this.terrain === t.id ? " active" : ""}" data-terrain="${t.id}"><i class="fa-solid ${ICONES[t.id] ?? "fa-map"}"></i>${esc(t.nom)}</button>`).join("")}</div>`;
+    return `<div class="flrc-terrains${large ? " flrc-ligne-t" : ""}">${(DATA?.terrains ?? TERRAINS).map((t) => `<button type="button" class="flrc-terrain${this.terrain === t.id ? " active" : ""}" data-terrain="${t.id}"><i class="fa-solid ${ICONES[t.id] ?? "fa-map"}"></i>${esc(t.nom)}</button>`).join("")}</div>`;
+  }
+
+  /* ---------------- voyage : la journée, Quart par Quart (voyage.mjs) */
+  #voyage() {
+    return voyageHTML({ terrainId: this.terrain, choix: this.#choixTerrain(), contenu: !!DATA, resultats: DATA && this.resultats?.length ? this.resultats.map((r, i) => this.#resultat(r, i)).join("") : "" });
+  }
+  #contexte() {
+    return { terrainId: this.terrain, render: () => this.render(), vider: () => { this.resultats = null; this.#retenir(); },
+      tirer: (quoi) => {
+        const t = terrain(this.terrain); if (!t) return { texte: "", rencontre: "", danger: false };
+        const res = explorer(t, quoi), danger = res.some((r) => r.type === "monstre" || r.type === "brume");
+        this.nuit = !quoi.lieu; this.resultats = res; this.#noter(res, false); return { texte: res.map(texteResultat).join(" · "), rencontre: res.filter((r) => r.type !== "lieu").map(texteResultat).join(" · "), danger };
+      } };
   }
 
   /* ---------------- explorer */
@@ -300,10 +318,10 @@ class RencontresApp extends foundry.applications.api.ApplicationV2 {
   /** Le terrain et les derniers tirages reviennent après un rechargement de la page (sur ce poste seulement). */
   #retenir() { game.settings.set(MOD, "reprise", { terrain: this.terrain, avecLieu: this.avecLieu, resultats: this.resultats, nuit: this.nuit, carnet: this.carnet }); }
   #reprendre() {
-    const r = game.settings.get(MOD, "reprise") ?? {}; if (!terrain(r.terrain)) return;
+    const r = game.settings.get(MOD, "reprise") ?? {}; if (!(DATA?.terrains ?? TERRAINS).some((t) => t.id === r.terrain)) return;
     Object.assign(this, { terrain: r.terrain, avecLieu: r.avecLieu !== false, nuit: !!r.nuit, carnet: r.carnet ?? [] });
     // une scène du contenu privé peut avoir changé de numéro : on ne reprend que ce qui existe encore
-    this.resultats = r.resultats?.every((x) => (x.type !== "scene" || sceneNum(x.num)) && (x.type !== "gens" || !x.scene || sceneNum(x.scene))) ? r.resultats : null;
+    this.resultats = DATA && r.resultats?.every((x) => (x.type !== "scene" || sceneNum(x.num)) && (x.type !== "gens" || !x.scene || sceneNum(x.scene))) ? r.resultats : null;
   }
 
   /* ---------------- scènes */
@@ -342,6 +360,7 @@ class RencontresApp extends foundry.applications.api.ApplicationV2 {
     return `<div class="flrc-scroll"><div class="flrc-aide"><h2>Voyager</h2><p class="flrc-sub">Conseils au MJ</p>
       ${DATA.conseils.map((c) => `<h4>${esc(c.titre)}</h4>${c.p.map((p) => `<p>${esc(p)}</p>`).join("")}`).join("")}
       <h4>Ce module</h4><ul class="flrc-pistes">
+        <li><b>Voyage</b> : une journée de route, Quart par Quart. Dites qui fait quoi, entrez dans un hexagone, demandez les jets dans le chat, puis « Finir le Quart » fait avancer le temps. Les jets lancés depuis les fiches sont notés tout seuls. Au matin, le bilan dit qui n'a pas dormi, mangé ou bu.</li>
         <li><b>Explorer</b> : choisissez le terrain et entrez dans l'hexagone. Le petit dé d'une carte relance ce résultat seul.</li>
         <li><b>Scènes</b> : « Lire aux joueurs » envoie le texte d'ambiance dans le chat. « En faire un journal » crée une page pour vous et une page pour eux ; le nom du journal ne trahit rien.</li>
         <li><b>Fiches</b> : les boutons à tête de mort cherchent la créature dans votre monde, puis dans vos compendiums. Les PNJ propres à une scène ont un bouton pour créer leur fiche. « Estimer le danger » ouvre Le Danger avec la créature déjà choisie et le combat simulé contre votre groupe.</li>
@@ -353,6 +372,7 @@ class RencontresApp extends foundry.applications.api.ApplicationV2 {
   montrer(num) { this.tab = "scenes"; this.scene = Number(num); this.filtre = ""; this.q = ""; return this.render(); }
   #seul(type, t) { return type === "lieu" ? tirerLieu(t) : type === "monstre" ? tirerMonstre(t) : type === "gens" ? tirerGens(t) : { type: "scene", num: tirerScene(t).num }; }
   async #click(ev) {
+    if (this.tab === "voyage" && await clicVoyage(ev, this.#contexte())) return;
     const a = ev.target.closest("[data-tab],[data-act],[data-terrain],[data-seul],[data-relance],[data-melange],[data-autre],[data-ouvrir],[data-fiche],[data-pnj],[data-table],[data-scene],[data-danger]");
     if (!a) return;
     const D = a.dataset, t = terrain(this.terrain), s = sceneNum(this.scene);
@@ -403,6 +423,8 @@ function open(num) {
   return app.render({ force: true });
 }
 Hooks.once("init", () => {
+  let attente = null; // plusieurs changements d'un coup : un seul rendu
+  inscrireVoyage(() => { if (app?.rendered && app.tab === "voyage") { clearTimeout(attente); attente = setTimeout(() => app.rendered && app.render(), 60); } });
   game.settings.register(MOD, "reprise", { scope: "client", config: false, type: Object, default: {} });
   game.settings.register(MOD, "jouees", { scope: "world", config: false, type: Array, default: [] });
   game.keybindings.register(MOD, "open", { name: "Ouvrir Exploration et rencontres", editable: [{ key: "KeyE", modifiers: ["Alt"] }], restricted: true, onDown: () => { open(); return true; } });
@@ -411,5 +433,5 @@ Hooks.once("ready", () => { globalThis.FLRencontres = { open, scenes: () => DATA
 Hooks.on("getSceneControlButtons", (controls) => {
   if (!game.user?.isGM) return;
   const notes = controls.notes ?? controls.journal; if (!notes?.tools) return;
-  notes.tools["fl-rencontres"] = { name: "fl-rencontres", title: "Exploration et rencontres (Alt/⌥+E)", icon: "fa-solid fa-compass", button: true, onChange: () => open(), order: 103 };
+  notes.tools["fl-rencontres"] = { name: "fl-rencontres", title: "Voyage, exploration et rencontres (Alt/⌥+E)", icon: "fa-solid fa-compass", button: true, onChange: () => open(), order: 103 };
 });

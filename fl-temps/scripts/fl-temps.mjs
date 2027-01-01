@@ -678,6 +678,8 @@ const FLTemps = {
   setDate: (year, monthIndex, dayOfMonth, quarterIndex = 0) => setWorldTime(worldTimeFromDate(year, monthIndex, dayOfMonth, quarterIndex, getConfig())),
   setDateDialog, togglePanel, showAlmanac, rollOmen, grantFeastBoon, rollHikeInDarkness, addEffects, removeEffect, activeEffects,
   syncLighting: () => syncLighting(true),
+  /** Pour les autres modules : la météo telle que cet utilisateur a le droit de la voir, et la région traversée. */
+  meteo: () => weatherContext(game.user.isGM), setRegion,
   announce: () => announce(state(), { force: true }),
   dateFromDay: (d) => dateFromDay(d, getConfig())
 };

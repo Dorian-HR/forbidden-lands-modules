@@ -1,7 +1,7 @@
 {
   "id": "fl-chateaux",
   "title": "Forbidden Lands – Châteaux et forteresses",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Crée des châteaux complets (fondation, histoire, état, lieux, butin, habitants ou monstres) et tient la forteresse des PJ : niveaux des installations, chantiers, entretien, revenus et événements de la semaine, forces ennemies du mois. Un château exploré devient la forteresse du groupe en un clic. Journal à la mise en page du jeu et fiche de forteresse du système. Les tables s'installent avec un module privé (aucun texte des livres ici).",
   "authors": [{ "name": "DAC 3D" }],
   "compatibility": { "minimum": "13", "verified": "14" },

@@ -53,6 +53,53 @@ async function garder(f) {
 /** Printemps ou été, d'après Le Temps des Contrées (null si le module n'est pas là). */
 function belleSaison() { try { const s = globalThis.FLTemps?.getState?.()?.season; return s ? s === "printemps" || s === "ete" : null; } catch { return null; } }
 
+/* ------------------------------------------------------------------ le calendrier : ce que la forteresse a manqué */
+/** Semaines de 11 jours terminées, mois et saisons commencés, d'après Le Temps des Contrées (null si le module n'est pas là). */
+function dates() {
+  try { const d = globalThis.FLTemps?.getState?.()?.date; if (!Number.isFinite(d?.year)) return null; const mois = d.year * 8 + d.monthIndex; return { sem: mois * 4 + (d.isFeast ? 0 : d.week - 1), mois, trim: Math.floor((mois + 1) / 2) }; } catch { return null; }
+}
+/** Ce qui reste à jouer : { sem, mois, trim }, ou null si la forteresse est à jour. */
+function enRetard(f) {
+  const d = dates(), s = f.suivi; if (!d || !s) return null;
+  const r = { sem: Math.max(0, d.sem - s.sem), mois: Math.max(0, d.mois - s.mois), trim: Math.max(0, d.trim - s.trim) };
+  return r.sem || r.mois || r.trim ? r : null;
+}
+const retardTxt = (r) => [r.sem && pl(r.sem, "semaine"), r.mois && (r.mois > 1 ? `les forces ennemies de ${r.mois} mois` : "les forces ennemies du mois"), r.trim && (r.trim > 1 ? `${r.trim} entretiens` : "l'entretien de la saison")].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " et $1");
+/** Joue tout ce qui manque, dans l'ordre du calendrier. S'arrête à un entretien que le trésor ne peut pas payer : au MJ de choisir. */
+function rattraper(f) {
+  const d = dates(), s = f.suivi, faits = []; let manque = 0;
+  for (let garde = 0; garde < 2000; garde++) {
+    if (s.mois < d.mois && (s.mois + 1) * 4 <= s.sem) { faits.push(M.mois(DATA, f)); s.mois++; continue; }
+    if (s.trim < d.trim && 2 * (s.trim + 1) - 1 <= s.mois) { const r = M.trimestre(DATA, f); if (r.manque) { manque = r.manque; break; } faits.push(r); s.trim++; continue; }
+    if (s.sem < d.sem) { const m = Math.floor(s.sem / 4) % 8; f.belle = m >= 1 && m <= 4; faits.push(M.semaine(DATA, f)); s.sem++; continue; }
+    break;
+  }
+  for (const r of faits) f.journal.unshift(r);
+  f.journal.length = Math.min(f.journal.length, 30);
+  return { faits, manque };
+}
+function resumeHTML(f, { faits, manque }) {
+  const som = (k) => faits.reduce((a, r) => a + (r[k] ?? 0), 0), cout = som("cout");
+  const notables = faits.flatMap((r) => (r.evenement ? [`${r.titre} : ${r.evenement.nom}${r.evenement.annule ? " (annulé)" : ""}.`, ...r.lignes.filter((l) => /niveau \d|Virulence|Lieu de l'accident/.test(l))] : /^Semaine/.test(r.titre) ? r.lignes.filter((l) => /^Maladie|refusent/.test(l)) : r.lignes));
+  return `<p>Revenus : <b>+${pieces(som("gain"))}</b>${cout ? `, entretien : <b>−${pieces(cout)}</b>` : ""}. Trésor : <b>${pieces(f.tresor)}</b>.</p>${notables.length ? `<ul>${notables.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p>Rien de notable.</p>`}
+    ${manque ? `<p><b>L'entretien attend :</b> il manque ${pieces(manque)}. Dans l'onglet Forteresse, décochez les lieux à ne pas entretenir, puis reprenez.</p>` : ""}`;
+}
+/** Joue le retard d'une forteresse (ou de toutes) et le raconte au MJ. */
+async function jouerRetard(id = null) {
+  if (!game.user.isGM || !donnees()) return;
+  for (const o of forteresses().filter((x) => (!id || x.id === id) && enRetard(x))) {
+    const f = foundry.utils.deepClone(o), avant = enRetard(f);
+    if (avant.sem > 200) { ui.notifications.warn(`${f.nom} : ${avant.sem} semaines d'écart avec le calendrier. Si la date a été changée exprès, choisissez « Sans rien jouer ».`); continue; }
+    const r = rattraper(f); await garder(f);
+    await auChat(`${f.nom} : ${retardTxt(avant)}`, resumeHTML(f, r));
+  }
+  if (app?.rendered) app.render();
+}
+/** La forteresse reprend à la date d'aujourd'hui, sans rien jouer. */
+async function recaler(id = null) { const d = dates(); if (!d || !game.user.isGM) return; await game.settings.set(MOD, "forteresses", foundry.utils.deepClone(forteresses()).map((f) => (!id || f.id === id ? { ...f, suivi: { ...d } } : f))); if (app?.rendered) app.render(); }
+/** Les forteresses d'avant la version 1.2 commencent leur suivi aujourd'hui. */
+async function commencerSuivi() { const d = dates(), l = forteresses(); if (d && game.users.activeGM?.isSelf && l.some((f) => !f.suivi)) await game.settings.set(MOD, "forteresses", foundry.utils.deepClone(l).map((f) => ({ ...f, suivi: f.suivi ?? { ...d } }))); }
+
 /* ------------------------------------------------------------------ le château : la fiche */
 const jetTxt = (r) => (r?.jet == null ? "" : `<span class="flch-jet" title="Jet">${r.mod ? `${esc(r.brut)} ${signe(r.mod)} → ${esc(r.jet)}` : esc(r.jet)}</span>`);
 function ficheChateau(c, { outils = false } = {}) {
@@ -245,7 +292,9 @@ class ChateauxApp extends foundry.applications.api.ApplicationV2 {
         <button type="button" data-act="mois"><i class="fa-solid fa-chess-knight"></i> Forces ennemies du mois</button><button type="button" data-act="trimestre"><i class="fa-solid fa-coins"></i> Entretien du trimestre</button></div>
       <label class="flch-check"><input type="checkbox" data-f="belle" ${saison ? "checked" : ""} ${belle == null ? "" : "disabled"}> <span>Printemps ou été : les jardins produisent${belle == null ? "" : " (suivi par Le Temps des Contrées)"}</span></label>
       <label class="flch-check"><input type="checkbox" data-f="arret" ${f.arret ? "checked" : ""}> <span>Travail arrêté : aucun revenu, mais une maladie passe plus vite</span></label></div>`;
-    const alertes = [f.maladie ? `<p class="flch-alerte" data-k="al-m"><b>Maladie</b> dans la forteresse (virulence ${f.maladie.virulence}). Revenus réduits de moitié. <a data-act="gueri">Elle est terminée</a></p>` : "",
+    const ret = enRetard(f);
+    const alertes = [ret ? `<p class="flch-alerte" data-k="al-r">D'après le calendrier, il reste à jouer <b>${esc(retardTxt(ret))}</b>. <a data-act="rattraper">Tout jouer</a> · <a data-act="recaler">Sans rien jouer</a></p>` : "",
+      f.maladie ? `<p class="flch-alerte" data-k="al-m"><b>Maladie</b> dans la forteresse (virulence ${f.maladie.virulence}). Revenus réduits de moitié. <a data-act="gueri">Elle est terminée</a></p>` : "",
       f.colere ? `<p class="flch-alerte" data-k="al-c"><b>Mécontentement</b> : les ouvriers refusent de travailler, aucun revenu. <a data-act="calme">Le problème est réglé</a></p>` : "",
       ...f.ennemis.filter((e) => e.attaque).map((e) => `<p class="flch-alerte" data-k="al-${e.id}"><b>${esc(e.groupes.map((g) => g.nom).join(" et "))}</b> : l'armée est en marche.${globalThis.FLBatailles?.open ? ` <a data-assaut="${e.id}">Mener l'assaut dans Batailles et sièges</a>` : ""}</p>`)].join("");
     const familles = FAMILLES.map(([k, t]) => { const x = parFamille(f, k); return x.length ? this.#lieux(f, t, x) : ""; }).join("");
@@ -320,6 +369,7 @@ class ChateauxApp extends foundry.applications.api.ApplicationV2 {
       <li><b>Passer une semaine</b> lance les événements internes, laisse les lieux qui protègent les annuler, puis ajoute les revenus au trésor. La moisson et la tonte se comptent à part, avec leur bouton.</li>
       <li><b>Entretien du trimestre</b> paie les lieux cochés. Les autres risquent de perdre un niveau. Il use aussi les ressources de l'hexagone.</li>
       <li><b>Forces ennemies du mois</b> cherche une nouvelle menace, puis fait grandir ou se disperser celles qui existent. Cochez d'abord ce qui est vrai pour la forteresse. Quand une armée se met en marche, « Mener l'assaut » l'envoie dans « Batailles et sièges » avec les défenses de la forteresse.</li>
+      <li><b>Avec Le Temps des Contrées</b>, la forteresse suit la date : quand des semaines, un mois ou une saison ont passé, un bandeau (et la Maison) propose de tout jouer d'un coup, dans l'ordre. Si le trésor ne peut pas payer l'entretien, tout s'arrête là et vous choisissez.</li>
       <li><b>Fiche de forteresse du jeu</b> crée ou met à jour l'acteur « Forteresse » du système, avec une installation par lieu.</li></ol>
       <h4>Choix faits pour ce module</h4><p>Le livre laisse quelques points ouverts. Ici, le nom du château est inventé ; le champ, le jardin, le pâturage et la bergerie usent la même ressource, la pâture ; une mine trouvée dans un château est une mine de fer tant que vous ne la changez pas ; un lieu dont la ressource est absente ne rapporte rien.</p>
       <h4>Les tables</h4><p>${DATA.tables.length} tables et ${DATA.installations.length} installations${PRIVES ? " (module privé)" : " importées"}, d'après ${esc(DATA.source)}. <span class="flch-hint">Ce module ne contient aucun texte des livres.</span></p>
@@ -345,17 +395,19 @@ class ChateauxApp extends foundry.applications.api.ApplicationV2 {
       case "nom": { const n = M.nomChateau(); if (this.chateau) { this.chateau.nom = n; this.#retenir(); } else this.opts.nom = n; return this.render(); }
       case "creer": { const nom = this.chateau ? "" : this.opts.nom; this.chateau = M.creer(DATA, { ...this.opts, nom }); this.#retenir(); return this.render(); }
       case "journal": return enJournal(this.chateau.nom, ficheChateau(this.chateau), { chateau: this.chateau.id });
-      case "prendre": { const f = M.depuisChateau(DATA, this.chateau); this.fort = f.id; this.tab = "forteresse"; await garder(f); return this.render(); }
-      case "neuve": { const f = M.nouvelleForteresse(DATA, "Nouvelle forteresse"); this.fort = f.id; await garder(f); return this.render(); }
+      case "prendre": { const f = M.depuisChateau(DATA, this.chateau); f.suivi = dates(); this.fort = f.id; this.tab = "forteresse"; await garder(f); return this.render(); }
+      case "neuve": { const f = M.nouvelleForteresse(DATA, "Nouvelle forteresse"); f.suivi = dates(); this.fort = f.id; await garder(f); return this.render(); }
       case "tresor": {
         const txt = norm(this.element.querySelector("[data-tresor]").value).replace(/−/g, "-"), m = txt.match(/^([+-]?)\s*(\d+)\s*(or|argent|cuivre|o|a|c)?$/);
         if (!m) return ui.notifications.warn("Écrivez par exemple « +50 argent », « -2 or » ou « 30 cuivre ».");
         const n = (m[1] === "-" ? -1 : 1) * Number(m[2]) * ({ o: 100, c: 1 }[m[3]?.[0]] ?? 10);
         this.element.querySelector("[data-tresor]").value = ""; return this.#modifier((f) => { f.tresor = Math.max(0, f.tresor + n); });
       }
-      case "semaine": return this.#temps((f) => { const b = belleSaison(); if (b != null) f.belle = b; return M.semaine(DATA, f); });
-      case "mois": return this.#temps((f) => M.mois(DATA, f));
-      case "trimestre": return this.#temps((f) => M.trimestre(DATA, f));
+      case "semaine": return this.#temps((f) => { const b = belleSaison(); if (b != null) f.belle = b; return M.semaine(DATA, f); }, "sem");
+      case "mois": return this.#temps((f) => M.mois(DATA, f), "mois");
+      case "trimestre": return this.#temps((f) => M.trimestre(DATA, f), "trim");
+      case "rattraper": return jouerRetard(this.forteresse.id);
+      case "recaler": return recaler(this.forteresse.id);
       case "repousse": return this.#temps((f) => M.repousse(DATA, f));
       case "recolte": return this.#temps((f) => { const g = M.revenuPeriode(DATA, f, x.periode); f.tresor += g; return { titre: x.periode === "tonte" ? "Tonte des moutons" : "Moisson", lignes: [], gain: g }; });
       case "prospecter": return (!this.forteresse.filons || await this.#sur("Relancer toutes les ressources de l'hexagone ?")) && this.#modifier((f) => M.prospecter(DATA, f));
@@ -386,10 +438,11 @@ class ChateauxApp extends foundry.applications.api.ApplicationV2 {
       defenses: { murs: a("remparts"), palissade: a("palissade"), tour: a("tour_garde"), donjon: a("maitresse"), douves: a("douves"), herse: a("herse"), egout: a("egouts") } } });
   }
   /** Fait passer du temps : compte rendu dans le suivi et dans le chat du MJ. */
-  async #temps(fn) {
+  async #temps(fn, suivi = null) {
     const f = foundry.utils.deepClone(this.forteresse), r = fn(f); this.fort = f.id;
     if (r.manque) return ui.notifications.warn(`Il manque ${pieces(r.manque)} au trésor. Décochez des lieux à ne pas entretenir, ou ajoutez de l'argent.`);
     f.journal.unshift(r); f.journal.length = Math.min(f.journal.length, 30);
+    if (suivi && f.suivi) f.suivi[suivi]++; // joué à la main : le calendrier ne le redemandera pas
     await garder(f); this.render(); return auChat(`${f.nom} : ${r.titre}`, rapportHTML(r));
   }
   #sur(q) { return foundry.applications.api.DialogV2.confirm({ window: { title: "Châteaux et forteresses" }, content: `<p>${esc(q)}</p>` }).catch(() => false); }
@@ -427,7 +480,11 @@ Hooks.once("init", () => {
   game.settings.register(MOD, "forteresses", { scope: "world", config: false, type: Array, default: [], onChange: () => { if (app?.rendered) app.render(); } });
   game.keybindings.register(MOD, "open", { name: "Ouvrir Châteaux et forteresses", editable: [{ key: "KeyB", modifiers: ["Alt"] }], restricted: true, onDown: () => { open(); return true; } });
 });
-Hooks.once("ready", async () => { chargerPrive(); globalThis.FLChateaux = { open, creer: (o) => (donnees() ? M.creer(DATA, o) : null), importer }; await moderniser(); });
+Hooks.once("ready", async () => { chargerPrive(); globalThis.FLChateaux = { open, creer: (o) => (donnees() ? M.creer(DATA, o) : null), importer,
+  /** Pour la Maison : ce que le calendrier demande de jouer. */
+  aJouer: () => (game.user.isGM && donnees() ? forteresses().map((f) => [f, enRetard(f)]).filter(([, r]) => r).map(([f, r]) => ({ id: f.id, nom: f.nom, quoi: retardTxt(r) })) : []), jouer: jouerRetard, recaler };
+  await moderniser(); await commencerSuivi(); });
+Hooks.on("updateWorldTime", () => { if (app?.rendered) app.render(); });
 Hooks.on("getSceneControlButtons", (controls) => {
   if (!game.user?.isGM) return;
   const notes = controls.notes ?? controls.journal; if (!notes?.tools) return;

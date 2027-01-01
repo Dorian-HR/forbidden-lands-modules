@@ -30,6 +30,44 @@ const habitantsDe = (id) => ETAT.habitants.filter((h) => h.bourg === id);
 /* ------------------------------------------------------------------ calendrier (module « Le Temps des Contrées ») */
 function moisActuel() { try { const d = globalThis.FLTemps?.getState?.()?.date; return Number.isFinite(d?.year) && Number.isFinite(d?.monthIndex) ? d.year * 8 + d.monthIndex : null; } catch { return null; } }
 const retard = (b) => { const m = moisActuel(); return m == null || b.jour == null ? 0 : Math.max(0, m - b.jour); };
+const moisHTML_ = (e) => `<p class="flbg-txt">3D6 : ${e.brut}${e.mod ? ` ${M.signe(e.mod)} → ${e.total}` : ""}</p>${e.rapport.length ? `<ul>${e.rapport.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : "<p>Rien ne change.</p>"}`;
+/** Joue tous les mois en retard d'un bourg (ou de tous) et les raconte au MJ. */
+async function jouerRetard(id = null) {
+  if (!game.user.isGM || !D()) return;
+  for (const b of ETAT.bourgs.filter((x) => (!id || x.id === id) && retard(x))) {
+    const n = retard(b); if (n > 40) { ui.notifications.warn(`${b.nom} : ${n} mois d'écart avec le calendrier. Si la date a été changée exprès, choisissez « Sans rien jouer ».`); continue; }
+    const l = []; for (let i = 0; i < n; i++) { l.push(M.passerMois(D(), b)); b.jour++; }
+    suivreMarchand(b);
+    await chat(n > 1 ? `${b.nom} : ${n} mois` : `${b.nom} : ${l[0].nom}`, l.map((e) => `${n > 1 ? `<p><b>Mois ${e.mois} : ${esc(e.nom)}</b></p>` : ""}${moisHTML_(e)}`).join(""));
+  }
+  garder(); if (app?.rendered) app.render();
+}
+/** Le bourg reprend au mois d'aujourd'hui, sans rien jouer. */
+function recaler(id = null) { const m = moisActuel(); if (m == null || !game.user.isGM) return; for (const b of ETAT.bourgs) if (!id || b.id === id) b.jour = m; garder(); if (app?.rendered) app.render(); }
+
+/* ------------------------------------------------------------------ Le Marchand (module « fl-marchand ») */
+const marchand = () => (game.modules.get("fl-marchand")?.active && globalThis.FLMarchand?.ajouterLieu ? globalThis.FLMarchand : null);
+/** Un bourg venu de « Villages et comptoirs » garde la même boutique que son village. */
+const sourceMarchand = (b) => b.origine ?? `fl-bourgs:${b.id}`;
+const ETAB_PAR_MOT = [[/auberge|refuge/i, "auberge"], [/taverne/i, "taverne"], [/forg|armurier/i, "forgeron"], [/écurie|relais/i, "ecurie"], [/moulin/i, "moulin"], [/scierie|bûcheron/i, "scierie"],
+  [/temple|sanctuaire|chapelle|oratoire|apothicaire|herboriste|guérisseur/i, "temple"], [/garde|caserne|milice|guet/i, "milice"], [/comptoir|magasin|marché|échoppe|halle/i, "marche"], [/quai|ponton|port\b|embarcadère/i, "port"]];
+const METIERS = [[/aubergiste/i, "auberge"], [/serveu|brasseu|tavern/i, "taverne"], [/forgeron/i, "forgeron"], [/palefrenier/i, "ecurie"], [/meunier/i, "moulin"], [/bûcheron|charpentier/i, "scierie"], [/prêtre|médecin|druide|herboriste/i, "temple"], [/^garde|capitaine|guetteur|mercenaire/i, "milice"], [/marchand|colporteur|tailleur|tanneur|potier|tisserand|boucher|boulanger/i, "marche"], [/batelier|passeur|pêcheur/i, "port"]];
+/** Les étals du bourg : vrai si au moins un lieu de ce genre est ouvert. */
+function etalsDe(b) { const e = {}; for (const l of b.lieux) for (const [re, k] of ETAB_PAR_MOT) if (re.test(l.nom)) e[k] = e[k] || !l.ferme; return e; }
+async function versMarchand(b) {
+  const F = marchand(); if (!F) return ui.notifications.warn("Activez le module Le Marchand (fl-marchand) pour y envoyer ce bourg.");
+  const deja = F.lieuDepuis(sourceMarchand(b)); if (deja) { await suivreMarchand(b); return F.ouvrirLieu(deja); }
+  const etals = { marche: true, ...etalsDe(b) }, etabs = Object.fromEntries(Object.entries(etals).filter(([, v]) => v));
+  const marchands = habitantsDe(b.id).map((h) => ({ h, etab: METIERS.find(([re]) => re.test(h.metier))?.[1] })).filter((x) => x.etab && etabs[x.etab]).map(({ h, etab }) => ({ nom: h.nom, etab, attitude: "neutre" }));
+  const txt = [...b.problemes.filter((p) => !p.resolu).map((p) => p.texte), ...b.particularites].join(" "), pct = (id) => F.facteurs?.find?.(([k]) => k === id)?.[2] ?? 0;
+  const facteurs = [[/famine|disette|récolte|siège|pénurie/i, "penurie"], [/étrangers? .{0,25}(mal vu|chass|refus|méfi|interdit)|(déteste|rejet|méfi).{0,20}étrangers?/i, "etrangers"]].filter(([re]) => re.test(txt)).map(([, id]) => ({ id, pct: pct(id) }));
+  const taille = ["Avant-poste", "Hameau", "Village", "Ville"][Math.min(3, b.taille.i)];
+  const id = await F.ajouterLieu({ nom: b.nom, taille, etabs, marchands, facteurs, source: sourceMarchand(b), notes: `Suivi dans Bourgs et habitants : ${b.taille.nom.toLowerCase()}, ${b.population} habitants. Un lieu qui ferme ou qui ouvre là-bas change aussi les étals ici.` });
+  ui.notifications.info(`« ${b.nom} » ajouté au Marchand (${Object.keys(etabs).length} établissements). Vérifiez-le dans l'onglet Lieux.`);
+  return F.ouvrirLieu(id);
+}
+/** Le bourg a changé : ses étals suivent dans Le Marchand, s'il y est. Les étals que vous avez ajoutés là-bas ne bougent pas. */
+function suivreMarchand(b) { const F = marchand(), id = F?.lieuDepuis?.(sourceMarchand(b)); return id && F.majLieu ? F.majLieu(id, { etabs: etalsDe(b) }) : null; }
 
 /* ------------------------------------------------------------------ rendu d'un bourg */
 const nomNiveau = (t, i) => { const l = D().tables[t].lignes; return l[Math.max(0, Math.min(l.length - 1, i))]; };
@@ -75,7 +113,7 @@ function bourgHTML(b, outils = false) {
 }
 function moisHTML(b) {
   const n = retard(b), v = M.variables(b), t = v.reduce((s, [, x]) => s + x, 0);
-  return `<div class="flbg-note" data-k="mois">${n ? `<p class="flbg-alerte">D'après le calendrier, ${n} mois ${n > 1 ? "ont" : "a"} passé depuis le dernier jet.</p>` : ""}
+  return `<div class="flbg-note" data-k="mois">${n ? `<p class="flbg-alerte">D'après le calendrier, ${n} mois ${n > 1 ? "ont" : "a"} passé depuis le dernier jet. <a data-act="rattraper">${n > 1 ? "Tout jouer" : "Le jouer"}</a> · <a data-act="recaler">Sans rien jouer</a></p>` : ""}
     <div class="flbg-mois"><button type="button" class="flbg-official" data-act="mois"><i class="fa-solid fa-hourglass-half"></i> Un mois passe</button>
     <span title="${esc(v.map(([a, x]) => `${a} ${M.signe(x)}`).join("\n"))}">3D6 ${t ? M.signe(t) : ""}</span>
     <label>Votre modificateur <input type="number" data-bonus min="-10" max="10" value="${app?.bonus ?? 0}"></label></div>
@@ -203,7 +241,7 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
       <label class="flbg-check" title="Coché : la cause et la conséquence sont tirées à part. Décoché : elles viennent de la même ligne de la table."><input type="checkbox" data-form="melanger" ${f.melanger ? "checked" : ""}> Mélanger causes et conséquences</label>
       <div class="flbg-buttons"><button type="button" class="flbg-official" data-act="fonder"><i class="fa-solid fa-dice"></i> Fonder</button></div></div>
       <ul class="flbg-liste">${ETAT.bourgs.map((x) => `<li class="${x.id === this.bourg ? "sel" : ""}" data-bourg="${x.id}" data-k="b:${x.id}"><b>${esc(x.nom)}</b><small>${esc(x.taille.nom)}, ${x.population} hab.${x.mois ? ` · mois ${x.mois}` : ""}${retard(x) ? ` · <span class="flbg-malus">à jour ?</span>` : ""}</small></li>`).join("")}</ul>`;
-    const detail = b ? `<div class="flbg-buttons flbg-haut"><button type="button" class="flbg-small" data-act="journal"><i class="fa-solid fa-book"></i> ${game.journal?.find?.((j) => j.getFlag?.(MOD, "bourg") === b.id) ? "Mettre à jour le journal" : "En faire un journal"}</button><button type="button" class="flbg-small" data-act="supprimer-bourg"><i class="fa-solid fa-trash"></i> Supprimer</button></div>${bourgHTML(b, true)}`
+    const detail = b ? `<div class="flbg-buttons flbg-haut"><button type="button" class="flbg-small" data-act="journal"><i class="fa-solid fa-book"></i> ${game.journal?.find?.((j) => j.getFlag?.(MOD, "bourg") === b.id) ? "Mettre à jour le journal" : "En faire un journal"}</button>${marchand() ? `<button type="button" class="flbg-small" data-act="marchand"><i class="fa-solid fa-scale-balanced"></i> ${marchand().lieuDepuis(sourceMarchand(b)) ? "Ouvrir dans Le Marchand" : "Envoyer au Marchand"}</button>` : ""}<button type="button" class="flbg-small" data-act="supprimer-bourg"><i class="fa-solid fa-trash"></i> Supprimer</button></div>${bourgHTML(b, true)}`
       : `<div class="flbg-empty"><img class="flbg-raven" src="${ART}/ravens/raven4.webp" alt=""><h2>Aucun bourg ouvert</h2><p>Fondez un bourg, ou choisissez-en un dans la liste. Chaque bourg est gardé d'une séance à l'autre.</p></div>`;
     return this.#split(gauche, detail, `b:${this.bourg}`);
   }
@@ -250,7 +288,7 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
   #aide() {
     const d = D();
     return `<div class="flbg-scroll"><div class="flbg-card flbg-aide flbg-regles">${d.regles.map((r) => `<h3>${esc(r.titre)}</h3>${r.html}`).join("")}
-      <h4>Le module</h4><p>Un bourg s'enregistre tout seul à chaque changement. <b>En faire un journal</b> le range à la mise en page du jeu ; recommencez plus tard pour mettre la page à jour. Avec Le Temps des Contrées, la liste signale les bourgs qui ont un mois de retard.</p>
+      <h4>Le module</h4><p>Un bourg s'enregistre tout seul à chaque changement. <b>En faire un journal</b> le range à la mise en page du jeu ; recommencez plus tard pour mettre la page à jour. Avec Le Temps des Contrées, les mois passés sont signalés et se jouent d'un clic, ici ou dans la Maison. <b>Envoyer au Marchand</b> y ouvre ses boutiques ; quand un lieu ferme ou ouvre ici, les étals suivent. Dans Villages et comptoirs, « Le faire vivre » envoie un village ici.</p>
       <p>Tables utilisées : <b>${esc(d.nom)}</b>. ${LIVRE ? "Le réglage du module permet de passer des tables du livre aux tables maison." : ""} Les noms de bourgs et d'habitants sont inventés.</p><p class="flbg-hint">Raccourci : Alt+G (⌥G). Idée de départ : Towns &amp; Villagers, de Xiphos Games Studio, un supplément en anglais pour Forbidden Lands.</p></div></div>`;
   }
 
@@ -267,7 +305,7 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
     if (x.un && b) { const [q, id] = x.un.split(":"); M.relancerUn(d, b, q, q === "histoire" ? Number(id) : id); return fini(); }
     if (x.oter && b) { const [q, id] = x.oter.split(":"), k = { probleme: "problemes", situation: "situations", lieu: "lieux" }[q]; b[k] = b[k].filter((y) => y.id !== id); return fini(); }
     if (x.resoudre && b) { const [q, id] = x.resoudre.split(":"), p = b[q === "probleme" ? "problemes" : "situations"].find((y) => y.id === id); if (p) p.resolu = !p.resolu; return fini(); }
-    if (x.fermer && b) { const l = b.lieux.find((y) => y.id === x.fermer); if (l) l.ferme = !l.ferme; return fini(); }
+    if (x.fermer && b) { const l = b.lieux.find((y) => y.id === x.fermer); if (l) l.ferme = !l.ferme; suivreMarchand(b); return fini(); }
     const nombre = (v) => (v === "" ? null : Number(v));
     switch (x.act) {
       case "fonder": { const n = M.creerBourg(d, { ...this.saisie, taille: nombre(this.saisie.taille) }); n.jour = moisActuel(); ETAT.bourgs.unshift(n); this.bourg = n.id; this.saisie.nom = ""; this.haut = true; return fini(); }
@@ -281,8 +319,11 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
       case "mois": {
         if (!b) return; const e = M.passerMois(d, b, this.bonus); this.bonus = 0;
         if (b.jour != null) b.jour++; else b.jour = moisActuel();
-        fini(); return chat(`${b.nom} : ${e.nom}`, `<p class="flbg-txt">3D6 : ${e.brut}${e.mod ? ` ${M.signe(e.mod)} → ${e.total}` : ""}</p>${e.rapport.length ? `<ul>${e.rapport.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : "<p>Rien ne change.</p>"}`);
+        suivreMarchand(b); fini(); return chat(`${b.nom} : ${e.nom}`, moisHTML_(e));
       }
+      case "rattraper": return b && jouerRetard(b.id);
+      case "recaler": return b && recaler(b.id);
+      case "marchand": return b && versMarchand(b);
       case "journal": if (b) { await journal(b); this.render(); } return;
       case "acteur": return h && ficheActeur(h);
       case "autre-comp": { if (!h) return; const c = this.element.querySelector("[data-comp]")?.value; if (!c) return; this.comp = c; const l = M.autreCompetence(d, h, c); ui.notifications.info(`${c} : ${l.nom.toLowerCase()} (${l.valeur}).`); return fini("l:c"); }
@@ -340,11 +381,20 @@ Hooks.once("init", () => {
   game.keybindings.register(MOD, "open", { name: "Ouvrir Bourgs et habitants", editable: [{ key: "KeyG", modifiers: ["Alt"] }], restricted: true, onDown: () => { open(); return true; } });
 });
 Hooks.once("ready", async () => {
-  globalThis.FLBourgs = { open, bourgs: () => foundry.utils.deepClone(ETAT.bourgs), habitants: () => foundry.utils.deepClone(ETAT.habitants) };
+  globalThis.FLBourgs = { open, bourgs: () => foundry.utils.deepClone(ETAT.bourgs), habitants: () => foundry.utils.deepClone(ETAT.habitants),
+    /** Pour la Maison : ce que le calendrier demande de jouer. */
+    aJouer: () => (D() ? ETAT.bourgs.filter(retard).map((b) => ({ id: b.id, nom: b.nom, quoi: `${retard(b)} mois` })) : []), jouer: jouerRetard, recaler,
+    /** Pour Villages et comptoirs : le bourg né d'un village, et de quoi en créer un. */
+    depuis: (origine) => ETAT.bourgs.find((b) => b.origine === origine)?.id ?? null,
+    accueillir: (v) => { if (!game.user.isGM || !D()) return null; const b = M.depuisVillage(D(), v); b.jour = moisActuel(); ETAT.bourgs.unshift(b); garder(); return b.id; },
+    ouvrirBourg: (id) => { open(); app.tab = "bourgs"; app.bourg = id; app.haut = true; return app.render(); } };
   if (!game.user.isGM) return;
   lireEtat(); await charger(); if (app?.rendered) app.render();
   await moderniser();
+  // un bourg créé avant l'arrivée du calendrier commence son suivi aujourd'hui
+  const m = moisActuel(); if (m != null && game.users.activeGM?.isSelf && ETAT.bourgs.some((b) => b.jour == null)) { for (const b of ETAT.bourgs) b.jour ??= m; garder(); }
 });
+Hooks.on("updateWorldTime", () => { if (app?.rendered) app.render(); });
 Hooks.on("getSceneControlButtons", (controls) => {
   if (!game.user?.isGM) return;
   const notes = controls.notes ?? controls.journal; if (!notes?.tools) return;

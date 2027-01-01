@@ -236,7 +236,7 @@ export const CHAPITRES = [
       <table class="flr-t"><tr><th>Activité</th><th>Avec Marcher ?</th><th>Qui</th><th>Jet</th></tr>
         <tr><td>Marcher</td><td>–</td><td>tout le groupe</td><td>–</td></tr>
         <tr><td>Ouvrir la marche</td><td>oui</td><td>un seul</td><td>Survie</td></tr>
-        <tr><td>Monter la garde</td><td>oui</td><td>un seul</td><td>–</td></tr>
+        <tr><td>Monter la garde</td><td>oui</td><td>un seul</td><td>Perception, si un danger approche</td></tr>
         <tr><td>Chercher des provisions</td><td>non</td><td>plusieurs</td><td>Survie</td></tr>
         <tr><td>Chasser</td><td>non</td><td>plusieurs</td><td>Survie, puis Tir</td></tr>
         <tr><td>Pêcher</td><td>non (sauf en bateau)</td><td>plusieurs</td><td>Survie</td></tr>

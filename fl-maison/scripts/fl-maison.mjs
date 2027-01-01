@@ -1,6 +1,7 @@
 // Forbidden Lands – La Maison
 // Un onglet « Maison » dans la barre de gauche, qui regroupe les boutons de tous les modules maison installés.
 import { lancer, controler } from "./controle.mjs";
+import { aJouer, agir, inscrireMonde } from "./monde.mjs";
 const MOD = "fl-maison";
 const actif = (id) => !!game.modules.get(id)?.active;
 
@@ -39,7 +40,7 @@ const OUTILS = [
   ["fl-cornechamps", "Cornechamps", "fa-solid fa-wheat-awn", () => cornechamps(), true, null, "Pour le MJ"],
   ["fl-villages", "Villages et comptoirs", "fa-solid fa-house-chimney", () => globalThis.FLVillages?.open?.(), true, "Alt+V", "Pour le MJ"],
   ["fl-chateaux", "Châteaux et forteresses", "fa-solid fa-chess-rook", () => globalThis.FLChateaux?.open?.(), true, "Alt+B", "Pour le MJ"],
-  ["fl-rencontres", "Exploration et rencontres", "fa-solid fa-compass", () => globalThis.FLRencontres?.open?.(), true, "Alt+E", "Pour le MJ"],
+  ["fl-rencontres", "Voyage et rencontres", "fa-solid fa-compass", () => globalThis.FLRencontres?.open?.(), true, "Alt+E", "Pour le MJ"],
   ["fl-bourgs", "Bourgs et habitants", "fa-solid fa-city", () => globalThis.FLBourgs?.open?.(), true, "Alt+G", "Pour le MJ"],
   ["fl-pieges", "Pièges et énigmes", "fa-solid fa-puzzle-piece", () => globalThis.FLPieges?.open?.(), true, "Alt+P", "Pour le MJ"],
   ["fl-batailles", "Batailles et sièges", "fa-solid fa-shield-halved", () => globalThis.FLBatailles?.open?.(), true, "Alt+T", "Pour le MJ"],
@@ -81,6 +82,15 @@ class Maison extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = { id: "fl-maison-fenetre", classes: ["fl-maison-fenetre"], window: { title: "La Maison (Alt+H)", icon: "fa-solid fa-house" }, position: { width: 320, height: "auto" } };
   async _renderHTML() {
     const el = document.createElement("div"); el.className = `flmz-liste ${colonnes() > 1 ? "flmz-large" : ""}`; el.style.setProperty("--flmz-colonnes", colonnes());
+    const attend = aJouer();
+    if (attend.length) {
+      const h = document.createElement("h3"); h.className = "flmz-rubrique"; h.textContent = "Le temps a passé";
+      const p = document.createElement("p"); p.className = "flmz-attend"; p.textContent = `${attend.map((x) => `${x.nom} : ${x.quoi}`).join(" · ")}.`; el.append(h, p);
+      for (const [quoi, icone, nom] of [["jouer", "fa-solid fa-dice", "Tout jouer"], ["rien", "fa-solid fa-forward", "Sans rien jouer"]]) {
+        const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<i class="${icone}"></i><span class="flmz-nom">${nom}</span>`;
+        b.addEventListener("click", async () => { b.disabled = true; await agir(quoi); fenetre?.rendered && fenetre.render(); }); el.append(b);
+      }
+    }
     let rubrique = null;
     for (const o of liste().filter((o) => o.installe)) {
       if (o.rubrique !== rubrique) {
@@ -101,7 +111,8 @@ class Maison extends foundry.applications.api.ApplicationV2 {
 const colonnes = () => { const n = liste().filter((o) => o.installe).length; return n > 24 && window.innerWidth >= 1000 ? 3 : n > 14 ? 2 : 1; };
 let fenetre = null;
 const ouvrir = () => { if (fenetre?.rendered) return fenetre.close(); fenetre = new Maison({ position: { width: [320, 320, 620, 900][colonnes()], height: "auto" } }); return fenetre.render({ force: true }); };
-globalThis.FLMaison = { open: ouvrir, controler };
+globalThis.FLMaison = { open: ouvrir, controler, aJouer };
+inscrireMonde(() => { if (fenetre?.rendered) fenetre.render(); });
 
 Hooks.on("getSceneControlButtons", (controls) => {
   const tools = {
