@@ -24,7 +24,7 @@ const SITE_STATUS = [
 const ATTITUDES = [["hostile", "Hostile"], ["mefiant", "Méfiant"], ["neutre", "Neutre"], ["amical", "Amical"], ["allie", "Allié des PJ"], ["ennemi", "Ennemi juré"]];
 const VIE = [["vivant", "Vivant"], ["blesse", "Blessé"], ["captif", "Captif"], ["disparu", "Disparu"], ["mort", "Mort"]];
 /** « Corbeau p. 49 » / « Guide MJ p. 207 » : où lire dans le livre papier ou le PDF. */
-const pageTag = (o) => o?.livre?.p ? ` <span class="flc-page" data-tooltip="Page du livre (papier ou PDF)">${o.livre.l === "GMJ" ? "Guide MJ" : "Corbeau"} p.&nbsp;${esc(o.livre.p)}</span>` : "";
+const pageTag = (o) => o?.livre?.p ? ` <span class="flcp-page" data-tooltip="Page du livre (papier ou PDF)">${o.livre.l === "GMJ" ? "Guide MJ" : "Corbeau"} p.&nbsp;${esc(o.livre.p)}</span>` : "";
 const lab = (list, k) => list.find(([id]) => id === k)?.[1] ?? k ?? "—";
 const attFromText = (t) => {
   const n = norm(t);
@@ -208,8 +208,8 @@ function scrollToName(sheet, keys, pageId) {
     if (!hit) { const ps = [...root.querySelectorAll("p")]; for (const k of keys) { hit = ps.find((el) => norm(el.textContent).includes(k)); if (hit) break; } }
     if (!hit) return n > 0 && tryOnce(n - 1);
     hit.scrollIntoView({ block: "start", behavior: "smooth" });
-    hit.classList.add("flc-flash");
-    setTimeout(() => hit.classList.remove("flc-flash"), 2500);
+    hit.classList.add("flcp-flash");
+    setTimeout(() => hit.classList.remove("flcp-flash"), 2500);
   }, 350);
   tryOnce(4);
 }
@@ -429,8 +429,8 @@ async function askDay(titre, indication) {
     <label><input type="checkbox" name="exact"> utiliser cette date</label></p>` : "";
   return foundry.applications.api.DialogV2.prompt({
     window: { title: "Mettre au calendrier" },
-    content: `<div class="flc-dlg"><p><b>${esc(titre)}</b>${indication ? `<br><span class="flc-hint">Livre : ${esc(indication)}</span>` : ""}</p>
-      <p class="flc-hint">Aujourd'hui : ${esc(t.label || `jour ${t.day}`)}. Un rappel vous sera chuchoté le jour venu.</p>
+    content: `<div class="flcp-dlg"><p><b>${esc(titre)}</b>${indication ? `<br><span class="flcp-hint">Livre : ${esc(indication)}</span>` : ""}</p>
+      <p class="flcp-hint">Aujourd'hui : ${esc(t.label || `jour ${t.day}`)}. Un rappel vous sera chuchoté le jour venu.</p>
       <p>Dans <input type="number" name="n" value="7" min="0" style="width:60px"> jours</p>${dateUI}</div>`,
     ok: { label: "Ajouter", callback: (_e, b) => {
       const f = b.form.elements;
@@ -557,11 +557,11 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const e = current();
     if (!I.sites.length && !I.majeurs.length) return this.#empty();
     const cur = this.tab === "recherche" ? null : sectionOf(this.tab);
-    const nav = SECTIONS.map(([id, label, icon, tabs]) => `<a class="flc-tab${cur?.[0] === id ? " active" : ""}" data-tab="${tabs[0][0]}"><span>${label}</span></a>`).join("");
-    const sub = cur && cur[3].length > 1 ? `<nav class="flc-sub-nav">${cur[3].map(([id, label]) => `<a class="${this.tab === id ? "active" : ""}" data-tab="${id}">${label}</a>`).join("")}</nav>` : "";
+    const nav = SECTIONS.map(([id, label, icon, tabs]) => `<a class="flcp-tab${cur?.[0] === id ? " active" : ""}" data-tab="${tabs[0][0]}"><span>${label}</span></a>`).join("");
+    const sub = cur && cur[3].length > 1 ? `<nav class="flcp-sub-nav">${cur[3].map(([id, label]) => `<a class="${this.tab === id ? "active" : ""}" data-tab="${id}">${label}</a>`).join("")}</nav>` : "";
     const body = ({ tableau: () => this.#tableau(I, e), essentiel: () => this.#essentiel(I, e), qui: () => this.#qui(I, e), sites: () => this.#sites(I, e), acteurs: () => this.#acteurs(I, e), relations: () => this.#relations(I, e), vond: () => this.#vond(I, e), tresors: () => this.#tresors(I, e), frise: () => this.#frise(I, e), guide: () => this.#guide(I, e), verites: () => this.#verites(I, e), contradictions: () => this.#contradictions(I, e), recherche: () => this.#recherche(I, e),
       artefacts: () => this.#artefacts(I, e), legendes: () => this.#legendes(I, e), temps: () => this.#temps(I, e), sessions: () => this.#sessions(I, e), pj: () => this.#pj(I, e) })[this.tab]();
-    return `<nav class="flc-nav">${nav}<input type="search" class="flc-search" placeholder="Rechercher partout…" value="${esc(this.q)}" data-q></nav>${sub}<section class="flc-body">${body}</section>`;
+    return `<nav class="flcp-nav">${nav}<input type="search" class="flcp-search" placeholder="Rechercher partout…" value="${esc(this.q)}" data-q></nav>${sub}<section class="flcp-body">${body}</section>`;
   }
   _replaceHTML(html, content) {
     const tabChanged = this._lastTab !== this.tab;
@@ -577,11 +577,11 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     tpl.innerHTML = html;
     morphChildren(content, tpl.content);
     if (tabChanged) {
-      for (const el of content.querySelectorAll(".flc-scroll, .flc-detail")) el.scrollTop = 0;
-      replay(content.querySelector(".flc-body"), "flc-enter");
+      for (const el of content.querySelectorAll(".flcp-scroll, .flcp-detail")) el.scrollTop = 0;
+      replay(content.querySelector(".flcp-body"), "flcp-enter");
     } else if (selChanged) {
-      const d = content.querySelector(".flc-detail");
-      if (d) { d.scrollTop = 0; replay(d.firstElementChild, "flc-enter"); }
+      const d = content.querySelector(".flcp-detail");
+      if (d) { d.scrollTop = 0; replay(d.firstElementChild, "flcp-enter"); }
     }
     if (focusSel && !content.contains(document.activeElement)) {
       const f = content.querySelector(focusSel);
@@ -594,7 +594,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
   _onClose(options) { flushEtat(); return super._onClose?.(options); }
 
   #empty() {
-    return `<div class="flc-empty"><img class="flc-raven" src="${SYS_ART}/ravens/raven2.webp" alt=""><h2>Aucune campagne chargée</h2>
+    return `<div class="flcp-empty"><img class="flcp-raven" src="${SYS_ART}/ravens/raven2.webp" alt=""><h2>Aucune campagne chargée</h2>
       <p>Importez le fichier de campagne (<code>campagne-corbeau.json</code>) que Claude vous a préparé. Il reste dans votre monde, jamais en ligne.</p>
       <button type="button" data-act="import"><i class="fa-solid fa-file-import"></i> Importer la campagne</button></div>`;
   }
@@ -620,45 +620,45 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const items = guideItems(I, e).filter((c) => c.etape !== "À chaque session");
     const n = items.find((c) => !c.fait);
     const trunc = (x, k = 90) => { x = String(x ?? ""); return x.length > k ? x.slice(0, k - 1) + "…" : x; };
-    return `<div class="flc-scroll"><div class="flc-now">
-      <div class="flc-now-main">
-        <div class="flc-card">
-          <div class="flc-row"><label><b>Les PJ sont à</b></label><select data-path="groupe.site">${siteOpts}</select>
+    return `<div class="flcp-scroll"><div class="flcp-now">
+      <div class="flcp-now-main">
+        <div class="flcp-card">
+          <div class="flcp-row"><label><b>Les PJ sont à</b></label><select data-path="groupe.site">${siteOpts}</select>
             <input type="text" placeholder="lieu précis (facultatif)" value="${esc(g.lieu)}" data-path="groupe.lieu"></div>
-          <p class="flc-date">${t.label ? esc(t.label) : ""}</p>
+          <p class="flcp-date">${t.label ? esc(t.label) : ""}</p>
         </div>
-        ${here ? `<div class="flc-card">
-          <h3>${esc(here.nom)}${pageTag(here)} <span class="flc-status ${st.statut ?? "inconnu"}">${lab(SITE_STATUS, st.statut ?? "inconnu")}</span></h3>
-          <p class="flc-lead">${esc(twoSentences(here.resume_mj))}</p>
-          <div class="flc-buttons"><button type="button" data-sel="site:${here.id}"><i class="fa-solid fa-map"></i> Tout sur ce site</button>
+        ${here ? `<div class="flcp-card">
+          <h3>${esc(here.nom)}${pageTag(here)} <span class="flcp-status ${st.statut ?? "inconnu"}">${lab(SITE_STATUS, st.statut ?? "inconnu")}</span></h3>
+          <p class="flcp-lead">${esc(twoSentences(here.resume_mj))}</p>
+          <div class="flcp-buttons"><button type="button" data-sel="site:${here.id}"><i class="fa-solid fa-map"></i> Tout sur ce site</button>
             <button type="button" data-print="${here.id}"><i class="fa-solid fa-print"></i> Fiche à imprimer</button></div>
         </div>
-        <div class="flc-card"><h3>Qui est là</h3>
+        <div class="flcp-card"><h3>Qui est là</h3>
           ${(() => { const vide = (v) => !v || /^(rien d.explicite|le livre ne|non pr[ée]cis)/i.test(v); const autres = qui.filter((q) => vide(q.veut)); qui = qui.filter((q) => !vide(q.veut)); this._autres = autres; return ""; })()}
-          ${qui.length ? `<table class="flc-table"><tbody>${qui.map((q) => `<tr data-sel="${q.k}"><td><b>${esc(q.nom)}</b>${q.maj ? ` <span class="flc-tag">majeur</span>` : ""}</td><td>${esc(trunc(q.veut))}</td><td><span class="flc-att ${q.att}">${lab(ATTITUDES, q.att)}</span></td></tr>`).join("")}</tbody></table>
-            <p class="flc-hint">Une ligne = ce qu'il veut. Cliquez pour sa fiche.</p>` : `<p class="flc-hint">Personne de nommé ici.</p>`}
-          ${this._autres?.length ? `<p><span class="flc-hint">Aussi présents :</span> ${this._autres.map((q) => `<a data-sel="${q.k}">${esc(q.nom)}</a>`).join(", ")}</p>` : ""}
+          ${qui.length ? `<table class="flcp-table"><tbody>${qui.map((q) => `<tr data-sel="${q.k}"><td><b>${esc(q.nom)}</b>${q.maj ? ` <span class="flcp-tag">majeur</span>` : ""}</td><td>${esc(trunc(q.veut))}</td><td><span class="flcp-att ${q.att}">${lab(ATTITUDES, q.att)}</span></td></tr>`).join("")}</tbody></table>
+            <p class="flcp-hint">Une ligne = ce qu'il veut. Cliquez pour sa fiche.</p>` : `<p class="flcp-hint">Personne de nommé ici.</p>`}
+          ${this._autres?.length ? `<p><span class="flcp-hint">Aussi présents :</span> ${this._autres.map((q) => `<a data-sel="${q.k}">${esc(q.nom)}</a>`).join(", ")}</p>` : ""}
         </div>
-        <div class="flc-card"><h3>Ce qui peut arriver ici</h3>
-          <div class="flc-todo">
+        <div class="flcp-card"><h3>Ce qui peut arriver ici</h3>
+          <div class="flcp-todo">
             <a data-sel="site:${here.id}"><b>${evRest.length}</b> événement${evRest.length > 1 ? "s" : ""} pas encore joué${evRest.length > 1 ? "s" : ""}</a>
             <a data-rumeur="${here.id}"><b>${rumRest.length}</b> rumeur${rumRest.length > 1 ? "s" : ""} à glisser — <u>en tirer une</u></a>
             <a data-tab-go="tresors"><b>${trRest.length}</b> trésor${trRest.length > 1 ? "s" : ""} encore en place</a>
           </div>
-          ${evRest.slice(0, 3).map((v) => `<p>• <b>${esc(v.titre)}</b>${v.declencheur ? ` <span class="flc-hint">— ${esc(trunc(v.declencheur, 110))}</span>` : ""}</p>`).join("")}
-        </div>` : `<div class="flc-card flc-next"><h3>Pour commencer</h3><p>Choisissez où sont les PJ ci-dessus : cet écran vous dira <b>qui est là</b>, <b>ce qu'ils veulent</b> et <b>ce qui peut arriver</b>.</p>
+          ${evRest.slice(0, 3).map((v) => `<p>• <b>${esc(v.titre)}</b>${v.declencheur ? ` <span class="flcp-hint">— ${esc(trunc(v.declencheur, 110))}</span>` : ""}</p>`).join("")}
+        </div>` : `<div class="flcp-card flcp-next"><h3>Pour commencer</h3><p>Choisissez où sont les PJ ci-dessus : cet écran vous dira <b>qui est là</b>, <b>ce qu'ils veulent</b> et <b>ce qui peut arriver</b>.</p>
           <p>Première fois ? Lisez <a data-tab-go="essentiel">l'essentiel en cinq minutes</a>.</p></div>`}
       </div>
-      <div class="flc-now-side">
-        ${n ? `<div class="flc-card flc-next"><h3>Prochaine étape</h3><p><b>${esc(n.titre)}</b></p><p>${esc(n.texte)}</p>
-          <div class="flc-buttons"><button type="button" ${goAttr(n)}>J'y vais</button><button type="button" data-guide-done="${n.i}.${n.j}"><i class="fa-solid fa-check"></i> Fait</button></div>
-          <p class="flc-hint">${items.filter((c) => c.fait).length}/${items.length} — <a data-tab-go="guide">tout le guide</a></p></div>` : ""}
-        <div class="flc-card"><h3>Prochaine session</h3>
+      <div class="flcp-now-side">
+        ${n ? `<div class="flcp-card flcp-next"><h3>Prochaine étape</h3><p><b>${esc(n.titre)}</b></p><p>${esc(n.texte)}</p>
+          <div class="flcp-buttons"><button type="button" ${goAttr(n)}>J'y vais</button><button type="button" data-guide-done="${n.i}.${n.j}"><i class="fa-solid fa-check"></i> Fait</button></div>
+          <p class="flcp-hint">${items.filter((c) => c.fait).length}/${items.length} — <a data-tab-go="guide">tout le guide</a></p></div>` : ""}
+        <div class="flcp-card"><h3>Prochaine session</h3>
           ${nextLegend ? `<p>Légende à raconter : <a data-tab-go="legendes">${esc(nextLegend.titre)}</a></p>` : ""}
           <p><a data-tab-go="sessions">Préparer la session →</a></p>
-          ${e.sessions.length ? `<p class="flc-hint">Dernière : ${esc(e.sessions.at(-1).titre || `session ${e.sessions.length}`)}</p>` : ""}</div>
-        ${soon.length || clocks.length ? `<div class="flc-card"><h3>Le monde bouge</h3>
-          ${soon.map((v) => `<p class="${v.jour <= t.day ? "flc-alert" : ""}">${v.jour <= t.day ? `<i class="fa-solid fa-bell"></i> ` : ""}<b>${esc(v.titre)}</b><br><span class="flc-hint">${esc(dayLabel(v.jour))}</span></p>`).join("")}
+          ${e.sessions.length ? `<p class="flcp-hint">Dernière : ${esc(e.sessions.at(-1).titre || `session ${e.sessions.length}`)}</p>` : ""}</div>
+        ${soon.length || clocks.length ? `<div class="flcp-card"><h3>Le monde bouge</h3>
+          ${soon.map((v) => `<p class="${v.jour <= t.day ? "flcp-alert" : ""}">${v.jour <= t.day ? `<i class="fa-solid fa-bell"></i> ` : ""}<b>${esc(v.titre)}</b><br><span class="flcp-hint">${esc(dayLabel(v.jour))}</span></p>`).join("")}
           ${clocks.map((h) => this.#clock(h)).join("")}
           <p><a data-tab-go="temps">Calendrier & horloges →</a></p></div>` : ""}
       </div>
@@ -667,7 +667,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
 
   #clock(h) {
     const segs = Array.from({ length: h.segments }, (_, i) => `<span class="${i < h.rempli ? "on" : ""}"></span>`).join("");
-    return `<div class="flc-clock"><span class="flc-clock-name">${esc(h.nom)}</span><span class="flc-clock-segs" data-clock="${h.id}">${segs}</span><span class="flc-hint">${h.rempli}/${h.segments}</span></div>`;
+    return `<div class="flcp-clock"><span class="flcp-clock-name">${esc(h.nom)}</span><span class="flcp-clock-segs" data-clock="${h.id}">${segs}</span><span class="flcp-hint">${h.rempli}/${h.segments}</span></div>`;
   }
 
   /* ---------- Qui est où ---------- */
@@ -686,26 +686,26 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const list = rows.filter((r) => (!t || norm(`${r.nom} ${r.role} ${r.ou} ${r.veut}`).includes(t)) && (!f.site || r.site === f.site || (r.majeur && norm(r.ou).includes(norm(siteName(I, f.site)))))
       && (!f.attitude || r.attitude === f.attitude) && (!f.vie || r.vie === f.vie));
     const opt = (list, v, all) => `<option value="">${all}</option>` + list.map(([id, l]) => `<option value="${id}"${v === id ? " selected" : ""}>${l}</option>`).join("");
-    return `<div class="flc-split"><div class="flc-scroll">
-      <div class="flc-filters">
+    return `<div class="flcp-split"><div class="flcp-scroll">
+      <div class="flcp-filters">
         <input type="search" placeholder="Chercher un nom, un lieu, un objectif…" value="${esc(f.texte)}" data-filter="texte">
         <select data-filter="site">${opt(I.sites.map((s) => [s.id, s.nom]), f.site, "Tous les lieux")}</select>
         <select data-filter="attitude">${opt(ATTITUDES, f.attitude, "Toutes attitudes")}</select>
         <select data-filter="vie">${opt(VIE, f.vie, "Morts et vivants")}</select>
       </div>
-      <p class="flc-hint">${list.length} personnage${list.length > 1 ? "s" : ""}. Cliquez sur un nom pour voir sa fiche ; le bouton « Description officielle » ouvre le livre.</p>
-      <table class="flc-table"><thead><tr><th>Qui</th><th>Où maintenant</th><th>Ce qu'il veut</th><th>Envers les PJ</th></tr></thead><tbody>
+      <p class="flcp-hint">${list.length} personnage${list.length > 1 ? "s" : ""}. Cliquez sur un nom pour voir sa fiche ; le bouton « Description officielle » ouvre le livre.</p>
+      <table class="flcp-table"><thead><tr><th>Qui</th><th>Où maintenant</th><th>Ce qu'il veut</th><th>Envers les PJ</th></tr></thead><tbody>
       ${list.map((r) => `<tr class="${this.sel === r.key ? "sel" : ""} ${r.vie === "mort" ? "dead" : ""}" data-sel="${r.key}">
-        <td><b>${esc(r.nom)}</b>${r.majeur ? ` <span class="flc-tag">majeur</span>` : ""}${pageTag(r)}${r.rencontre ? ` <i class="fa-solid fa-eye" data-tooltip="Déjà rencontré par les PJ"></i>` : ""}<br><span class="flc-hint">${esc(r.role ?? "")}</span></td>
-        <td>${esc(r.ou)}${r.vie !== "vivant" ? `<br><span class="flc-tag ${r.vie}">${lab(VIE, r.vie)}</span>` : ""}</td>
-        <td>${esc(r.veut)}</td><td><span class="flc-att ${r.attitude}">${lab(ATTITUDES, r.attitude)}</span></td></tr>`).join("")}
+        <td><b>${esc(r.nom)}</b>${r.majeur ? ` <span class="flcp-tag">majeur</span>` : ""}${pageTag(r)}${r.rencontre ? ` <i class="fa-solid fa-eye" data-tooltip="Déjà rencontré par les PJ"></i>` : ""}<br><span class="flcp-hint">${esc(r.role ?? "")}</span></td>
+        <td>${esc(r.ou)}${r.vie !== "vivant" ? `<br><span class="flcp-tag ${r.vie}">${lab(VIE, r.vie)}</span>` : ""}</td>
+        <td>${esc(r.veut)}</td><td><span class="flcp-att ${r.attitude}">${lab(ATTITUDES, r.attitude)}</span></td></tr>`).join("")}
       </tbody></table></div>
-      <aside class="flc-detail">${this.#detail(I, e)}</aside></div>`;
+      <aside class="flcp-detail">${this.#detail(I, e)}</aside></div>`;
   }
 
   /* ---------- Fiches ---------- */
   #detail(I, e) {
-    if (!this.sel) return `<p class="flc-hint">Choisissez quelqu'un ou quelque chose à gauche.</p>`;
+    if (!this.sel) return `<p class="flcp-hint">Choisissez quelqu'un ou quelque chose à gauche.</p>`;
     const [type, ...rest] = this.sel.split(":");
     const id = rest.join(":");
     if (type === "majeur") return this.#ficheMajeur(I, e, I.majeurs.find((a) => a.id === id));
@@ -715,7 +715,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
   }
 
   #people(I, list) { return arr(list).map((x) => esc(personName(I, x))).join(", ") || "—"; }
-  #bullets(list) { const l = arr(list).filter(Boolean); return l.length ? `<ul>${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="flc-hint">Le livre ne le précise pas.</p>`; }
+  #bullets(list) { const l = arr(list).filter(Boolean); return l.length ? `<ul>${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="flcp-hint">Le livre ne le précise pas.</p>`; }
 
   #fichePnj(I, e, p) {
     if (!p) return "";
@@ -723,29 +723,29 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const k = p._key;
     const siteOpts = I.sites.map((s) => `<option value="${s.id}"${w.site === s.id ? " selected" : ""}>${esc(s.nom)}</option>`).join("") + `<option value="ailleurs"${w.site === "ailleurs" ? " selected" : ""}>Ailleurs (voir lieu)</option>`;
     const site = I.siteById[p._site];
-    return `<div class="flc-fiche">
+    return `<div class="flcp-fiche">
       <h2>${esc(p.nom)}</h2>
-      <p class="flc-sub">${esc([p.peuple, p.role, p.faction].filter(Boolean).join(" · "))}${pageTag(p)}</p>
-      <button type="button" class="flc-official" data-official="pnj:${k}"><i class="fa-solid fa-book-open"></i> Description officielle (le livre)</button>
-      <div class="flc-key">
+      <p class="flcp-sub">${esc([p.peuple, p.role, p.faction].filter(Boolean).join(" · "))}${pageTag(p)}</p>
+      <button type="button" class="flcp-official" data-official="pnj:${k}"><i class="fa-solid fa-book-open"></i> Description officielle (le livre)</button>
+      <div class="flcp-key">
         <p><span>Où</span> ${esc(siteName(I, w.site))}${w.lieu ? ` — ${esc(w.lieu)}` : ""}</p>
         <p><span>Veut</span> ${esc(arr(p.veut).join(" ; ") || "—")}</p>
-        <p><span>Envers les PJ</span> <b class="flc-att ${w.attitude}">${lab(ATTITUDES, w.attitude)}</b></p>
+        <p><span>Envers les PJ</span> <b class="flcp-att ${w.attitude}">${lab(ATTITUDES, w.attitude)}</b></p>
       </div>
       <h4>Ce qu'il sait</h4>${this.#bullets(p.sait)}
       <h4>Alliés</h4><p>${this.#people(I, p.allies)}</p>
       <h4>Ennemis</h4><p>${this.#people(I, p.ennemis)}</p>
       ${p.notes ? `<h4>Pour le jouer</h4><p>${esc(p.notes)}</p>` : ""}
       <h4>Dans votre partie</h4>
-      <div class="flc-edit">
+      <div class="flcp-edit">
         <label>Où il est maintenant <select data-path="pnj.${k}.site">${siteOpts}</select></label>
         <label>Lieu précis <input type="text" value="${esc(w.lieu)}" data-path="pnj.${k}.lieu"></label>
         <label>Attitude <select data-path="pnj.${k}.attitude">${ATTITUDES.map(([v, l]) => `<option value="${v}"${w.attitude === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>État <select data-path="pnj.${k}.vie">${VIE.map(([v, l]) => `<option value="${v}"${w.vie === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
-        <label class="flc-check"><input type="checkbox" data-path="pnj.${k}.rencontre" ${w.rencontre ? "checked" : ""}> Déjà rencontré par les PJ</label>
+        <label class="flcp-check"><input type="checkbox" data-path="pnj.${k}.rencontre" ${w.rencontre ? "checked" : ""}> Déjà rencontré par les PJ</label>
         <label>Vos notes <textarea data-path="pnj.${k}.notes" rows="3">${esc(w.notes)}</textarea></label>
       </div>
-      <div class="flc-buttons">
+      <div class="flcp-buttons">
         ${p.acteur_foundry ? `<button type="button" data-actor="${esc(p.acteur_foundry)}" data-actor-fr="${esc(p.acteur_foundry_fr ?? "")}"><i class="fa-solid fa-id-card"></i> Fiche de jeu</button>` : ""}
         ${site ? `<button type="button" data-book="${esc(site.journal_en)}|${esc(site.journal_fr)}"><i class="fa-solid fa-book"></i> Page du site</button>` : ""}
         ${site ? `<button type="button" data-sel="site:${site.id}"><i class="fa-solid fa-map"></i> Fiche du site</button>` : ""}
@@ -756,15 +756,15 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     if (!a) return "";
     const w = whereMajeur(a, e);
     const k = a.id;
-    return `<div class="flc-fiche">
-      <h2>${esc(a.nom)} <span class="flc-tag">acteur majeur</span></h2>
-      <p class="flc-sub">${esc([a.type === "faction" ? "Faction" : a.peuple, a.role].filter(Boolean).join(" · "))}${pageTag(a)}</p>
-      <button type="button" class="flc-official" data-official="majeur:${k}"><i class="fa-solid fa-book-open"></i> Description officielle (le livre)</button>
-      <div class="flc-key">
+    return `<div class="flcp-fiche">
+      <h2>${esc(a.nom)} <span class="flcp-tag">acteur majeur</span></h2>
+      <p class="flcp-sub">${esc([a.type === "faction" ? "Faction" : a.peuple, a.role].filter(Boolean).join(" · "))}${pageTag(a)}</p>
+      <button type="button" class="flcp-official" data-official="majeur:${k}"><i class="fa-solid fa-book-open"></i> Description officielle (le livre)</button>
+      <div class="flcp-key">
         <p><span>Où</span> ${esc(w.ou || "—")}</p>
         <p><span>Veut</span> ${esc(arr(a.veut).join(" ; ") || "—")}</p>
         <p><span>Si les PJ ne font rien</span> ${esc(a.plan || "—")}</p>
-        <p><span>Envers les PJ</span> <b class="flc-att ${w.relation}">${lab(ATTITUDES, w.relation)}</b></p>
+        <p><span>Envers les PJ</span> <b class="flcp-att ${w.relation}">${lab(ATTITUDES, w.relation)}</b></p>
       </div>
       <h4>Ce qu'il sait</h4>${this.#bullets(a.sait)}
       <h4>Ce qu'il possède</h4>${this.#bullets(a.possede)}
@@ -775,14 +775,14 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
       ${arr(a.sites_lies).length ? `<h4>Sites liés</h4><p>${arr(a.sites_lies).map((s) => `<a data-sel="site:${s}">${esc(siteName(I, s))}</a>`).join(", ")}</p>` : ""}
       ${a.notes_mj ? `<h4>Notes du livre</h4><p>${esc(a.notes_mj)}</p>` : ""}
       <h4>Dans votre partie</h4>
-      <div class="flc-edit">
+      <div class="flcp-edit">
         <label>Où il est maintenant <input type="text" value="${esc(w.ou)}" data-path="acteurs.${k}.ou"></label>
         <label>Relation aux PJ <select data-path="acteurs.${k}.relation">${ATTITUDES.map(([v, l]) => `<option value="${v}"${w.relation === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>État <select data-path="acteurs.${k}.vie">${VIE.map(([v, l]) => `<option value="${v}"${w.vie === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
-        <label class="flc-check"><input type="checkbox" data-path="acteurs.${k}.rencontre" ${w.rencontre ? "checked" : ""}> Déjà rencontré par les PJ</label>
+        <label class="flcp-check"><input type="checkbox" data-path="acteurs.${k}.rencontre" ${w.rencontre ? "checked" : ""}> Déjà rencontré par les PJ</label>
         <label>Vos notes <textarea data-path="acteurs.${k}.notes" rows="3">${esc(w.notes)}</textarea></label>
       </div>
-      <div class="flc-buttons">
+      <div class="flcp-buttons">
         ${a.acteur_foundry ? `<button type="button" data-actor="${esc(a.acteur_foundry)}" data-actor-fr="${esc(a.acteur_foundry_fr ?? "")}"><i class="fa-solid fa-id-card"></i> Fiche de jeu</button>` : ""}
         ${a.journal_en ? `<button type="button" data-book="${esc(a.journal_en)}|${esc(a.journal_fr ?? "")}" data-page="${esc(a.page_en ?? "")}|${esc(a.page_fr ?? "")}"><i class="fa-solid fa-book"></i> Dans le livre</button>` : ""}
       </div></div>`;
@@ -793,12 +793,12 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const list = I.sites.map((s) => {
       const st = e.sites[s.id]?.statut ?? "inconnu";
       const n = I.pnj.filter((p) => wherePnj(p, e).site === s.id && wherePnj(p, e).vie !== "mort").length;
-      return `<tr class="${this.sel === `site:${s.id}` ? "sel" : ""}" data-sel="site:${s.id}"><td><b>${esc(s.nom)}</b>${pageTag(s)}<br><span class="flc-hint">${esc(s.categorie ?? "")}${s.terrain ? ` · ${esc(s.terrain)}` : ""}</span></td>
-        <td><span class="flc-status ${st}">${lab(SITE_STATUS, st)}</span></td><td>${n}</td></tr>`;
+      return `<tr class="${this.sel === `site:${s.id}` ? "sel" : ""}" data-sel="site:${s.id}"><td><b>${esc(s.nom)}</b>${pageTag(s)}<br><span class="flcp-hint">${esc(s.categorie ?? "")}${s.terrain ? ` · ${esc(s.terrain)}` : ""}</span></td>
+        <td><span class="flcp-status ${st}">${lab(SITE_STATUS, st)}</span></td><td>${n}</td></tr>`;
     }).join("");
-    return `<div class="flc-split"><div class="flc-scroll">
-      <table class="flc-table"><thead><tr><th>Site</th><th>Pour les PJ</th><th>PNJ sur place</th></tr></thead><tbody>${list}</tbody></table></div>
-      <aside class="flc-detail">${this.sel?.startsWith("site:") ? this.#detail(I, e) : `<p class="flc-hint">Choisissez un site.</p>`}</aside></div>`;
+    return `<div class="flcp-split"><div class="flcp-scroll">
+      <table class="flcp-table"><thead><tr><th>Site</th><th>Pour les PJ</th><th>PNJ sur place</th></tr></thead><tbody>${list}</tbody></table></div>
+      <aside class="flcp-detail">${this.sel?.startsWith("site:") ? this.#detail(I, e) : `<p class="flcp-hint">Choisissez un site.</p>`}</aside></div>`;
   }
 
   #ficheSite(I, e, s) {
@@ -812,16 +812,16 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const venus = present.filter((p) => p._site !== s.id);
     const partis = I.pnj.filter((p) => p._site === s.id && wherePnj(p, e).site !== s.id);
     const majeurs = I.majeurs.filter((a) => arr(a.sites_lies).includes(s.id));
-    return `<div class="flc-fiche">
+    return `<div class="flcp-fiche">
       <h2>${esc(s.nom)}</h2>
-      <p class="flc-sub">${esc([s.categorie, s.terrain].filter(Boolean).join(" · "))}${pageTag(s)}</p>
-      <div class="flc-buttons"><button type="button" data-print="${s.id}"><i class="fa-solid fa-print"></i> Fiche de préparation (imprimer / PDF)</button>
+      <p class="flcp-sub">${esc([s.categorie, s.terrain].filter(Boolean).join(" · "))}${pageTag(s)}</p>
+      <div class="flcp-buttons"><button type="button" data-print="${s.id}"><i class="fa-solid fa-print"></i> Fiche de préparation (imprimer / PDF)</button>
         <button type="button" data-pin="${s.id}"><i class="fa-solid fa-location-dot"></i> Placer sur la carte</button></div>
-      <div class="flc-edit flc-inline">
+      <div class="flcp-edit flcp-inline">
         <label>Pour les PJ <select data-path="sites.${k}.statut">${SITE_STATUS.map(([v, l]) => `<option value="${v}"${(st.statut ?? "inconnu") === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>Hexagone <input type="text" value="${esc(st.hex ?? "")}" data-path="sites.${k}.hex" placeholder="ex. N12"></label>
       </div>
-      <div class="flc-key">
+      <div class="flcp-key">
         <p><span>En bref</span> ${esc(s.resume_mj ?? "")}</p>
         ${s.acces ? `<p><span>Comment y aller</span> ${esc(s.acces)}</p>` : ""}
         ${s.legende ? `<p><span>Légende</span> ${esc(s.legende)}</p>` : ""}
@@ -830,27 +830,27 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
       ${arr(s.artefacts).filter(Boolean).length ? `<h4>Artefacts</h4>${this.#bullets(s.artefacts)}` : ""}
       ${majeurs.length ? `<h4>Acteurs majeurs liés</h4><p>${majeurs.map((a) => `<a data-sel="majeur:${a.id}">${esc(a.nom)}</a>`).join(", ")}</p>` : ""}
       <h4>Qui est ici maintenant (${present.length})</h4>
-      <ul class="flc-people">${present.map((p) => { const w = wherePnj(p, e); return `<li class="${w.vie === "mort" ? "dead" : ""}"><a data-sel="pnj:${p._key}">${esc(p.nom)}</a> — <span class="flc-hint">${esc(w.lieu || p.role || "")}</span> <span class="flc-att ${w.attitude}">${lab(ATTITUDES, w.attitude)}</span>${w.vie !== "vivant" ? ` <span class="flc-tag">${lab(VIE, w.vie)}</span>` : ""}</li>`; }).join("") || "<li class='flc-hint'>personne</li>"}</ul>
-      ${venus.length ? `<p class="flc-hint">Arrivés d'ailleurs : ${venus.map((p) => esc(p.nom)).join(", ")}</p>` : ""}
-      ${partis.length ? `<p class="flc-hint">Partis d'ici : ${partis.map((p) => `${esc(p.nom)} (→ ${esc(siteName(I, wherePnj(p, e).site))})`).join(", ")}</p>` : ""}
+      <ul class="flcp-people">${present.map((p) => { const w = wherePnj(p, e); return `<li class="${w.vie === "mort" ? "dead" : ""}"><a data-sel="pnj:${p._key}">${esc(p.nom)}</a> — <span class="flcp-hint">${esc(w.lieu || p.role || "")}</span> <span class="flcp-att ${w.attitude}">${lab(ATTITUDES, w.attitude)}</span>${w.vie !== "vivant" ? ` <span class="flcp-tag">${lab(VIE, w.vie)}</span>` : ""}</li>`; }).join("") || "<li class='flcp-hint'>personne</li>"}</ul>
+      ${venus.length ? `<p class="flcp-hint">Arrivés d'ailleurs : ${venus.map((p) => esc(p.nom)).join(", ")}</p>` : ""}
+      ${partis.length ? `<p class="flcp-hint">Partis d'ici : ${partis.map((p) => `${esc(p.nom)} (→ ${esc(siteName(I, wherePnj(p, e).site))})`).join(", ")}</p>` : ""}
       <h4>Lieux (${arr(s.lieux).length})</h4>
-      ${arr(s.lieux).map((l) => `<details class="flc-lieu" data-k="${k}:lieu:${esc(l.id)}"><summary><label class="flc-check" onclick="event.stopPropagation()"><input type="checkbox" data-path="sites.${k}.lieuxVisites.${esc(l.id)}" ${vus[l.id] ? "checked" : ""}></label> <b>${esc(l.id)}. ${esc(l.nom)}</b>${pageTag(l)}${l.tresor && (e.sites[s.id]?.tresorsPris ?? {})[l.id] ? ` <span class="flc-tag">trésor pris</span>` : ""}</summary>
+      ${arr(s.lieux).map((l) => `<details class="flcp-lieu" data-k="${k}:lieu:${esc(l.id)}"><summary><label class="flcp-check" onclick="event.stopPropagation()"><input type="checkbox" data-path="sites.${k}.lieuxVisites.${esc(l.id)}" ${vus[l.id] ? "checked" : ""}></label> <b>${esc(l.id)}. ${esc(l.nom)}</b>${pageTag(l)}${l.tresor && (e.sites[s.id]?.tresorsPris ?? {})[l.id] ? ` <span class="flcp-tag">trésor pris</span>` : ""}</summary>
         <p>${esc(l.resume ?? "")}</p>
-        ${arr(l.pnj).length ? `<p><span class="flc-hint">PNJ :</span> ${arr(l.pnj).map((x) => esc(personName(I, x))).join(", ")}</p>` : ""}
-        ${l.tresor ? `<p><span class="flc-hint">Trésor :</span> ${esc(l.tresor)}</p>` : ""}
-        ${l.page_en || l.page_fr ? (() => { const b = lieuBook(s, l); return `<button type="button" class="flc-small" data-book="${esc(b.journals.join("|"))}" data-page="${esc(b.pages.join("|"))}"><i class="fa-solid fa-book"></i> Lire dans le livre</button>`; })() : ""}
+        ${arr(l.pnj).length ? `<p><span class="flcp-hint">PNJ :</span> ${arr(l.pnj).map((x) => esc(personName(I, x))).join(", ")}</p>` : ""}
+        ${l.tresor ? `<p><span class="flcp-hint">Trésor :</span> ${esc(l.tresor)}</p>` : ""}
+        ${l.page_en || l.page_fr ? (() => { const b = lieuBook(s, l); return `<button type="button" class="flcp-small" data-book="${esc(b.journals.join("|"))}" data-page="${esc(b.pages.join("|"))}"><i class="fa-solid fa-book"></i> Lire dans le livre</button>`; })() : ""}
       </details>`).join("")}
       <h4>Événements</h4>
-      ${arr(s._ev).map((v) => `<details class="flc-lieu" data-k="${k}:ev:${esc(v.id)}"><summary><label class="flc-check" onclick="event.stopPropagation()"><input type="checkbox" data-path="sites.${k}.evenementsFaits.${esc(v.id)}" ${faits[v.id] ? "checked" : ""}></label> <b>${esc(v.titre)}</b>${pageTag(v)}</summary>
-        ${v.declencheur ? `<p><span class="flc-hint">Quand :</span> ${esc(v.declencheur)}</p>` : ""}<p>${esc(v.resume ?? "")}</p>${v.consequences ? `<p><span class="flc-hint">Ensuite :</span> ${esc(v.consequences)}</p>` : ""}</details>`).join("") || "<p class='flc-hint'>—</p>"}
-      <h4>Rumeurs à glisser <button type="button" class="flc-small" data-rumeur="${s.id}"><i class="fa-solid fa-dice"></i> Tirer une rumeur</button></h4>
-      ${arr(s._rum).map((r, i) => `<label class="flc-check flc-rumeur"><input type="checkbox" data-path="sites.${k}.rumeursDites.${i}" ${dites[i] ? "checked" : ""}> ${esc(r.texte)} ${r.vraie === false ? `<span class="flc-tag faux">fausse</span>` : ""}${r.menant_a ? ` <span class="flc-hint">→ ${esc(I.siteById[r.menant_a]?.nom ?? s._pnj.find((p) => p.id === r.menant_a)?.nom ?? personName(I, r.menant_a))}</span>` : ""}</label>`).join("") || "<p class='flc-hint'>—</p>"}
+      ${arr(s._ev).map((v) => `<details class="flcp-lieu" data-k="${k}:ev:${esc(v.id)}"><summary><label class="flcp-check" onclick="event.stopPropagation()"><input type="checkbox" data-path="sites.${k}.evenementsFaits.${esc(v.id)}" ${faits[v.id] ? "checked" : ""}></label> <b>${esc(v.titre)}</b>${pageTag(v)}</summary>
+        ${v.declencheur ? `<p><span class="flcp-hint">Quand :</span> ${esc(v.declencheur)}</p>` : ""}<p>${esc(v.resume ?? "")}</p>${v.consequences ? `<p><span class="flcp-hint">Ensuite :</span> ${esc(v.consequences)}</p>` : ""}</details>`).join("") || "<p class='flcp-hint'>—</p>"}
+      <h4>Rumeurs à glisser <button type="button" class="flcp-small" data-rumeur="${s.id}"><i class="fa-solid fa-dice"></i> Tirer une rumeur</button></h4>
+      ${arr(s._rum).map((r, i) => `<label class="flcp-check flcp-rumeur"><input type="checkbox" data-path="sites.${k}.rumeursDites.${i}" ${dites[i] ? "checked" : ""}> ${esc(r.texte)} ${r.vraie === false ? `<span class="flcp-tag faux">fausse</span>` : ""}${r.menant_a ? ` <span class="flcp-hint">→ ${esc(I.siteById[r.menant_a]?.nom ?? s._pnj.find((p) => p.id === r.menant_a)?.nom ?? personName(I, r.menant_a))}</span>` : ""}</label>`).join("") || "<p class='flcp-hint'>—</p>"}
       ${arr(s.liens).length ? `<h4>Liens avec le reste de la campagne</h4><ul>${arr(s.liens).map((l) => `<li><a data-sel="${I.siteById[l.vers] ? `site:${l.vers}` : I.majeurs.find((a) => a.id === l.vers) ? `majeur:${l.vers}` : ""}">${esc(siteName(I, l.vers) !== l.vers ? siteName(I, l.vers) : personName(I, l.vers))}</a> : ${esc(l.pourquoi)}</li>`).join("")}</ul>` : ""}
       ${(() => { const cs = arr(I.c.contradictions).filter((c) => c.site === s.id); if (!cs.length) return "";
         return `<h4>Points flous du livre (${cs.length})</h4><ul>${cs.map((c) => { const ch = e.contradictions?.[c.id]?.choix;
           return `<li>${esc(c.sujet)} — ${ch != null && c.versions[ch] ? `<b>votre choix :</b> ${esc(c.versions[ch].texte)}` : `<a data-tab-go="contradictions">à trancher</a>`}</li>`; }).join("")}</ul>`; })()}
       <h4>Vos notes</h4><textarea data-path="sites.${k}.notes" rows="4">${esc(st.notes ?? "")}</textarea>
-      <div class="flc-buttons"><button type="button" data-book="${esc(s.journal_en)}|${esc(s.journal_fr)}"><i class="fa-solid fa-book"></i> Ouvrir le site dans le livre</button></div>
+      <div class="flcp-buttons"><button type="button" data-book="${esc(s.journal_en)}|${esc(s.journal_fr)}"><i class="fa-solid fa-book"></i> Ouvrir le site dans le livre</button></div>
     </div>`;
   }
 
@@ -858,70 +858,70 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
   #acteurs(I, e) {
     const cards = I.majeurs.map((a) => {
       const w = whereMajeur(a, e);
-      return `<div class="flc-card flc-click ${this.sel === `majeur:${a.id}` ? "sel" : ""} ${w.vie === "mort" ? "dead" : ""}" data-sel="majeur:${a.id}">
-        <h3>${esc(a.nom)}</h3><p class="flc-hint">${esc(a.role ?? "")}</p>
+      return `<div class="flcp-card flcp-click ${this.sel === `majeur:${a.id}` ? "sel" : ""} ${w.vie === "mort" ? "dead" : ""}" data-sel="majeur:${a.id}">
+        <h3>${esc(a.nom)}</h3><p class="flcp-hint">${esc(a.role ?? "")}</p>
         <p><b>Où :</b> ${esc(w.ou || "—")}</p><p><b>Veut :</b> ${esc(arr(a.veut)[0] ?? "—")}</p>
-        <p><span class="flc-att ${w.relation}">${lab(ATTITUDES, w.relation)}</span> ${w.rencontre ? `<i class="fa-solid fa-eye" data-tooltip="Déjà rencontré"></i>` : ""}</p></div>`;
+        <p><span class="flcp-att ${w.relation}">${lab(ATTITUDES, w.relation)}</span> ${w.rencontre ? `<i class="fa-solid fa-eye" data-tooltip="Déjà rencontré"></i>` : ""}</p></div>`;
     }).join("");
-    return `<div class="flc-split"><div class="flc-scroll flc-cards">${cards}</div><aside class="flc-detail">${this.sel?.startsWith("majeur:") ? this.#detail(I, e) : `<p class="flc-hint">Choisissez un acteur majeur.</p>`}</aside></div>`;
+    return `<div class="flcp-split"><div class="flcp-scroll flcp-cards">${cards}</div><aside class="flcp-detail">${this.sel?.startsWith("majeur:") ? this.#detail(I, e) : `<p class="flcp-hint">Choisissez un acteur majeur.</p>`}</aside></div>`;
   }
 
   /* ---------- Artefacts ---------- */
   #artefacts(I, e) {
-    return `<div class="flc-scroll flc-cards">${I.artefacts.map((a) => {
+    return `<div class="flcp-scroll flcp-cards">${I.artefacts.map((a) => {
       const s = e.artefacts[a.id] ?? {};
-      return `<div class="flc-card flc-wide2"><h3>${esc(a.nom)}${pageTag(a)}</h3><p>${esc(a.description_courte ?? "")}</p>
+      return `<div class="flcp-card flcp-wide2"><h3>${esc(a.nom)}${pageTag(a)}</h3><p>${esc(a.description_courte ?? "")}</p>
         ${arr(a.pouvoirs).length ? `<h4>Pouvoirs</h4>${this.#bullets(a.pouvoirs)}` : ""}
         <p><b>Dans le livre :</b> ${esc(a.emplacement_par_defaut ?? "—")}</p>
         <p><b>Qui le cherche :</b> ${this.#people(I, a.qui_le_cherche)}</p>
-        <div class="flc-edit">
+        <div class="flcp-edit">
           <label>Où il est dans votre partie <input type="text" value="${esc(s.ou ?? "")}" placeholder="${esc(a.emplacement_par_defaut ?? "")}" data-path="artefacts.${a.id}.ou"></label>
           <label>Qui le détient <input type="text" value="${esc(s.detenteur ?? "")}" placeholder="personne" data-path="artefacts.${a.id}.detenteur"></label>
           <label>Notes <textarea rows="2" data-path="artefacts.${a.id}.notes">${esc(s.notes ?? "")}</textarea></label>
         </div>
-        ${a.journal_en ? `<button type="button" class="flc-small" data-book="${esc(a.journal_en)}|${esc(a.journal_fr ?? "")}" data-page="${esc(a.page_en ?? "")}|${esc(a.page_fr ?? "")}"><i class="fa-solid fa-book"></i> Dans le livre</button>` : ""}
+        ${a.journal_en ? `<button type="button" class="flcp-small" data-book="${esc(a.journal_en)}|${esc(a.journal_fr ?? "")}" data-page="${esc(a.page_en ?? "")}|${esc(a.page_fr ?? "")}"><i class="fa-solid fa-book"></i> Dans le livre</button>` : ""}
       </div>`;
     }).join("")}</div>`;
   }
 
   /* ---------- Légendes ---------- */
   #legendes(I, e) {
-    return `<div class="flc-scroll">
-      <p class="flc-hint">Le livre conseille de présenter <b>une légende par session</b> : c'est ainsi que les joueurs apprennent ce qui se joue. Cochez-les au fur et à mesure.</p>
-      <table class="flc-table"><thead><tr><th></th><th>Légende</th><th>Sujet</th><th></th></tr></thead><tbody>
+    return `<div class="flcp-scroll">
+      <p class="flcp-hint">Le livre conseille de présenter <b>une légende par session</b> : c'est ainsi que les joueurs apprennent ce qui se joue. Cochez-les au fur et à mesure.</p>
+      <table class="flcp-table"><thead><tr><th></th><th>Légende</th><th>Sujet</th><th></th></tr></thead><tbody>
       ${I.legendes.map((l, i) => { const s = e.legendes[legKey(l)] ?? {}; return `<tr class="${s.lue ? "done" : ""}"><td><input type="checkbox" data-path="legendes.${legKey(l)}.lue" ${s.lue ? "checked" : ""}></td>
-        <td><b>${esc(l.titre)}</b>${pageTag(l)}</td><td>${esc(l.sujet ?? "")}<br><span class="flc-hint">${esc(l.site_ou_acteur ?? "")}</span></td>
-        <td class="flc-nowrap">${l.journal_en ? `<button type="button" class="flc-small" data-book="${esc(l.journal_en)}|${esc(l.journal_fr ?? "")}" data-page="${esc(l.page_en ?? "")}|${esc(l.page_fr ?? "")}">Lire</button>
-          <button type="button" class="flc-small" data-show="${esc(l.journal_en)}|${esc(l.journal_fr ?? "")}" data-page="${esc(l.page_en ?? "")}|${esc(l.page_fr ?? "")}">Montrer aux joueurs</button>`
-          : legendePerso(l) ? `<button type="button" class="flc-small" data-book="${LEG_J}" data-page="${esc(l.titre)}">Lire</button>
-          <button type="button" class="flc-small" data-show="${LEG_J}" data-page="${esc(l.titre)}">Montrer aux joueurs</button>`
-          : `<button type="button" class="flc-small" data-mklegend="${i}" data-tooltip="Cette légende n'existe pas dans Foundry : crée une page vide où coller le texte du livre">Créer la page</button>`}</td></tr>`; }).join("")}
+        <td><b>${esc(l.titre)}</b>${pageTag(l)}</td><td>${esc(l.sujet ?? "")}<br><span class="flcp-hint">${esc(l.site_ou_acteur ?? "")}</span></td>
+        <td class="flcp-nowrap">${l.journal_en ? `<button type="button" class="flcp-small" data-book="${esc(l.journal_en)}|${esc(l.journal_fr ?? "")}" data-page="${esc(l.page_en ?? "")}|${esc(l.page_fr ?? "")}">Lire</button>
+          <button type="button" class="flcp-small" data-show="${esc(l.journal_en)}|${esc(l.journal_fr ?? "")}" data-page="${esc(l.page_en ?? "")}|${esc(l.page_fr ?? "")}">Montrer aux joueurs</button>`
+          : legendePerso(l) ? `<button type="button" class="flcp-small" data-book="${LEG_J}" data-page="${esc(l.titre)}">Lire</button>
+          <button type="button" class="flcp-small" data-show="${LEG_J}" data-page="${esc(l.titre)}">Montrer aux joueurs</button>`
+          : `<button type="button" class="flcp-small" data-mklegend="${i}" data-tooltip="Cette légende n'existe pas dans Foundry : crée une page vide où coller le texte du livre">Créer la page</button>`}</td></tr>`; }).join("")}
       </tbody></table>
-      <p class="flc-hint">« Créer la page » : ces légendes sont dans le livre (p. 217-224) mais pas dans la version Foundry. Le module crée une page vide à leur nom dans le journal « ${LEG_J} » ; collez-y le texte de votre livre, et « Lire » / « Montrer aux joueurs » fonctionneront.</p></div>`;
+      <p class="flcp-hint">« Créer la page » : ces légendes sont dans le livre (p. 217-224) mais pas dans la version Foundry. Le module crée une page vide à leur nom dans le journal « ${LEG_J} » ; collez-y le texte de votre livre, et « Lire » / « Montrer aux joueurs » fonctionneront.</p></div>`;
   }
 
   /* ---------- Horloges & événements ---------- */
   #temps(I, e) {
     const t = today();
     const chrono = arr(I.campagne.chronologie);
-    return `<div class="flc-scroll flc-board">
-      <div class="flc-card flc-wide">
+    return `<div class="flcp-scroll flcp-board">
+      <div class="flcp-card flcp-wide">
         <h3>Horloges</h3>
-        <p class="flc-hint">Une horloge = une menace ou un projet qui avance. Cliquez sur une case pour la remplir ou la vider.</p>
-        ${e.horloges.map((h) => `<div class="flc-clock-row">${this.#clock(h)}<button type="button" class="flc-small" data-del-clock="${h.id}" data-tooltip="Supprimer"><i class="fa-solid fa-trash"></i></button></div>`).join("") || "<p class='flc-hint'>Aucune horloge.</p>"}
-        <div class="flc-row"><input type="text" placeholder="Nom de l'horloge (ex. « Zytera rassemble son armée »)" data-new="clock-nom"><select data-new="clock-seg">${[4, 6, 8, 10, 12].map((n) => `<option value="${n}"${n === 6 ? " selected" : ""}>${n} cases</option>`).join("")}</select><button type="button" data-act="add-clock">Ajouter</button></div>
+        <p class="flcp-hint">Une horloge = une menace ou un projet qui avance. Cliquez sur une case pour la remplir ou la vider.</p>
+        ${e.horloges.map((h) => `<div class="flcp-clock-row">${this.#clock(h)}<button type="button" class="flcp-small" data-del-clock="${h.id}" data-tooltip="Supprimer"><i class="fa-solid fa-trash"></i></button></div>`).join("") || "<p class='flcp-hint'>Aucune horloge.</p>"}
+        <div class="flcp-row"><input type="text" placeholder="Nom de l'horloge (ex. « Zytera rassemble son armée »)" data-new="clock-nom"><select data-new="clock-seg">${[4, 6, 8, 10, 12].map((n) => `<option value="${n}"${n === 6 ? " selected" : ""}>${n} cases</option>`).join("")}</select><button type="button" data-act="add-clock">Ajouter</button></div>
       </div>
-      <div class="flc-card flc-wide">
+      <div class="flcp-card flcp-wide">
         <h3>Événements datés</h3>
-        <p class="flc-hint">Aujourd'hui : ${esc(t.label || `jour ${t.day}`)}. Un événement daté s'affiche sur le tableau quand sa date approche, et un rappel vous est chuchoté le jour venu.</p>
-        <table class="flc-table"><tbody>${e.evenements.slice().sort((a, b) => (a.jour ?? 1e9) - (b.jour ?? 1e9)).map((v) => `<tr class="${v.fait ? "done" : v.jour <= t.day ? "due" : ""}">
-          <td><input type="checkbox" data-ev-done="${v.id}" ${v.fait ? "checked" : ""}></td><td><b>${esc(v.titre)}</b>${v.notes ? `<br><span class="flc-hint">${esc(v.notes)}</span>` : ""}</td>
-          <td>${esc(dayLabel(v.jour))}</td><td><button type="button" class="flc-small" data-del-ev="${v.id}"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("") || "<tr><td class='flc-hint'>Aucun événement daté.</td></tr>"}</tbody></table>
-        <div class="flc-row"><input type="text" placeholder="Ce qui arrive" data-new="ev-titre"><button type="button" data-act="add-ev">Mettre au calendrier…</button></div>
+        <p class="flcp-hint">Aujourd'hui : ${esc(t.label || `jour ${t.day}`)}. Un événement daté s'affiche sur le tableau quand sa date approche, et un rappel vous est chuchoté le jour venu.</p>
+        <table class="flcp-table"><tbody>${e.evenements.slice().sort((a, b) => (a.jour ?? 1e9) - (b.jour ?? 1e9)).map((v) => `<tr class="${v.fait ? "done" : v.jour <= t.day ? "due" : ""}">
+          <td><input type="checkbox" data-ev-done="${v.id}" ${v.fait ? "checked" : ""}></td><td><b>${esc(v.titre)}</b>${v.notes ? `<br><span class="flcp-hint">${esc(v.notes)}</span>` : ""}</td>
+          <td>${esc(dayLabel(v.jour))}</td><td><button type="button" class="flcp-small" data-del-ev="${v.id}"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("") || "<tr><td class='flcp-hint'>Aucun événement daté.</td></tr>"}</tbody></table>
+        <div class="flcp-row"><input type="text" placeholder="Ce qui arrive" data-new="ev-titre"><button type="button" data-act="add-ev">Mettre au calendrier…</button></div>
       </div>
-      ${chrono.length ? `<div class="flc-card flc-wide"><h3>Chronologie du livre</h3><p class="flc-hint">Ce qui se passe dans le monde si les PJ n'interviennent pas. Ajoutez-en à votre calendrier avec le bouton.</p>
-        <table class="flc-table"><tbody>${chrono.map((c, i) => `<tr><td>${esc(c.quand ?? "")}</td><td>${esc(c.evenement ?? "")}${c.acteur ? `<br><span class="flc-hint">${esc(personName(I, c.acteur))}</span>` : ""}</td>
-          <td><button type="button" class="flc-small" data-chrono="${i}">Dater</button></td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${chrono.length ? `<div class="flcp-card flcp-wide"><h3>Chronologie du livre</h3><p class="flcp-hint">Ce qui se passe dans le monde si les PJ n'interviennent pas. Ajoutez-en à votre calendrier avec le bouton.</p>
+        <table class="flcp-table"><tbody>${chrono.map((c, i) => `<tr><td>${esc(c.quand ?? "")}</td><td>${esc(c.evenement ?? "")}${c.acteur ? `<br><span class="flcp-hint">${esc(personName(I, c.acteur))}</span>` : ""}</td>
+          <td><button type="button" class="flcp-small" data-chrono="${i}">Dater</button></td></tr>`).join("")}</tbody></table></div>` : ""}
     </div>`;
   }
 
@@ -945,45 +945,45 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     if (near.length) ideas.push(`Horloges presque pleines : ${near.map((h) => esc(h.nom)).join(", ")}`);
     const soon = e.evenements.filter((v) => !v.fait && v.jour != null && v.jour <= t.day + 7);
     if (soon.length) ideas.push(`Événements datés dans la semaine : ${soon.map((v) => esc(v.titre)).join(", ")}`);
-    const f = (key, label, hint) => `<label class="flc-prep"><b>${label}</b><span class="flc-hint">${hint}</span><textarea rows="2" data-path="preparation.${key}">${esc(p[key] ?? "")}</textarea></label>`;
-    return `<div class="flc-split flc-split-even"><div class="flc-scroll">
+    const f = (key, label, hint) => `<label class="flcp-prep"><b>${label}</b><span class="flcp-hint">${hint}</span><textarea rows="2" data-path="preparation.${key}">${esc(p[key] ?? "")}</textarea></label>`;
+    return `<div class="flcp-split flcp-split-even"><div class="flcp-scroll">
       <h3>Préparer la prochaine session</h3>
-      <p class="flc-hint">Les étapes que conseille le Guide du MJ, avec ce que l'outil a repéré pour vous.</p>
-      ${ideas.length ? `<div class="flc-card flc-ideas"><h4>À ne pas oublier</h4><ul>${ideas.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : ""}
+      <p class="flcp-hint">Les étapes que conseille le Guide du MJ, avec ce que l'outil a repéré pour vous.</p>
+      ${ideas.length ? `<div class="flcp-card flcp-ideas"><h4>À ne pas oublier</h4><ul>${ideas.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : ""}
       ${f("suite", "1. Un événement qui découle de la dernière session", "Une conséquence directe de ce que les PJ ont fait.")}
       ${f("sites", "2. Le site où ils vont, ou un ou deux sites proches", "Relisez-le ; faites-leur entendre la légende. Présentez-leur des choix.")}
       ${f("rencontre", "3. Une rencontre prête", "Choisie ou tirée aux dés à l'avance, pour ne pas vous interrompre.")}
       ${f("pj", "4. Un ou deux événements pour un PJ précis", "Son passé, son serment, sa quête personnelle.")}
       ${f("legende", "5. La légende de la session", "Une par session, comme le conseille Le Châtiment du Corbeau.")}
       ${f("notes", "Autres notes", "")}
-      <div class="flc-buttons"><button type="button" data-act="session-end"><i class="fa-solid fa-flag-checkered"></i> Clore la session et l'inscrire au journal</button></div>
+      <div class="flcp-buttons"><button type="button" data-act="session-end"><i class="fa-solid fa-flag-checkered"></i> Clore la session et l'inscrire au journal</button></div>
     </div>
-    <div class="flc-scroll"><h3>Journal des sessions</h3>
-      ${e.sessions.slice().reverse().map((s) => `<div class="flc-card flc-session"><h4>Session ${s.numero} — ${esc(s.titre || "")}</h4><p class="flc-hint">${esc(s.dateLabel || "")}${s.lieu ? ` · ${esc(s.lieu)}` : ""}</p>
-        <label class="flc-hint">Pour vous (privé)</label>
+    <div class="flcp-scroll"><h3>Journal des sessions</h3>
+      ${e.sessions.slice().reverse().map((s) => `<div class="flcp-card flcp-session"><h4>Session ${s.numero} — ${esc(s.titre || "")}</h4><p class="flcp-hint">${esc(s.dateLabel || "")}${s.lieu ? ` · ${esc(s.lieu)}` : ""}</p>
+        <label class="flcp-hint">Pour vous (privé)</label>
         <textarea rows="3" data-session="${s.id}" placeholder="Ce qui s'est passé, vos notes de MJ…">${esc(s.resume ?? "")}</textarea>
-        <label class="flc-hint">Pour les joueurs (publié dans la chronique)</label>
-        <textarea rows="2" data-session-j="${s.id}" placeholder="Ce que les PJ ont vécu, sans secret…">${esc(s.resumeJoueurs ?? "")}</textarea></div>`).join("") || "<p class='flc-hint'>Aucune session au journal.</p>"}
-      <div class="flc-buttons"><button type="button" data-act="chronique"><i class="fa-solid fa-book-journal-whills"></i> Publier la chronique aux joueurs</button></div>
-      <p class="flc-hint">La chronique est un journal visible par les joueurs : vos textes « pour les joueurs », les personnes rencontrées, les lieux visités et les légendes entendues. Jamais vos notes privées ni les secrets.</p>
+        <label class="flcp-hint">Pour les joueurs (publié dans la chronique)</label>
+        <textarea rows="2" data-session-j="${s.id}" placeholder="Ce que les PJ ont vécu, sans secret…">${esc(s.resumeJoueurs ?? "")}</textarea></div>`).join("") || "<p class='flcp-hint'>Aucune session au journal.</p>"}
+      <div class="flcp-buttons"><button type="button" data-act="chronique"><i class="fa-solid fa-book-journal-whills"></i> Publier la chronique aux joueurs</button></div>
+      <p class="flcp-hint">La chronique est un journal visible par les joueurs : vos textes « pour les joueurs », les personnes rencontrées, les lieux visités et les légendes entendues. Jamais vos notes privées ni les secrets.</p>
     </div></div>`;
   }
 
   /* ---------- Les PJ ---------- */
   #pj(I, e) {
     const pcs = game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner);
-    return `<div class="flc-scroll flc-cards">${pcs.map((a) => {
+    return `<div class="flcp-scroll flcp-cards">${pcs.map((a) => {
       const s = e.pj[a.id] ?? {};
-      const serment = a.getFlag("fl-temps", "serment")?.text;
-      return `<div class="flc-card flc-wide2"><h3>${esc(a.name)}</h3><p class="flc-hint">${esc([a.system.bio?.kin?.value, a.system.bio?.profession?.value].filter(Boolean).join(" · "))}</p>
+      const serment = a.flags?.["fl-temps"]?.serment?.text;
+      return `<div class="flcp-card flcp-wide2"><h3>${esc(a.name)}</h3><p class="flcp-hint">${esc([a.system.bio?.kin?.value, a.system.bio?.profession?.value].filter(Boolean).join(" · "))}</p>
         ${serment ? `<p><b>Serment de la Mi-hiver :</b> « ${esc(serment)} »</p>` : ""}
-        <div class="flc-edit">
+        <div class="flcp-edit">
           <label>Son passé et ses secrets <textarea rows="3" data-path="pj.${a.id}.passe">${esc(s.passe ?? "")}</textarea></label>
           <label>Ce qu'il cherche <textarea rows="2" data-path="pj.${a.id}.buts">${esc(s.buts ?? "")}</textarea></label>
           <label>Fils à tirer pour lui <textarea rows="2" data-path="pj.${a.id}.fils">${esc(s.fils ?? "")}</textarea></label>
-        </div><button type="button" class="flc-small" data-tab="pj"><i class="fa-solid fa-magnifying-glass"></i> Chercher des pistes dans le livre</button>
+        </div><button type="button" class="flcp-small" data-tab="pj"><i class="fa-solid fa-magnifying-glass"></i> Chercher des pistes dans le livre</button>
         ${this.#pistes(I, [s.passe, s.buts, s.fils, serment].filter(Boolean).join(" "))}</div>`;
-    }).join("") || "<p class='flc-hint'>Aucun personnage joueur.</p>"}</div>`;
+    }).join("") || "<p class='flcp-hint'>Aucun personnage joueur.</p>"}</div>`;
   }
 
   /* ---------- Interactions ---------- */
@@ -995,18 +995,18 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     el.addEventListener("click", (ev) => this.#click(ev));
     el.addEventListener("change", (ev) => this.#change(ev));
     el.addEventListener("mouseover", (ev) => {
-      const n = ev.target.closest?.(".flc-node");
-      const svg = el.querySelector(".flc-graph");
+      const n = ev.target.closest?.(".flcp-node");
+      const svg = el.querySelector(".flcp-graph");
       if (!svg) return;
       svg.querySelectorAll(".hi").forEach((x) => x.classList.remove("hi"));
       svg.classList.toggle("focus", !!n);
       if (!n) return;
       const k = n.dataset.node;
       n.classList.add("hi");
-      svg.querySelectorAll(".flc-edge").forEach((l) => {
+      svg.querySelectorAll(".flcp-edge").forEach((l) => {
         if (l.dataset.a !== k && l.dataset.b !== k) return;
         l.classList.add("hi");
-        svg.querySelector(`.flc-node[data-node="${CSS.escape(l.dataset.a === k ? l.dataset.b : l.dataset.a)}"]`)?.classList.add("hi");
+        svg.querySelector(`.flcp-node[data-node="${CSS.escape(l.dataset.a === k ? l.dataset.b : l.dataset.a)}"]`)?.classList.add("hi");
       });
     });
     el.addEventListener("input", (ev) => {
@@ -1027,7 +1027,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
   #pistes(I, texte) {
     const STOP = new Set(["avoir", "etre", "fait", "faire", "veut", "pour", "dans", "avec", "sans", "elle", "leur", "leurs", "cette", "celui", "comme", "apres", "avant", "depuis", "encore", "toujours", "jamais", "aussi", "entre", "autre", "autres", "parce", "quand", "chercher", "cherche", "trouver", "retrouver", "veulent", "pouvoir", "village", "monde", "temps", "grand", "petit", "jeune", "vieux", "famille", "personne", "quelque", "chose"]);
     const words = [...new Set(norm(texte).split(" ").filter((w) => w.length >= 5 && !STOP.has(w)))];
-    if (!words.length) return `<p class="flc-hint">Écrivez son passé, ses buts ou ses fils : le module cherchera ce qui y répond dans le livre.</p>`;
+    if (!words.length) return `<p class="flcp-hint">Écrivez son passé, ses buts ou ses fils : le module cherchera ce qui y répond dans le livre.</p>`;
     const cands = [
       ...I.sites.map((x) => ({ k: `site:${x.id}`, nom: x.nom, type: "Site", txt: [x.nom, x.resume_mj, x.legende], o: x })),
       ...I.majeurs.map((x) => ({ k: `majeur:${x.id}`, nom: x.nom, type: "Acteur majeur", txt: [x.nom, x.role, x.veut], o: x })),
@@ -1039,9 +1039,9 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
       const shared = words.filter((w) => all.has(w)), named = words.filter((w) => nameW.has(w));
       return { ...c, shared, score: shared.length + named.length * 3 + shared.filter((w) => w.length >= 7).length };
     }).filter((c) => c.score >= 2).sort((a, b) => b.score - a.score).slice(0, 8);
-    if (!hits.length) return `<p class="flc-hint">Aucun élément du livre ne partage ces mots.</p>`;
-    return `<h4>Pistes dans le livre</h4><p class="flc-hint">Éléments qui partagent des mots avec ce que vous avez écrit — à vous de juger s'ils s'y prêtent.</p><ul class="flc-results">${hits.map((h) =>
-      `<li>${h.k ? `<a data-sel="${h.k}">${esc(h.nom)}</a>` : `<a data-tab-go="${h.tab}">${esc(h.nom)}</a>`}${pageTag(h.o)} <span class="flc-hint">${esc(h.type)} · mots : ${h.shared.map(esc).join(", ")}</span></li>`).join("")}</ul>`;
+    if (!hits.length) return `<p class="flcp-hint">Aucun élément du livre ne partage ces mots.</p>`;
+    return `<h4>Pistes dans le livre</h4><p class="flcp-hint">Éléments qui partagent des mots avec ce que vous avez écrit — à vous de juger s'ils s'y prêtent.</p><ul class="flcp-results">${hits.map((h) =>
+      `<li>${h.k ? `<a data-sel="${h.k}">${esc(h.nom)}</a>` : `<a data-tab-go="${h.tab}">${esc(h.nom)}</a>`}${pageTag(h.o)} <span class="flcp-hint">${esc(h.type)} · mots : ${h.shared.map(esc).join(", ")}</span></li>`).join("")}</ul>`;
   }
 
   /* ---------- Avant de commencer : l'essentiel ---------- */
@@ -1052,28 +1052,28 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const cond = arr(I.campagne.conditions_confrontation_finale).filter((c) => !/^conseil/i.test(c));
     const groups = [...new Set(arr(E.sites).map((x) => x.groupe))];
     const firstSentence = (t) => String(t ?? "").replace(/^Emplacement suggéré\s*:\s*/i, "").split(/(?<=\.)\s/)[0];
-    return `<div class="flc-scroll flc-essentiel">
-      <div class="flc-hero"><img class="flc-raven" src="${SYS_ART}/ravens/raven7.webp" alt=""><h1>Le Châtiment du Corbeau</h1><p class="flc-hero-sub">en cinq minutes</p><p class="flc-lead">${esc(E.en_une_phrase ?? "")}</p></div>
-      <div class="flc-board">
-        <div class="flc-card flc-wide"><h3>1. L'histoire</h3>${arr(E.histoire).map((x) => `<p>${esc(x)}</p>`).join("")}</div>
-        <div class="flc-card flc-wide"><h3>2. Ce que doivent faire les PJ</h3><p>${esc(E.but_des_pj ?? "")}</p>
-          ${cond.length ? `<p class="flc-hint">Le livre : la confrontation finale peut avoir lieu quand…</p><ul>${cond.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
-        <div class="flc-card flc-wide"><h3>3. Qui compte</h3><table class="flc-table"><tbody>${arr(E.qui_compte).map((q) => { const a = maj(q.id);
-          return `<tr data-sel="majeur:${q.id}"><td class="flc-nowrap"><b>${esc(a?.nom.replace(/\s*\(.*\)$/, "") ?? q.id)}</b>${pageTag(a)}</td><td>${esc(q.ligne)}</td></tr>`; }).join("")}</tbody></table>
-          <p class="flc-hint">Cliquez sur une ligne pour sa fiche complète.</p></div>
-        <div class="flc-card flc-wide"><h3>4. Les quatre objets à trouver</h3><table class="flc-table"><tbody>${art.map((a) => { const st = e.artefacts[a.id] ?? {};
-          return `<tr><td class="flc-nowrap"><b>${esc(a.nom.split(/[(,]/)[0].trim())}</b>${pageTag(a)}</td><td>${esc(a.description_courte ?? "")}<br><span class="flc-hint">Le livre suggère : ${esc(firstSentence(a.emplacement_par_defaut))}</span>
+    return `<div class="flcp-scroll flcp-essentiel">
+      <div class="flcp-hero"><img class="flcp-raven" src="${SYS_ART}/ravens/raven7.webp" alt=""><h1>Le Châtiment du Corbeau</h1><p class="flcp-hero-sub">en cinq minutes</p><p class="flcp-lead">${esc(E.en_une_phrase ?? "")}</p></div>
+      <div class="flcp-board">
+        <div class="flcp-card flcp-wide"><h3>1. L'histoire</h3>${arr(E.histoire).map((x) => `<p>${esc(x)}</p>`).join("")}</div>
+        <div class="flcp-card flcp-wide"><h3>2. Ce que doivent faire les PJ</h3><p>${esc(E.but_des_pj ?? "")}</p>
+          ${cond.length ? `<p class="flcp-hint">Le livre : la confrontation finale peut avoir lieu quand…</p><ul>${cond.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
+        <div class="flcp-card flcp-wide"><h3>3. Qui compte</h3><table class="flcp-table"><tbody>${arr(E.qui_compte).map((q) => { const a = maj(q.id);
+          return `<tr data-sel="majeur:${q.id}"><td class="flcp-nowrap"><b>${esc(a?.nom.replace(/\s*\(.*\)$/, "") ?? q.id)}</b>${pageTag(a)}</td><td>${esc(q.ligne)}</td></tr>`; }).join("")}</tbody></table>
+          <p class="flcp-hint">Cliquez sur une ligne pour sa fiche complète.</p></div>
+        <div class="flcp-card flcp-wide"><h3>4. Les quatre objets à trouver</h3><table class="flcp-table"><tbody>${art.map((a) => { const st = e.artefacts[a.id] ?? {};
+          return `<tr><td class="flcp-nowrap"><b>${esc(a.nom.split(/[(,]/)[0].trim())}</b>${pageTag(a)}</td><td>${esc(a.description_courte ?? "")}<br><span class="flcp-hint">Le livre suggère : ${esc(firstSentence(a.emplacement_par_defaut))}</span>
             ${st.ou ? `<br><b>Dans votre partie :</b> ${esc(st.ou)}` : `<br><a data-tab-go="artefacts">Choisir où il est dans votre partie →</a>`}</td></tr>`; }).join("")}</tbody></table></div>
-        <div class="flc-card flc-wide"><h3>5. Les lieux</h3>${groups.map((g) => `<h4>${esc(g)}</h4><table class="flc-table"><tbody>${arr(E.sites).filter((x) => x.groupe === g).map((x) =>
-          `<tr data-sel="site:${x.id}"><td class="flc-nowrap"><b>${esc(siteName(I, x.id))}</b>${pageTag(I.siteById[x.id])}</td><td>${esc(x.ligne)}</td></tr>`).join("")}</tbody></table>`).join("")}</div>
-        <div class="flc-card flc-wide"><h3>6. Les règles d'or</h3><ol>${arr(E.regles_or).map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
-        ${arr(E.votre_debut).length ? `<div class="flc-card flc-wide flc-next"><h3>7. Votre début de campagne</h3>${arr(E.votre_debut).map((x) => `<p>${esc(x)}</p>`).join("")}</div>` : ""}
-        <div class="flc-card flc-wide"><h3>Comment se servir du module</h3><table class="flc-table"><tbody>${arr(E.mode_emploi).map(([a, b]) => `<tr><td class="flc-nowrap"><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("")}</tbody></table>
-          <p class="flc-hint">La barre « Rechercher partout », en haut à droite, trouve n'importe quel nom. Le raccourci Alt+C (⌥C) ouvre cette fenêtre.</p>
-          <div class="flc-buttons"><button type="button" data-tab-go="guide"><i class="fa-solid fa-compass"></i> Suivre le guide pas à pas</button><button type="button" data-tab-go="tableau"><i class="fa-solid fa-chess-rook"></i> Aller à ma partie</button></div></div>
-        <div class="flc-card flc-wide"><h3>Fichiers</h3>
-          <p class="flc-hint">Le contenu du livre vient de votre fichier privé ; votre partie (qui est où, notes, sessions…) est gardée dans le monde.</p>
-          <div class="flc-buttons"><button type="button" data-act="import"><i class="fa-solid fa-file-import"></i> Mettre à jour la campagne</button>
+        <div class="flcp-card flcp-wide"><h3>5. Les lieux</h3>${groups.map((g) => `<h4>${esc(g)}</h4><table class="flcp-table"><tbody>${arr(E.sites).filter((x) => x.groupe === g).map((x) =>
+          `<tr data-sel="site:${x.id}"><td class="flcp-nowrap"><b>${esc(siteName(I, x.id))}</b>${pageTag(I.siteById[x.id])}</td><td>${esc(x.ligne)}</td></tr>`).join("")}</tbody></table>`).join("")}</div>
+        <div class="flcp-card flcp-wide"><h3>6. Les règles d'or</h3><ol>${arr(E.regles_or).map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+        ${arr(E.votre_debut).length ? `<div class="flcp-card flcp-wide flcp-next"><h3>7. Votre début de campagne</h3>${arr(E.votre_debut).map((x) => `<p>${esc(x)}</p>`).join("")}</div>` : ""}
+        <div class="flcp-card flcp-wide"><h3>Comment se servir du module</h3><table class="flcp-table"><tbody>${arr(E.mode_emploi).map(([a, b]) => `<tr><td class="flcp-nowrap"><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("")}</tbody></table>
+          <p class="flcp-hint">La barre « Rechercher partout », en haut à droite, trouve n'importe quel nom. Le raccourci Alt+C (⌥C) ouvre cette fenêtre.</p>
+          <div class="flcp-buttons"><button type="button" data-tab-go="guide"><i class="fa-solid fa-compass"></i> Suivre le guide pas à pas</button><button type="button" data-tab-go="tableau"><i class="fa-solid fa-chess-rook"></i> Aller à ma partie</button></div></div>
+        <div class="flcp-card flcp-wide"><h3>Fichiers</h3>
+          <p class="flcp-hint">Le contenu du livre vient de votre fichier privé ; votre partie (qui est où, notes, sessions…) est gardée dans le monde.</p>
+          <div class="flcp-buttons"><button type="button" data-act="import"><i class="fa-solid fa-file-import"></i> Mettre à jour la campagne</button>
             <button type="button" data-act="export"><i class="fa-solid fa-floppy-disk"></i> Sauvegarder ma partie</button>
             <button type="button" data-act="restore"><i class="fa-solid fa-clock-rotate-left"></i> Restaurer une sauvegarde</button></div></div>
       </div></div>`;
@@ -1083,13 +1083,13 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
   #guide(I, e) {
     const groups = arr(I.c.guide);
     const book = arr(I.campagne.conseils_mj);
-    return `<div class="flc-scroll">
-      <p class="flc-hint">Par où commencer et quoi faire ensuite. <b>Ces conseils sont ceux de Claude, pas du livre</b> : ils s'appuient sur le contenu vérifié du livre et sur les outils du module. Cochez ce qui est fait ; la prochaine étape s'affiche dans Ma partie → En ce moment.</p>
+    return `<div class="flcp-scroll">
+      <p class="flcp-hint">Par où commencer et quoi faire ensuite. <b>Ces conseils sont ceux de Claude, pas du livre</b> : ils s'appuient sur le contenu vérifié du livre et sur les outils du module. Cochez ce qui est fait ; la prochaine étape s'affiche dans Ma partie → En ce moment.</p>
       ${groups.map((g, i) => { const done = arr(g.conseils).filter((_, j) => e.guide?.[i]?.[j]).length;
-        return `<h3>${esc(g.etape)} <span class="flc-hint">${done}/${arr(g.conseils).length}</span></h3>${arr(g.conseils).map((c, j) => { const f = !!e.guide?.[i]?.[j];
-          return `<div class="flc-guide ${f ? "done" : ""}"><label class="flc-check"><input type="checkbox" data-path="guide.${i}.${j}" ${f ? "checked" : ""}> <span><b>${esc(c.titre)}</b><br>${esc(c.texte)}</span></label>
-            <button type="button" class="flc-small" ${goAttr({ ...c })}>Ouvrir</button></div>`; }).join("")}`; }).join("")}
-      ${book.length ? `<h3>Les conseils du livre (${book.length})</h3><p class="flc-hint">Tirés du Châtiment du Corbeau, vérifiés contre le PDF.</p><ul class="flc-livre">${book.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+        return `<h3>${esc(g.etape)} <span class="flcp-hint">${done}/${arr(g.conseils).length}</span></h3>${arr(g.conseils).map((c, j) => { const f = !!e.guide?.[i]?.[j];
+          return `<div class="flcp-guide ${f ? "done" : ""}"><label class="flcp-check"><input type="checkbox" data-path="guide.${i}.${j}" ${f ? "checked" : ""}> <span><b>${esc(c.titre)}</b><br>${esc(c.texte)}</span></label>
+            <button type="button" class="flcp-small" ${goAttr({ ...c })}>Ouvrir</button></div>`; }).join("")}`; }).join("")}
+      ${book.length ? `<h3>Les conseils du livre (${book.length})</h3><p class="flcp-hint">Tirés du Châtiment du Corbeau, vérifiés contre le PDF.</p><ul class="flcp-livre">${book.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
     </div>`;
   }
 
@@ -1099,23 +1099,23 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const chrono = arr(I.campagne.chronologie);
     const futur = /pendant|bient[oô]t|f[eê]te|à l.aube|si algarod|si les pj/i;
     const passe = chrono.filter((c) => !futur.test(c.quand ?? "")), pendant = chrono.filter((c) => futur.test(c.quand ?? ""));
-    const pt = (cls, quand, titre, sous = "", extra = "") => `<li class="flc-fr ${cls}"><span class="flc-fr-dot"></span><div class="flc-fr-when">${quand}</div><div class="flc-fr-what"><b>${titre}</b>${sous ? `<br><span class="flc-hint">${sous}</span>` : ""}${extra}</div></li>`;
-    const pg = (c) => c.page ? ` <span class="flc-page">Corbeau p.&nbsp;${esc(c.page)}</span>` : "";
+    const pt = (cls, quand, titre, sous = "", extra = "") => `<li class="flcp-fr ${cls}"><span class="flcp-fr-dot"></span><div class="flcp-fr-when">${quand}</div><div class="flcp-fr-what"><b>${titre}</b>${sous ? `<br><span class="flcp-hint">${sous}</span>` : ""}${extra}</div></li>`;
+    const pg = (c) => c.page ? ` <span class="flcp-page">Corbeau p.&nbsp;${esc(c.page)}</span>` : "";
     const ev = e.evenements.filter((v) => v.jour != null && v.jour !== "").sort((a, b) => a.jour - b.jour);
     const avant = ev.filter((v) => v.jour < t.day), apres = ev.filter((v) => v.jour >= t.day);
     const sessions = e.sessions.map((x) => ({ j: x.jour ?? 0, html: pt("session", esc(x.dateLabel || `Session ${x.numero}`), `Session ${x.numero}${x.titre ? ` — ${esc(x.titre)}` : ""}`, esc(x.lieu ?? "")) }));
     const vecu = [...sessions, ...avant.map((v) => ({ j: v.jour, html: pt(v.fait ? "fait" : "manque", esc(dayLabel(v.jour)), esc(v.titre), v.fait ? "fait" : "date passée, pas coché") }))].sort((a, b) => a.j - b.j).map((x) => x.html).join("");
-    return `<div class="flc-scroll"><ol class="flc-frise">
-      <li class="flc-fr-sec">Le passé, selon le livre</li>
+    return `<div class="flcp-scroll"><ol class="flcp-frise">
+      <li class="flcp-fr-sec">Le passé, selon le livre</li>
       ${passe.map((c) => pt("livre", esc(c.quand ?? ""), esc(c.evenement ?? ""), c.acteur ? esc(personName(I, c.acteur)) : "", pg(c))).join("")}
-      <li class="flc-fr-sec">Votre campagne</li>
-      ${vecu || `<li class="flc-fr-vide flc-hint">Pas encore de session au journal.</li>`}
+      <li class="flcp-fr-sec">Votre campagne</li>
+      ${vecu || `<li class="flcp-fr-vide flcp-hint">Pas encore de session au journal.</li>`}
       ${pt("now", "Aujourd'hui", esc(t.label || `jour ${t.day}`), e.groupe.site ? `Les PJ sont à ${esc(siteName(I, e.groupe.site))}` : "")}
-      <li class="flc-fr-sec">À venir</li>
-      ${apres.map((v) => pt("futur", esc(dayLabel(v.jour)), esc(v.titre), esc(v.notes ?? ""))).join("") || `<li class="flc-fr-vide flc-hint">Aucun événement daté. Utilisez « Dater » ci-dessous ou « Calendrier & horloges ».</li>`}
+      <li class="flcp-fr-sec">À venir</li>
+      ${apres.map((v) => pt("futur", esc(dayLabel(v.jour)), esc(v.titre), esc(v.notes ?? ""))).join("") || `<li class="flcp-fr-vide flcp-hint">Aucun événement daté. Utilisez « Dater » ci-dessous ou « Calendrier & horloges ».</li>`}
       ${e.horloges.filter((h) => h.rempli < h.segments).map((h) => pt("horloge", `${h.rempli}/${h.segments}`, esc(h.nom), "horloge en cours")).join("")}
-      <li class="flc-fr-sec">Ce qui arrive si les PJ n'agissent pas (livre)</li>
-      ${pendant.map((c, i) => pt("livre-futur", esc(c.quand ?? ""), esc(c.evenement ?? ""), c.acteur ? esc(personName(I, c.acteur)) : "", `${pg(c)} <button type="button" class="flc-small" data-chrono="${chrono.indexOf(c)}">Dater</button>`)).join("")}
+      <li class="flcp-fr-sec">Ce qui arrive si les PJ n'agissent pas (livre)</li>
+      ${pendant.map((c, i) => pt("livre-futur", esc(c.quand ?? ""), esc(c.evenement ?? ""), c.acteur ? esc(personName(I, c.acteur)) : "", `${pg(c)} <button type="button" class="flcp-small" data-chrono="${chrono.indexOf(c)}">Dater</button>`)).join("")}
     </ol></div>`;
   }
 
@@ -1132,41 +1132,41 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
       const done = e.sites[x.id]?.secretsSus ?? {};
       const list = arr(x.secrets_mj);
       if (!list.length) return "";
-      return `<h4><a data-sel="site:${x.id}">${esc(x.nom)}</a> <span class="flc-hint">${list.filter((_, i) => done[i]).length}/${list.length} découverts</span></h4>
-        ${list.map((txt, i) => `<label class="flc-check flc-secret ${done[i] ? "su" : ""}"><input type="checkbox" data-path="sites.${x.id}.secretsSus.${i}" ${done[i] ? "checked" : ""}> <span>${esc(txt)}</span></label>`).join("")}`;
+      return `<h4><a data-sel="site:${x.id}">${esc(x.nom)}</a> <span class="flcp-hint">${list.filter((_, i) => done[i]).length}/${list.length} découverts</span></h4>
+        ${list.map((txt, i) => `<label class="flcp-check flcp-secret ${done[i] ? "su" : ""}"><input type="checkbox" data-path="sites.${x.id}.secretsSus.${i}" ${done[i] ? "checked" : ""}> <span>${esc(txt)}</span></label>`).join("")}`;
     }).join("");
     const opts = `<option value="">Toute la campagne</option>` + I.sites.map((x) => `<option value="${x.id}"${site === x.id ? " selected" : ""}>${esc(x.nom)}</option>`).join("");
-    return `<div class="flc-scroll"><div class="flc-row"><label>Montrer</label><select data-ver-site>${opts}</select></div>
-      <h3>Ce que l'on croit… et ce qui est vrai <span class="flc-hint">${sus}/${cr.length} percés à jour par les PJ</span></h3>
-      <p class="flc-hint">D'après le livre. Cochez quand les PJ découvrent la vérité : vous voyez quels mensonges tiennent encore.</p>
-      <table class="flc-table flc-ver"><thead><tr><th></th><th>Qui</th><th>Croit ou affirme</th><th>La vérité</th></tr></thead><tbody>
+    return `<div class="flcp-scroll"><div class="flcp-row"><label>Montrer</label><select data-ver-site>${opts}</select></div>
+      <h3>Ce que l'on croit… et ce qui est vrai <span class="flcp-hint">${sus}/${cr.length} percés à jour par les PJ</span></h3>
+      <p class="flcp-hint">D'après le livre. Cochez quand les PJ découvrent la vérité : vous voyez quels mensonges tiennent encore.</p>
+      <table class="flcp-table flcp-ver"><thead><tr><th></th><th>Qui</th><th>Croit ou affirme</th><th>La vérité</th></tr></thead><tbody>
       ${cr.map((c) => `<tr class="${st[c.id] ? "done" : ""}"><td><input type="checkbox" data-path="verites.${c.id}" ${st[c.id] ? "checked" : ""} data-tooltip="Les PJ savent la vérité"></td>
-        <td>${qui(c)}${c.site ? `<br><span class="flc-hint">${esc(siteName(I, c.site))}</span>` : ""}</td><td class="flc-croit">« ${esc(c.croit)} »</td>
-        <td>${esc(c.verite)}${c.p ? ` <span class="flc-page">${c.l === "GMJ" ? "Guide MJ" : "Corbeau"} p.&nbsp;${esc(c.p)}</span>` : ""}</td></tr>`).join("") || `<tr><td class="flc-hint">Rien pour ce site.</td></tr>`}
+        <td>${qui(c)}${c.site ? `<br><span class="flcp-hint">${esc(siteName(I, c.site))}</span>` : ""}</td><td class="flcp-croit">« ${esc(c.croit)} »</td>
+        <td>${esc(c.verite)}${c.p ? ` <span class="flcp-page">${c.l === "GMJ" ? "Guide MJ" : "Corbeau"} p.&nbsp;${esc(c.p)}</span>` : ""}</td></tr>`).join("") || `<tr><td class="flcp-hint">Rien pour ce site.</td></tr>`}
       </tbody></table>
       <h3>Les secrets des sites — ce que les PJ ont découvert</h3>
-      <p class="flc-hint">Cochez un secret quand les PJ l'apprennent : vous savez ainsi ce que vous pouvez évoquer sans rien dévoiler.</p>
-      ${secrets || "<p class='flc-hint'>—</p>"}</div>`;
+      <p class="flcp-hint">Cochez un secret quand les PJ l'apprennent : vous savez ainsi ce que vous pouvez évoquer sans rien dévoiler.</p>
+      ${secrets || "<p class='flcp-hint'>—</p>"}</div>`;
   }
 
   /* ---------- Recherche partout ---------- */
   #recherche(I, e) {
     const q = norm(this.q);
-    if (q.length < 2) return `<div class="flc-scroll"><p class="flc-hint">Tapez au moins deux lettres dans « Rechercher partout ».</p></div>`;
+    if (q.length < 2) return `<div class="flcp-scroll"><p class="flcp-hint">Tapez au moins deux lettres dans « Rechercher partout ».</p></div>`;
     const has = (...t) => norm(t.flat().filter(Boolean).join(" ")).includes(q);
     const G = [];
-    const add = (titre, items) => { if (items.length) G.push(`<h3>${titre} (${items.length})</h3><ul class="flc-results">${items.slice(0, 40).join("")}</ul>${items.length > 40 ? `<p class="flc-hint">… et ${items.length - 40} autres : précisez la recherche.</p>` : ""}`); };
+    const add = (titre, items) => { if (items.length) G.push(`<h3>${titre} (${items.length})</h3><ul class="flcp-results">${items.slice(0, 40).join("")}</ul>${items.length > 40 ? `<p class="flcp-hint">… et ${items.length - 40} autres : précisez la recherche.</p>` : ""}`); };
     add("Personnages", [
-      ...I.majeurs.filter((a) => has(a.nom, a.role, a.veut, a.ou_au_debut)).map((a) => `<li><a data-sel="majeur:${a.id}">${esc(a.nom)}</a> <span class="flc-tag">majeur</span>${pageTag(a)} <span class="flc-hint">${esc(a.role ?? "")}</span></li>`),
-      ...I.pnj.filter((p) => has(p.nom, p.role, p.veut, p.lieu)).map((p) => `<li><a data-sel="pnj:${p._key}">${esc(p.nom)}</a>${pageTag(p)} <span class="flc-hint">${esc(siteName(I, p._site))} — ${esc(p.role ?? "")}</span></li>`)]);
+      ...I.majeurs.filter((a) => has(a.nom, a.role, a.veut, a.ou_au_debut)).map((a) => `<li><a data-sel="majeur:${a.id}">${esc(a.nom)}</a> <span class="flcp-tag">majeur</span>${pageTag(a)} <span class="flcp-hint">${esc(a.role ?? "")}</span></li>`),
+      ...I.pnj.filter((p) => has(p.nom, p.role, p.veut, p.lieu)).map((p) => `<li><a data-sel="pnj:${p._key}">${esc(p.nom)}</a>${pageTag(p)} <span class="flcp-hint">${esc(siteName(I, p._site))} — ${esc(p.role ?? "")}</span></li>`)]);
     add("Sites", I.sites.filter((s) => has(s.nom, s.resume_mj, s.terrain)).map((s) => `<li><a data-sel="site:${s.id}">${esc(s.nom)}</a>${pageTag(s)}</li>`));
     add("Lieux", I.sites.flatMap((s) => arr(s.lieux).filter((l) => has(l.nom, l.resume, l.tresor)).map((l) => `<li><a data-sel="site:${s.id}">${esc(s.nom)} — ${esc(l.id)}. ${esc(l.nom)}</a>${pageTag(l)}</li>`)));
     add("Événements", I.sites.flatMap((s) => s._ev.filter((v) => has(v.titre, v.resume, v.declencheur, v.consequences)).map((v) => `<li><a data-sel="site:${s.id}">${esc(s.nom)} — ${esc(v.titre)}</a>${pageTag(v)}</li>`)));
     add("Rumeurs", I.sites.flatMap((s) => s._rum.filter((r) => has(r.texte)).map((r) => `<li><a data-sel="site:${s.id}">${esc(s.nom)}</a> : « ${esc(r.texte)} »</li>`)));
     add("Artefacts", I.artefacts.filter((a) => has(a.nom, a.description_courte, a.pouvoirs, a.emplacement_par_defaut)).map((a) => `<li><a data-tab-go="artefacts">${esc(a.nom)}</a>${pageTag(a)}</li>`));
     add("Légendes", I.legendes.filter((l) => has(l.titre, l.sujet)).map((l) => `<li><a data-tab-go="legendes">${esc(l.titre)}</a>${pageTag(l)}</li>`));
-    add("Points flous du livre", arr(I.c.contradictions).filter((c) => has(c.sujet, c.versions.map((v) => v.texte))).map((c) => `<li><a data-tab-go="contradictions">${esc(c.sujet)}</a> <span class="flc-hint">${esc(siteName(I, c.site))}</span></li>`));
-    return `<div class="flc-scroll"><p class="flc-hint">Résultats pour « ${esc(this.q)} ». Cliquez pour ouvrir.</p>${G.join("") || "<p>Rien trouvé.</p>"}</div>`;
+    add("Points flous du livre", arr(I.c.contradictions).filter((c) => has(c.sujet, c.versions.map((v) => v.texte))).map((c) => `<li><a data-tab-go="contradictions">${esc(c.sujet)}</a> <span class="flcp-hint">${esc(siteName(I, c.site))}</span></li>`));
+    return `<div class="flcp-scroll"><p class="flcp-hint">Résultats pour « ${esc(this.q)} ». Cliquez pour ouvrir.</p>${G.join("") || "<p>Rien trouvé.</p>"}</div>`;
   }
 
   /* ---------- Trésors ---------- */
@@ -1179,25 +1179,25 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
       total += lieux.length; pris += lieux.filter((l) => done[l.id]).length;
       const rows = lieux.filter((l) => this.trFiltre === "tous" || !done[l.id]).map((l) => `<tr class="${done[l.id] ? "done" : ""}"><td><input type="checkbox" data-path="sites.${s.id}.tresorsPris.${l.id}" ${done[l.id] ? "checked" : ""}></td>
         <td><b>${esc(l.id)}. ${esc(l.nom)}</b>${pageTag(l)}</td><td>${esc(l.tresor)}</td></tr>`).join("");
-      return rows ? `<h3><a data-sel="site:${s.id}">${esc(s.nom)}</a> <span class="flc-hint">${lieux.filter((l) => done[l.id]).length}/${lieux.length} récupérés</span></h3><table class="flc-table"><tbody>${rows}</tbody></table>` : "";
+      return rows ? `<h3><a data-sel="site:${s.id}">${esc(s.nom)}</a> <span class="flcp-hint">${lieux.filter((l) => done[l.id]).length}/${lieux.length} récupérés</span></h3><table class="flcp-table"><tbody>${rows}</tbody></table>` : "";
     }).join("");
-    return `<div class="flc-scroll"><div class="flc-row"><label>Montrer</label><select data-tr-filtre><option value="restants"${this.trFiltre === "restants" ? " selected" : ""}>Les trésors encore en place</option><option value="tous"${this.trFiltre === "tous" ? " selected" : ""}>Tous les trésors</option></select>
-      <span class="flc-hint">${pris} récupérés sur ${total}. Cochez quand les PJ prennent un trésor. Les artefacts ont leur propre onglet.</span></div>${blocs || "<p class='flc-hint'>Rien à montrer.</p>"}</div>`;
+    return `<div class="flcp-scroll"><div class="flcp-row"><label>Montrer</label><select data-tr-filtre><option value="restants"${this.trFiltre === "restants" ? " selected" : ""}>Les trésors encore en place</option><option value="tous"${this.trFiltre === "tous" ? " selected" : ""}>Tous les trésors</option></select>
+      <span class="flcp-hint">${pris} récupérés sur ${total}. Cochez quand les PJ prennent un trésor. Les artefacts ont leur propre onglet.</span></div>${blocs || "<p class='flcp-hint'>Rien à montrer.</p>"}</div>`;
   }
 
   /* ---------- Points flous du livre ---------- */
   #contradictions(I, e) {
     const list = arr(I.c.contradictions);
-    if (!list.length) return `<div class="flc-scroll"><p class="flc-hint">Importez la dernière version du fichier de campagne.</p></div>`;
+    if (!list.length) return `<div class="flcp-scroll"><p class="flcp-hint">Importez la dernière version du fichier de campagne.</p></div>`;
     const bySite = {};
     for (const c of list) (bySite[c.site ?? "_"] ??= []).push(c);
     const order = [...I.sites.map((s) => s.id), "_"];
     const tranches = list.filter((c) => e.contradictions?.[c.id]?.choix != null).length;
-    return `<div class="flc-scroll"><p class="flc-hint">Les endroits où le livre se contredit ou reste flou, relevés pendant la vérification contre les PDF. Choisissez la version que vous gardez : votre choix s'affiche ensuite dans la fiche du site. ${tranches}/${list.length} tranchés.</p>
+    return `<div class="flcp-scroll"><p class="flcp-hint">Les endroits où le livre se contredit ou reste flou, relevés pendant la vérification contre les PDF. Choisissez la version que vous gardez : votre choix s'affiche ensuite dans la fiche du site. ${tranches}/${list.length} tranchés.</p>
       ${order.filter((k) => bySite[k]).map((k) => `<h3>${k === "_" ? "Toute la campagne" : `<a data-sel="site:${k}">${esc(siteName(I, k))}</a>`}</h3>${bySite[k].map((c) => {
         const st = e.contradictions?.[c.id] ?? {};
-        return `<div class="flc-card flc-ctr ${st.choix != null ? "done" : ""}"><b>${esc(c.sujet)}</b>
-          ${c.versions.map((v, i) => `<label class="flc-check"><input type="radio" name="ctr-${c.id}" value="${i}" data-path="contradictions.${c.id}.choix" ${String(st.choix) === String(i) ? "checked" : ""}> <span>${esc(v.texte)} ${v.p ? `<span class="flc-page">${v.l === "GMJ" ? "Guide MJ" : "Corbeau"} p.&nbsp;${esc(v.p)}</span>` : ""}</span></label>`).join("")}
+        return `<div class="flcp-card flcp-ctr ${st.choix != null ? "done" : ""}"><b>${esc(c.sujet)}</b>
+          ${c.versions.map((v, i) => `<label class="flcp-check"><input type="radio" name="ctr-${c.id}" value="${i}" data-path="contradictions.${c.id}.choix" ${String(st.choix) === String(i) ? "checked" : ""}> <span>${esc(v.texte)} ${v.p ? `<span class="flcp-page">${v.l === "GMJ" ? "Guide MJ" : "Corbeau"} p.&nbsp;${esc(v.p)}</span>` : ""}</span></label>`).join("")}
           <input type="text" placeholder="Votre décision ou note…" value="${esc(st.note ?? "")}" data-path="contradictions.${c.id}.note"></div>`;
       }).join("")}`).join("")}</div>`;
   }
@@ -1234,15 +1234,15 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const place = (list, rx, ry) => list.forEach((n, i) => { const a = (i / Math.max(1, list.length)) * Math.PI * 2 - Math.PI / 2; n.x = cx + rx * Math.cos(a); n.y = cy + ry * Math.sin(a); });
     place(outer, W / 2 - 110, H / 2 - 50); place(inner, 170, 120);
     const pos = Object.fromEntries(shown.map((n) => [n.k, n]));
-    const lines = [...edges.values()].filter((x) => pos[x.a] && pos[x.b]).map((x) => `<line class="flc-edge ${x.kind}" data-a="${esc(x.a)}" data-b="${esc(x.b)}" x1="${pos[x.a].x}" y1="${pos[x.a].y}" x2="${pos[x.b].x}" y2="${pos[x.b].y}"/>`).join("");
-    const dots = shown.map((n) => `<g class="flc-node ${n.vie === "mort" ? "dead" : ""}" data-node="${esc(n.k)}" transform="translate(${n.x},${n.y})">
+    const lines = [...edges.values()].filter((x) => pos[x.a] && pos[x.b]).map((x) => `<line class="flcp-edge ${x.kind}" data-a="${esc(x.a)}" data-b="${esc(x.b)}" x1="${pos[x.a].x}" y1="${pos[x.a].y}" x2="${pos[x.b].x}" y2="${pos[x.b].y}"/>`).join("");
+    const dots = shown.map((n) => `<g class="flcp-node ${n.vie === "mort" ? "dead" : ""}" data-node="${esc(n.k)}" transform="translate(${n.x},${n.y})">
       <circle r="${n.majeur ? 9 : 6}" class="att-${n.att}"/><text y="${n.majeur ? -14 : -10}" text-anchor="middle">${esc(n.nom.replace(/\s*\(.*\)$/, "").slice(0, 28))}</text></g>`).join("");
     const opts = `<option value="">Acteurs majeurs (toute la campagne)</option>` + I.sites.map((x) => `<option value="${x.id}"${site === x.id ? " selected" : ""}>${esc(x.nom)}</option>`).join("");
-    return `<div class="flc-scroll">
-      <div class="flc-row"><label>Montrer</label><select data-rel-site>${opts}</select>
-        <span class="flc-legend"><i class="l allie"></i> alliés <i class="l ennemi"></i> ennemis <i class="l mixte"></i> les deux</span></div>
-      <p class="flc-hint">D'après le livre (champs alliés/ennemis des fiches). La couleur du point = leur attitude envers les PJ dans votre partie. Survolez pour isoler ses liens, cliquez pour ouvrir sa fiche.</p>
-      <svg class="flc-graph" viewBox="0 0 ${W} ${H}">${lines}${dots}</svg></div>`;
+    return `<div class="flcp-scroll">
+      <div class="flcp-row"><label>Montrer</label><select data-rel-site>${opts}</select>
+        <span class="flcp-legend"><i class="l allie"></i> alliés <i class="l ennemi"></i> ennemis <i class="l mixte"></i> les deux</span></div>
+      <p class="flcp-hint">D'après le livre (champs alliés/ennemis des fiches). La couleur du point = leur attitude envers les PJ dans votre partie. Survolez pour isoler ses liens, cliquez pour ouvrir sa fiche.</p>
+      <svg class="flcp-graph" viewBox="0 0 ${W} ${H}">${lines}${dots}</svg></div>`;
   }
 
   /* ---------- Vers Vond : assaut et fins ---------- */
@@ -1254,10 +1254,10 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const vivant = (id) => { const w = etatDe(id); return !w || !["mort", "captif", "disparu"].includes(w.vie); };
     const defOn = (x, i) => st.def?.[i] ?? (x.acteur ? vivant(x.acteur) && etatDe(x.acteur)?.relation !== "allie" : true);
     const attOn = (x, i) => st.att?.[i] ?? (x.acteur ? (etatDe(x.acteur)?.relation === "allie" && vivant(x.acteur)) : false);
-    const badge = (id) => { const w = etatDe(id); if (!w) return ""; return `<span class="flc-att ${w.relation}">${lab(ATTITUDES, w.relation)}</span>${w.vie !== "vivant" ? ` <span class="flc-tag">${lab(VIE, w.vie)}</span>` : ""}`; };
+    const badge = (id) => { const w = etatDe(id); if (!w) return ""; return `<span class="flcp-att ${w.relation}">${lab(ATTITUDES, w.relation)}</span>${w.vie !== "vivant" ? ` <span class="flcp-tag">${lab(VIE, w.vie)}</span>` : ""}`; };
     const row = (side, x, i, on) => `<tr class="${on ? "" : "off"}"><td><input type="checkbox" data-path="assaut.${side}.${i}" ${on ? "checked" : ""}></td>
-      <td><b>${x.acteur && maj(x.acteur) ? `<a data-sel="majeur:${x.acteur}">${esc(x.qui)}</a>` : esc(x.qui)}</b>${x.condition ? `<br><span class="flc-hint">${esc(x.condition)}</span>` : ""}</td>
-      <td>${x.acteur ? badge(x.acteur) : ""}</td><td class="flc-bonus">${x.bonus > 0 ? "+" : ""}${x.bonus ?? ""}</td><td class="flc-hint flc-nowrap">${x.page ? `p. ${x.page}` : ""}</td></tr>`;
+      <td><b>${x.acteur && maj(x.acteur) ? `<a data-sel="majeur:${x.acteur}">${esc(x.qui)}</a>` : esc(x.qui)}</b>${x.condition ? `<br><span class="flcp-hint">${esc(x.condition)}</span>` : ""}</td>
+      <td>${x.acteur ? badge(x.acteur) : ""}</td><td class="flcp-bonus">${x.bonus > 0 ? "+" : ""}${x.bonus ?? ""}</td><td class="flcp-hint flcp-nowrap">${x.page ? `p. ${x.page}` : ""}</td></tr>`;
     const def = arr(A.defense), att = arr(A.attaque);
     const totDef = (A.defense_base ?? 0) + def.reduce((t, x, i) => t + (defOn(x, i) ? Number(x.bonus) || 0 : 0), 0);
     const totAtt = (A.attaque_base ?? 0) + att.reduce((t, x, i) => t + (attOn(x, i) ? Number(x.bonus) || 0 : 0), 0);
@@ -1265,27 +1265,27 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const touche = (f) => arr(f.acteurs).some((id) => { const w = etatDe(id); return w && (w.vie !== "vivant" || ["allie", "ennemi"].includes(w.relation)); });
     const cond = arr(I.campagne.conditions_confrontation_finale);
     const condDone = e.preparation.conditions ?? {};
-    return `<div class="flc-scroll flc-board">
-      ${cond.length ? `<div class="flc-card flc-wide"><h3>Conditions de la confrontation finale</h3>
-        ${cond.map((c, i) => `<label class="flc-check"><input type="checkbox" data-path="preparation.conditions.${i}" ${condDone[i] ? "checked" : ""}> ${esc(c)}</label>`).join("")}</div>` : ""}
-      ${A.defense || A.attaque ? `<div class="flc-card flc-wide"><h3>L'assaut de Vond</h3>
+    return `<div class="flcp-scroll flcp-board">
+      ${cond.length ? `<div class="flcp-card flcp-wide"><h3>Conditions de la confrontation finale</h3>
+        ${cond.map((c, i) => `<label class="flcp-check"><input type="checkbox" data-path="preparation.conditions.${i}" ${condDone[i] ? "checked" : ""}> ${esc(c)}</label>`).join("")}</div>` : ""}
+      ${A.defense || A.attaque ? `<div class="flcp-card flcp-wide"><h3>L'assaut de Vond</h3>
         ${A.regles ? `<p>${esc(A.regles)}</p>` : ""}
-        <p class="flc-hint">Cochez qui participe. Par défaut : les défenseurs encore en vie, et les attaquants que vous avez marqués « Allié des PJ ». Les bonus sont ceux du livre.</p>
-        <div class="flc-assaut">
-          <div><h4>Défense de Vond — total <b class="flc-total">${totDef}</b></h4>
-            <p class="flc-hint">Base : ${A.defense_base ?? "—"}</p>
-            <table class="flc-table"><tbody>${def.map((x, i) => row("def", x, i, defOn(x, i))).join("")}</tbody></table></div>
-          <div><h4>Attaque des alliés — total <b class="flc-total">${totAtt}</b></h4>
-            <p class="flc-hint">${A.attaque_base != null ? `Base : ${A.attaque_base}` : "Pas de base : la somme des forces rassemblées."}</p>
-            <table class="flc-table"><tbody>${att.map((x, i) => row("att", x, i, attOn(x, i))).join("")}</tbody></table></div>
+        <p class="flcp-hint">Cochez qui participe. Par défaut : les défenseurs encore en vie, et les attaquants que vous avez marqués « Allié des PJ ». Les bonus sont ceux du livre.</p>
+        <div class="flcp-assaut">
+          <div><h4>Défense de Vond — total <b class="flcp-total">${totDef}</b></h4>
+            <p class="flcp-hint">Base : ${A.defense_base ?? "—"}</p>
+            <table class="flcp-table"><tbody>${def.map((x, i) => row("def", x, i, defOn(x, i))).join("")}</tbody></table></div>
+          <div><h4>Attaque des alliés — total <b class="flcp-total">${totAtt}</b></h4>
+            <p class="flcp-hint">${A.attaque_base != null ? `Base : ${A.attaque_base}` : "Pas de base : la somme des forces rassemblées."}</p>
+            <table class="flcp-table"><tbody>${att.map((x, i) => row("att", x, i, attOn(x, i))).join("")}</tbody></table></div>
         </div>
         ${A.seuils_pertes ? `<p><b>Résultats :</b> ${esc(A.seuils_pertes)}</p>` : ""}
-      </div>` : `<div class="flc-card flc-wide"><p class="flc-hint">Le tableau de l'assaut n'est pas dans votre fichier de campagne : importez la dernière version.</p></div>`}
-      <div class="flc-card flc-wide"><h3>Les fins possibles (${fins.length})</h3>
-        <p class="flc-hint">Ce que le livre prévoit selon ce qui arrive à Vond. <span class="flc-touche-ex">Surlignées</span> : un personnage concerné a changé dans votre partie (mort, allié, ennemi…).</p>
-        ${fins.map((f, i) => `<div class="flc-fin ${touche(f) ? "touche" : ""} ${e.fins?.[i] ? "done" : ""}">
-          <label class="flc-check"><input type="checkbox" data-path="fins.${i}" ${e.fins?.[i] ? "checked" : ""}> <span><b>Si</b> ${esc(f.si)}<br><b>Alors</b> ${esc(f.alors)}</span></label>
-          ${arr(f.acteurs).length ? `<p class="flc-fin-who">${arr(f.acteurs).map((id) => maj(id) ? `<a data-sel="majeur:${id}">${esc(maj(id).nom.replace(/\s*\(.*\)$/, ""))}</a> ${badge(id)}` : esc(id)).join(" · ")}</p>` : ""}
+      </div>` : `<div class="flcp-card flcp-wide"><p class="flcp-hint">Le tableau de l'assaut n'est pas dans votre fichier de campagne : importez la dernière version.</p></div>`}
+      <div class="flcp-card flcp-wide"><h3>Les fins possibles (${fins.length})</h3>
+        <p class="flcp-hint">Ce que le livre prévoit selon ce qui arrive à Vond. <span class="flcp-touche-ex">Surlignées</span> : un personnage concerné a changé dans votre partie (mort, allié, ennemi…).</p>
+        ${fins.map((f, i) => `<div class="flcp-fin ${touche(f) ? "touche" : ""} ${e.fins?.[i] ? "done" : ""}">
+          <label class="flcp-check"><input type="checkbox" data-path="fins.${i}" ${e.fins?.[i] ? "checked" : ""}> <span><b>Si</b> ${esc(f.si)}<br><b>Alors</b> ${esc(f.alors)}</span></label>
+          ${arr(f.acteurs).length ? `<p class="flcp-fin-who">${arr(f.acteurs).map((id) => maj(id) ? `<a data-sel="majeur:${id}">${esc(maj(id).nom.replace(/\s*\(.*\)$/, ""))}</a> ${badge(id)}` : esc(id)).join(" · ")}</p>` : ""}
         </div>`).join("")}
       </div></div>`;
   }
@@ -1298,7 +1298,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     if (!v?.consequences) return;
     const choix = await foundry.applications.api.DialogV2.wait({
       window: { title: `Ensuite — ${v.titre}` },
-      content: `<div class="flc-dlg"><p class="flc-hint">D'après le livre (${esc(s.nom)}) :</p><p>${esc(v.consequences)}</p></div>`,
+      content: `<div class="flcp-dlg"><p class="flcp-hint">D'après le livre (${esc(s.nom)}) :</p><p>${esc(v.consequences)}</p></div>`,
       buttons: [{ action: "date", label: "Mettre au calendrier", icon: "fa-solid fa-calendar-plus" }, { action: "clock", label: "Créer une horloge", icon: "fa-solid fa-clock" }, { action: "close", label: "Fermer", default: true }],
       rejectClose: false
     });
@@ -1322,8 +1322,8 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const quoi = lab([...VIE, ...ATTITUDES], value).toLowerCase();
     const res = await foundry.applications.api.DialogV2.wait({
       window: { title: `${who.nom} : ${quoi}` },
-      content: `<div class="flc-dlg"><p class="flc-hint">Le livre parle de ${esc(who.nom)} ici. Vérifiez ce qui change dans votre partie ; cochez ce que vous voulez mettre au calendrier.</p>
-        ${list.slice(0, 14).map((m, i) => `<label class="flc-check"><input type="checkbox" name="m${i}"> <span><b>${esc(m.type)}</b> — ${esc(m.lieu)} : ${esc(m.titre)}${m.texte ? `<br><span class="flc-hint">${esc(m.texte)}</span>` : ""}</span></label>`).join("")}</div>`,
+      content: `<div class="flcp-dlg"><p class="flcp-hint">Le livre parle de ${esc(who.nom)} ici. Vérifiez ce qui change dans votre partie ; cochez ce que vous voulez mettre au calendrier.</p>
+        ${list.slice(0, 14).map((m, i) => `<label class="flcp-check"><input type="checkbox" name="m${i}"> <span><b>${esc(m.type)}</b> — ${esc(m.lieu)} : ${esc(m.titre)}${m.texte ? `<br><span class="flcp-hint">${esc(m.texte)}</span>` : ""}</span></label>`).join("")}</div>`,
       buttons: [{ action: "date", label: "Mettre les cochés au calendrier", icon: "fa-solid fa-calendar-plus", callback: (_e, b) => list.filter((_, i) => b.form.elements[`m${i}`]?.checked) }, { action: "close", label: "Fermer", default: true }],
       rejectClose: false, position: { width: 560 }
     });
@@ -1349,9 +1349,9 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
       const vrai = r.vraie === true ? "vraie" : r.vraie === false ? "fausse" : "ni confirmée ni démentie par le livre";
       const choix = await foundry.applications.api.DialogV2.wait({
         window: { title: "Une rumeur circule…" },
-        content: `<div class="flc-dlg"><p class="flc-rumeur-txt">« ${esc(r.texte)} »</p>
-          <p class="flc-hint">Rumeur ${s.id === s0.id ? "d'ici" : `venue de ${esc(s.nom)}`} · pour le MJ : ${vrai}${r.menant_a ? ` · mène vers ${esc(I.siteById[r.menant_a]?.nom ?? personName(I, r.menant_a))}` : ""}${r.note ? ` · ${esc(r.note)}` : ""}</p>
-          <p class="flc-hint">Encore ${pool.length - 1} rumeur(s) non dite(s) ici et aux alentours.</p></div>`,
+        content: `<div class="flcp-dlg"><p class="flcp-rumeur-txt">« ${esc(r.texte)} »</p>
+          <p class="flcp-hint">Rumeur ${s.id === s0.id ? "d'ici" : `venue de ${esc(s.nom)}`} · pour le MJ : ${vrai}${r.menant_a ? ` · mène vers ${esc(I.siteById[r.menant_a]?.nom ?? personName(I, r.menant_a))}` : ""}${r.note ? ` · ${esc(r.note)}` : ""}</p>
+          <p class="flcp-hint">Encore ${pool.length - 1} rumeur(s) non dite(s) ici et aux alentours.</p></div>`,
         buttons: [{ action: "dite", label: "Dite aux joueurs", icon: "fa-solid fa-check", default: true }, { action: "autre", label: "Une autre", icon: "fa-solid fa-dice" }, { action: "close", label: "Fermer" }],
         rejectClose: false
       });
@@ -1364,7 +1364,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
   async #chronique() {
     const I = index(), e = current();
     const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: "Publier la chronique" },
-      content: `<p>Créer ou mettre à jour le journal <b>« Chronique de campagne »</b>, visible par tous les joueurs ?</p><p class="flc-hint">Il contiendra : vos textes « pour les joueurs », les noms des personnes déjà rencontrées, les lieux visités et les titres des légendes entendues. Aucun secret, aucune note privée.</p>` });
+      content: `<p>Créer ou mettre à jour le journal <b>« Chronique de campagne »</b>, visible par tous les joueurs ?</p><p class="flcp-hint">Il contiendra : vos textes « pour les joueurs », les noms des personnes déjà rencontrées, les lieux visités et les titres des légendes entendues. Aucun secret, aucune note privée.</p>` });
     if (!ok) return;
     const li = (x) => `<li>${esc(x)}</li>`;
     const sessions = e.sessions.filter((x) => x.resumeJoueurs?.trim()).map((x) => `<h2>Session ${x.numero}${x.titre ? ` — ${esc(x.titre)}` : ""}</h2>${x.dateLabel ? `<p><em>${esc(x.dateLabel)}</em></p>` : ""}${esc(x.resumeJoueurs).split(/\n+/).map((p) => `<p>${p}</p>`).join("")}`).join("");
@@ -1380,8 +1380,10 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
     const OBS = CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER;
     let j = game.journal.find((x) => x.getFlag(MOD, "chronique"));
     if (j) {
-      await j.deleteEmbeddedDocuments("JournalEntryPage", j.pages.map((p) => p.id));
-      await j.createEmbeddedDocuments("JournalEntryPage", pages);
+      // seulement nos quatre pages : celles que vous avez ajoutées au journal restent
+      const trouver = (n) => j.pages.find((p) => p.name === n);
+      await j.updateEmbeddedDocuments("JournalEntryPage", pages.filter((p) => trouver(p.name)).map((p) => ({ _id: trouver(p.name).id, "text.content": p.text.content })));
+      const neuves = pages.filter((p) => !trouver(p.name)); if (neuves.length) await j.createEmbeddedDocuments("JournalEntryPage", neuves);
     } else j = await JournalEntry.create({ name: "Chronique de campagne", ownership: { default: OBS }, flags: { [MOD]: { chronique: true } }, pages });
     ui.notifications.info("Chronique publiée : les joueurs la trouvent dans leurs journaux.");
     j.sheet.render(true);
@@ -1500,12 +1502,13 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
         const auto = [gens.length ? `Rencontrés : ${gens.join(", ")}` : "", lieux.length ? `Lieux visités : ${lieux.join(", ")}` : "", leg.length ? `Légendes racontées : ${leg.join(", ")}` : "",
           secrets ? `${secrets} secret(s) découvert(s)` : "", verites ? `${verites} mensonge(s) percé(s) à jour` : ""].filter(Boolean);
         const res = await foundry.applications.api.DialogV2.prompt({ window: { title: `Clore la session ${e.sessions.length + 1}` }, position: { width: 560 },
-          content: `<div class="flc-dlg">
-            ${auto.length ? `<p class="flc-hint">Le module a noté pendant cette séance :</p><ul>${auto.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="flc-hint">Rien de coché pendant la séance (rencontres, lieux, légendes, secrets).</p>`}
+          content: `<div class="flcp-dlg">
+            ${auto.length ? `<p class="flcp-hint">Le module a noté pendant cette séance :</p><ul>${auto.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="flcp-hint">Rien de coché pendant la séance (rencontres, lieux, légendes, secrets).</p>`}
             <label>Titre <input type="text" name="t" placeholder="ex. L'arrivée aux Fossés" style="width:100%"></label>
             <label>Ce qui s'est passé — pour vous <textarea name="r" rows="3" style="width:100%"></textarea></label>
-            <label>Le récit — pour les joueurs (chronique) <textarea name="j" rows="3" style="width:100%"></textarea></label></div>`,
-          ok: { label: "Clore et inscrire au journal", callback: (_e, b) => ({ t: b.form.elements.t.value, r: b.form.elements.r.value, j: b.form.elements.j.value }) }, rejectClose: false });
+            <label>Le récit — pour les joueurs (chronique) <textarea name="j" rows="3" style="width:100%"></textarea></label>
+            ${globalThis.FLExperience?.finDeSession ? `<label class="flcp-check"><input type="checkbox" name="x" checked> Faire ensuite le bilan des EXP (L'Expérience)</label>` : ""}</div>`,
+          ok: { label: "Clore et inscrire au journal", callback: (_e, b) => ({ t: b.form.elements.t.value, r: b.form.elements.r.value, j: b.form.elements.j.value, x: !!b.form.elements.x?.checked }) }, rejectClose: false });
         if (!res) return;
         const prep = Object.entries(e.preparation).filter(([k, v]) => typeof v === "string" && v.trim()).map(([k, v]) => `${k} : ${v}`).join("\n");
         e.sessions.push({ id: uid(), numero: e.sessions.length + 1, titre: res.t, jour: t.day, dateLabel: t.label, lieu: siteName(I, e.groupe.site),
@@ -1515,6 +1518,7 @@ class CampagneApp extends foundry.applications.api.ApplicationV2 {
         e.preparation = conditions ? { conditions } : {};
         saveEtat(e); this.render();
         ui.notifications.info("Session inscrite au journal. Pensez à « Publier la chronique » pour les joueurs.");
+        if (res.x) globalThis.FLExperience?.finDeSession?.();
         return;
       }
     }

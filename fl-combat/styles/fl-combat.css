@@ -1,44 +1,44 @@
 /* Forbidden Lands – Combat automatisé : même style que la fiche (papier, encre, IM Fell) */
-.flc-card { font-family: "IM Fell DW Pica", Georgia, serif; font-size: 14px; line-height: 1.3; color: #222020; }
-.flc-card p { margin: 3px 0; }
-.flc-title { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", serif; font-size: 15px; border-bottom: 1px solid #d8d2c8; padding-bottom: 3px; }
-.flc-type { display: block; font-family: "IM Fell DW Pica", serif; font-style: italic; font-size: 12px; color: #7a7470; }
-.flc-wait { color: #7a7470; font-style: italic; }
-.flc-miss { color: #4a6a3a; font-weight: bold; }
-.flc-done { color: #a00404; }
-.flc-hint { font-size: 11px; color: #7a7470; font-style: italic; }
-.flc-card button { font-family: "IM Fell DW Pica", serif; margin: 3px 0; }
-.flc-apply { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
-.flc-apply input { width: 48px; flex: none; text-align: center; }
-.flc-apply select { flex: none; width: auto; }
-.flc-apply button { flex: 1; }
-.flc-broken { border-left: 3px solid #a00404; padding-left: 6px; }
+.flcb-card { font-family: "IM Fell DW Pica", Georgia, serif; font-size: 14px; line-height: 1.3; color: #222020; }
+.flcb-card p { margin: 3px 0; }
+.flcb-title { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", serif; font-size: 15px; border-bottom: 1px solid #d8d2c8; padding-bottom: 3px; }
+.flcb-type { display: block; font-family: "IM Fell DW Pica", serif; font-style: italic; font-size: 12px; color: #7a7470; }
+.flcb-wait { color: #7a7470; font-style: italic; }
+.flcb-miss { color: #4a6a3a; font-weight: bold; }
+.flcb-done { color: #a00404; }
+.flcb-hint { font-size: 11px; color: #7a7470; font-style: italic; }
+.flcb-card button { font-family: "IM Fell DW Pica", serif; margin: 3px 0; }
+.flcb-apply { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
+.flcb-apply input { width: 48px; flex: none; text-align: center; }
+.flcb-apply select { flex: none; width: auto; }
+.flcb-apply button { flex: 1; }
+.flcb-broken { border-left: 3px solid #a00404; padding-left: 6px; }
 
 /* fenêtre de défense */
 .fl-combat-defense .window-content p { margin: 4px 0; }
-.fl-combat-defense .flc-count { color: #a00404; font-weight: bold; }
+.fl-combat-defense .flcb-count { color: #a00404; font-weight: bold; }
 .fl-combat-defense .form-footer, .fl-combat-defense footer { flex-direction: column; gap: 4px; }
 
 /* actions restantes dans le suivi de combat */
-.flc-pips { display: inline-flex; gap: 2px; margin-left: 6px; cursor: default; vertical-align: middle; }
-.flc-pips b { font-size: 10px; line-height: 14px; width: 14px; text-align: center; border: 1px solid currentColor; border-radius: 3px; opacity: 0.95; }
-.flc-pips b.used { opacity: 0.25; text-decoration: line-through; }
+.flcb-pips { display: inline-flex; gap: 2px; margin-left: 6px; cursor: default; vertical-align: middle; }
+.flcb-pips b { font-size: 10px; line-height: 14px; width: 14px; text-align: center; border: 1px solid currentColor; border-radius: 3px; opacity: 0.95; }
+.flcb-pips b.used { opacity: 0.25; text-decoration: line-through; }
 
 /* 2.0 : carte d'attaque lisible d'un coup d'œil */
-.flc-attack .flc-head { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", serif; font-size: 15px; border-bottom: 1px solid #d8d2c8; padding-bottom: 3px; }
-.flc-attack .flc-head i { font-size: 11px; color: #a00404; margin: 0 3px; }
-.flc-verdict { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", serif; font-size: 18px; text-align: center; margin: 6px 0 4px !important; padding: 4px; border-radius: 3px; }
-.flc-verdict.hit { background: #a00404; color: #fff; }
-.flc-verdict.miss { background: #e6e1d6; color: #3d5a2e; }
-.flc-verdict.wait { color: #7a7470; font-style: italic; font-size: 15px; }
-.flc-steps { list-style: none; margin: 2px 0 4px; padding: 0; }
-.flc-step { display: grid; grid-template-columns: 16px 62px 1fr; gap: 4px; align-items: center; font-size: 13px; padding: 1px 0; }
-.flc-step i { font-size: 11px; text-align: center; }
-.flc-step.ok i { color: #3d5a2e; } .flc-step.wait i { color: #b07a00; } .flc-step.skip { opacity: .55; }
-.flc-step span { font-family: "IM Fell DW Pica SC", serif; }
-.flc-step em { font-style: normal; }
-.flc-d { display: inline-block; min-width: 15px; padding: 0 2px; margin-right: 2px; text-align: center; font-size: 11px; border: 1px solid #b9b2a6; border-radius: 3px; background: #f4f1ea; }
-.flc-d.six { background: #a00404; color: #fff; border-color: #a00404; }
-.flc-d.one { background: #222; color: #fff; }
-.flc-d.art { background: #6b4b8a; color: #fff; }
-.flc-fix summary { font-size: 11px; color: #7a7470; cursor: pointer; }
+.flcb-attack .flcb-head { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", serif; font-size: 15px; border-bottom: 1px solid #d8d2c8; padding-bottom: 3px; }
+.flcb-attack .flcb-head i { font-size: 11px; color: #a00404; margin: 0 3px; }
+.flcb-verdict { font-family: "IM Fell DW Pica SC", "IM Fell DW Pica", serif; font-size: 18px; text-align: center; margin: 6px 0 4px !important; padding: 4px; border-radius: 3px; }
+.flcb-verdict.hit { background: #a00404; color: #fff; }
+.flcb-verdict.miss { background: #e6e1d6; color: #3d5a2e; }
+.flcb-verdict.wait { color: #7a7470; font-style: italic; font-size: 15px; }
+.flcb-steps { list-style: none; margin: 2px 0 4px; padding: 0; }
+.flcb-step { display: grid; grid-template-columns: 16px 62px 1fr; gap: 4px; align-items: center; font-size: 13px; padding: 1px 0; }
+.flcb-step i { font-size: 11px; text-align: center; }
+.flcb-step.ok i { color: #3d5a2e; } .flcb-step.wait i { color: #b07a00; } .flcb-step.skip { opacity: .55; }
+.flcb-step span { font-family: "IM Fell DW Pica SC", serif; }
+.flcb-step em { font-style: normal; }
+.flcb-d { display: inline-block; min-width: 15px; padding: 0 2px; margin-right: 2px; text-align: center; font-size: 11px; border: 1px solid #b9b2a6; border-radius: 3px; background: #f4f1ea; }
+.flcb-d.six { background: #a00404; color: #fff; border-color: #a00404; }
+.flcb-d.one { background: #222; color: #fff; }
+.flcb-d.art { background: #6b4b8a; color: #fff; }
+.flcb-fix summary { font-size: 11px; color: #7a7470; cursor: pointer; }

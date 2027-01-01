@@ -1,7 +1,7 @@
 {
   "id": "fl-rencontres",
   "title": "Forbidden Lands – Exploration et rencontres",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "À chaque hexagone, un clic pour savoir ce que le groupe y trouve : un lieu, des gens, un monstre, une scène toute prête. Neuf terrains, scènes à lire aux joueurs ou à mettre en journal, fiches ouvertes d'un clic. Le contenu s'installe avec un module privé (aucun texte des livres ici).",
   "authors": [{ "name": "DAC 3D" }],
   "compatibility": { "minimum": "13", "verified": "14" },

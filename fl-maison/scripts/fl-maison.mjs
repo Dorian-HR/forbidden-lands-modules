@@ -1,9 +1,9 @@
 // Forbidden Lands – La Maison
 // Un onglet « Maison » dans la barre de gauche, qui regroupe les boutons de tous les modules maison installés.
+import { lancer, controler } from "./controle.mjs";
 const MOD = "fl-maison";
 const actif = (id) => !!game.modules.get(id)?.active;
 
-/** [module, nom, icône, action, MJ seulement] — un bouton n'apparaît que si son module est activé. */
 /** Recentre les tuiles sur le centre de la case (hexagone ou carré) la plus proche : les sélectionnées, sinon toutes. */
 async function centrerTuiles() {
   if (!canvas?.scene) return ui.notifications.warn("Aucune scène affichée.");
@@ -46,6 +46,7 @@ const OUTILS = [
   ["fl-danger", "Le Danger", "fa-solid fa-skull-crossbones", () => globalThis.FLDanger?.open?.(), true, "Alt+D", "Pour le MJ"],
   ["fl-encyclopedie", "Encyclopédie du MJ", "fa-solid fa-book-skull", () => game.packs.get("fl-encyclopedie.encyclopedie")?.render(true), true, null, "Pour le MJ"],
   [null, "Centrer les tuiles", "fa-solid fa-crosshairs", () => centrerTuiles(), true, null, "Pour le MJ"],
+  [null, "Contrôle des modules", "fa-solid fa-stethoscope", () => controler(), true, null, "Pour le MJ"],
   [null, "Réglages des modules", "fa-solid fa-gears", () => (game.settings.sheet ?? new foundry.applications.settings.SettingsConfig()).render(true), true, null, "Pour le MJ"]
 ];
 /** Le journal du scénario de Cornechamps : l'ouvre s'il est installé, sinon propose de l'installer. */
@@ -71,7 +72,7 @@ function liste() {
     if (id?.endsWith("-prive") && !game.modules.get(id)) return null; // module personnel : on ne le montre pas s'il n'est pas installé
     const on = !id || actif(id), installe = !id || !!game.modules.get(id);
     return { i, on, installe, icon, nom, touche, rubrique, title: on ? title : `${title} (${installe ? "module non activé" : "module non installé"})`,
-      run: () => on ? action() : ui.notifications.warn(game.modules.get(id) ? `« ${game.modules.get(id).title} » n'est pas activé : Paramètres › Gérer les modules.` : `Le module ${id} n'est pas installé.`) };
+      run: () => on ? lancer(nom, id, action) : ui.notifications.warn(game.modules.get(id) ? `« ${game.modules.get(id).title} » n'est pas activé : Paramètres › Gérer les modules.` : `Le module ${id} n'est pas installé.`) };
   }).filter(Boolean);
 }
 
@@ -79,7 +80,7 @@ function liste() {
 class Maison extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = { id: "fl-maison-fenetre", classes: ["fl-maison-fenetre"], window: { title: "La Maison (Alt+H)", icon: "fa-solid fa-house" }, position: { width: 320, height: "auto" } };
   async _renderHTML() {
-    const el = document.createElement("div"); el.className = `flmz-liste ${longue() ? "flmz-large" : ""}`;
+    const el = document.createElement("div"); el.className = `flmz-liste ${colonnes() > 1 ? "flmz-large" : ""}`; el.style.setProperty("--flmz-colonnes", colonnes());
     let rubrique = null;
     for (const o of liste().filter((o) => o.installe)) {
       if (o.rubrique !== rubrique) {
@@ -96,11 +97,11 @@ class Maison extends foundry.applications.api.ApplicationV2 {
   }
   _replaceHTML(result, content) { content.replaceChildren(result); }
 }
-/** Beaucoup de modules : la fenêtre passe sur deux colonnes pour tenir à l'écran. */
-const longue = () => liste().filter((o) => o.installe).length > 18;
+/** Beaucoup de modules : la fenêtre passe sur deux ou trois colonnes pour tenir à l'écran sans défiler. */
+const colonnes = () => { const n = liste().filter((o) => o.installe).length; return n > 24 && window.innerWidth >= 1000 ? 3 : n > 14 ? 2 : 1; };
 let fenetre = null;
-const ouvrir = () => { fenetre ??= new Maison({ position: { width: longue() ? 620 : 320, height: "auto" } }); fenetre.rendered ? fenetre.close() : fenetre.render(true); };
-globalThis.FLMaison = { open: ouvrir };
+const ouvrir = () => { if (fenetre?.rendered) return fenetre.close(); fenetre = new Maison({ position: { width: [320, 320, 620, 900][colonnes()], height: "auto" } }); return fenetre.render({ force: true }); };
+globalThis.FLMaison = { open: ouvrir, controler };
 
 Hooks.on("getSceneControlButtons", (controls) => {
   const tools = {

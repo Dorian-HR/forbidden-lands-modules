@@ -15,8 +15,26 @@
 .fl-maison-fenetre .flmz-touche { flex: 0 0 auto; font-family: inherit; font-size: 11px; color: #706a60; background: rgba(0, 0, 0, .06);
   border: 1px solid rgba(0, 0, 0, .15); border-radius: 3px; padding: 0 4px; box-shadow: none; }
 
-/* Liste longue : deux colonnes, et une barre de défilement si l'écran est vraiment petit. */
+/* Liste longue : deux ou trois colonnes, et une barre de défilement si l'écran est vraiment petit. */
 .fl-maison-fenetre .flmz-liste { max-height: calc(100vh - 90px); overflow-y: auto; }
-.fl-maison-fenetre .flmz-liste.flmz-large { display: block; columns: 2; column-gap: 14px; }
+.fl-maison-fenetre .flmz-liste.flmz-large { display: block; columns: var(--flmz-colonnes, 2); column-gap: 14px; }
 .fl-maison-fenetre .flmz-large button { width: 100%; margin: 0 0 3px; break-inside: avoid; }
 .fl-maison-fenetre .flmz-large .flmz-rubrique { break-after: avoid; }
+
+/* Contrôle des modules */
+.fl-maison-controle .flmz-controle { height: 100%; overflow-y: auto; padding: 4px 6px 10px; font-family: "IM Fell English", "IM Fell Great Primer", Georgia, serif; font-size: 15px; }
+.fl-maison-controle .flmz-bilan { font-size: 17px; text-align: center; margin: 6px 0 8px; }
+.fl-maison-controle .flmz-aide { font-style: italic; color: #706a60; margin: 6px 0; }
+.fl-maison-controle .flmz-aide b { font-weight: normal; font-style: normal; color: #a00404; }
+.fl-maison-controle .flmz-actes { display: flex; gap: 6px; }
+.fl-maison-controle .flmz-actes button { flex: 1; gap: 6px; font-family: "IM Fell DW Pica SC", "IM Fell English", serif; }
+.fl-maison-controle .flmz-actes i { color: #a00404; }
+.fl-maison-controle .flmz-table { width: 100%; border-collapse: collapse; margin: 8px 0; background: none; border: 0; }
+.fl-maison-controle .flmz-table th { background: #a00404; color: #fff; text-align: left; font-weight: normal; padding: 3px 8px; font-family: "IM Fell DW Pica SC", serif; }
+.fl-maison-controle .flmz-table td { padding: 3px 8px; border-bottom: 1px solid rgba(0, 0, 0, .12); }
+.fl-maison-controle .flmz-table td:nth-child(2) { width: 70px; } .fl-maison-controle .flmz-table td:nth-child(3) { width: 240px; }
+.fl-maison-controle .flmz-table i { width: 18px; text-align: center; color: #706a60; }
+.fl-maison-controle .flmz-off td, .fl-maison-controle .flmz-vide td { color: #706a60; }
+.fl-maison-controle :is(.flmz-neuf, .flmz-ko) td:last-child, .fl-maison-controle :is(.flmz-neuf, .flmz-ko) i { color: #a00404; }
+.fl-maison-controle .flmz-erreurs { margin: 4px 0 0 18px; padding: 0; } .fl-maison-controle .flmz-erreurs li { margin: 3px 0; user-select: text; }
+.fl-maison-controle .flmz-erreurs b { font-weight: normal; color: #a00404; }

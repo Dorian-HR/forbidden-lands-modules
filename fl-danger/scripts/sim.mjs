@@ -14,10 +14,12 @@ function attaquePJ(a, cible) {
   let r1 = lancer(base), r2 = lancer(comp), r3 = lancer(eq);
   let s = r1.s + r2.s + r3.s;
   if (!s && !a.pnj) {
-    // Le PJ pousse son jet : on relance ce qui n'est ni 6 ni 1 (dés de base) ; chaque 1 des dés de base coûte 1 point de l'attribut.
-    const rb = lancer(base - r1.s - r1.u), rc = lancer(comp - r2.s), re = lancer(eq - r3.s);
+    // Le PJ met le paquet (Manuel du joueur p. 44-45) : on relance ce qui n'est ni 6 ni 1, sauf les 1 des dés de compétence, qui se relancent.
+    // Chaque 1 des dés de base coûte 1 point de l'attribut, chaque 1 des dés d'arme use l'arme d'un cran.
+    const rb = lancer(base - r1.s - r1.u), rc = lancer(comp - r2.s), re = lancer(eq - r3.s - r3.u);
     s = rb.s + rc.s + re.s;
     a[attr] -= r1.u + rb.u;
+    if (r3.u + re.u) a.arme = { ...a.arme, bonus: Math.max(0, eq - r3.u - re.u) };
   }
   return s;
 }

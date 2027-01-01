@@ -195,7 +195,7 @@
 .fl-compagnons .flk-table tr.done td, .fl-compagnons .flk-table tr.off td { opacity: .45; }
 .fl-compagnons .flk-table tr.due td { color: var(--flk-accent); }
 .fl-compagnons .flk-table td .flk-hint { font-family: var(--flk-text); }
-.dead { opacity: .5; text-decoration: line-through; }
+.fl-compagnons .dead { opacity: .5; text-decoration: line-through; }
 .fl-compagnons .flk-table tr.dead td { opacity: .5; text-decoration: line-through; }
 
 /* ---------------------------------------------------------------- étiquettes */

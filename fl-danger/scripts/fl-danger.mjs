@@ -38,14 +38,17 @@ function profilMonstre(a) {
 const profil = (a) => (a.type === "monster" ? profilMonstre(a) : profilPersonnage(a, { pnj: true }));
 const valide = (p) => p.F > 0 && (p.monstre ? p.attaques.length > 0 : true);
 
+/** Un garde engagé chez Le Marchand. Lu sans getFlag, que Foundry refuse quand ce module n'est pas activé. */
+const estGarde = (a) => !!a.flags?.["fl-marchand"]?.garde;
+
 /** Le groupe : membres de l'acteur « Groupe » et personnages des joueurs. */
 function groupe() {
   const membres = new Set(game.actors.filter((a) => a.type === "party").flatMap((p) => p.system?.members ?? []));
-  return game.actors.filter((a) => a.type === "character" && !a.getFlag?.("fl-marchand", "garde") && a.system?.subtype?.type !== "npc" && (membres.has(a.id) || a.hasPlayerOwner))
+  return game.actors.filter((a) => a.type === "character" && !estGarde(a) && a.system?.subtype?.type !== "npc" && (membres.has(a.id) || a.hasPlayerOwner))
     .sort((x, y) => x.name.localeCompare(y.name));
 }
 /** Les gardes du corps engagés (fl-marchand) peuvent se battre aux côtés du groupe. */
-const allies = () => game.actors.filter((a) => a.getFlag?.("fl-marchand", "garde"));
+const allies = () => game.actors.filter(estGarde);
 
 /* ------------------------------------------------------------------ catalogue des adversaires */
 let CATALOGUE = null;
@@ -53,7 +56,7 @@ async function catalogue(force = false) {
   if (CATALOGUE && !force) return CATALOGUE;
   const vus = new Map();
   const ajouter = (a, source, uuid) => {
-    if (!["monster", "character"].includes(a.type) || a.getFlag?.("fl-marchand", "garde") || a.hasPlayerOwner) return;
+    if (!["monster", "character"].includes(a.type) || estGarde(a) || a.hasPlayerOwner) return;
     if (a.type === "character" && a.system?.subtype?.type !== "npc" && source === "Monde") return; // dans le monde : seulement les vrais PNJ
     const p = profil(a); if (!valide(p)) return;
     const cle = norm(a.name); if (vus.has(cle)) return;
@@ -141,6 +144,19 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
     const pjs = groupe().filter((a) => !this.exclus.has(a.id)).map((a) => profilPersonnage(a));
     const al = allies().filter((a) => this.avec.has(a.id)).map((a) => ({ ...profilPersonnage(a), pnj: true }));
     return [...pjs, ...al];
+  }
+  /** Ouvre « Tester une rencontre » avec ces adversaires : une liste de noms possibles pour chacun (Exploration et rencontres). */
+  async preparer(adversaires) {
+    const cat = await catalogue(), absents = [];
+    this.rencontre = [];
+    for (const noms of adversaires) {
+      const l = [noms].flat().filter(Boolean), c = l.map(norm).map((n) => cat.find((x) => norm(x.nom) === n)).find(Boolean);
+      if (c) this.rencontre.push({ uuid: c.uuid, n: 1, actions: 1 }); else if (l.length) absents.push(l[0]);
+    }
+    this.tab = "tester"; this.q = ""; this.resultat = null;
+    if (absents.length) ui.notifications.warn(`Le Danger : pas de fiche de combat pour ${absents.join(", ")} dans ce monde ni dans vos compendiums.`);
+    await this.render({ force: true });
+    if (this.rencontre.length && this.#equipe().length) return this.#simuler();
   }
   #cleEquipe() { return JSON.stringify(this.#equipe().map((p) => [p.id, p.F, p.A, p.E, p.melee, p.tir, p.move, p.arme.bonus, p.arme.degats, p.parade, p.armure])); }
 
@@ -232,7 +248,7 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
   #aide() {
     return `<div class="fld-scroll fld-text"><h2>Comment ça marche</h2><div class="fld-board">
       <div class="fld-card"><h3>Le principe</h3><p>Forbidden Lands n'a pas de règle d'équilibrage des rencontres. Le module estime donc le danger en jouant, en une fraction de seconde, des centaines de combats entre votre groupe et les adversaires, avec les règles de base du Manuel :</p><ul>
-        <li>attaque : attribut actuel + compétence + bonus de l'arme, on ne garde que les 6 ; un PJ qui n'a rien pousse son jet (les 1 des dés de base lui coûtent un point) ;</li>
+        <li>attaque : attribut actuel + compétence + bonus de l'arme, on ne garde que les 6 ; un PJ qui n'a rien pousse son jet (chaque 1 des dés de base lui coûte un point, chaque 1 des dés d'arme use son arme) ;</li>
         <li>défense : l'action rapide sert à esquiver (Agilité + Mouvement) ou à parer (Force + Mêlée + arme qui pare ou bouclier, jamais contre un monstre) ;</li>
         <li>dégâts : ceux de l'arme + 1 par succès en plus ; l'armure se lance et chaque 6 retire 1 ; la peur des monstres touche l'Esprit, sans défense ni armure ;</li>
         <li>les monstres tirent une attaque au hasard sur leur table ; un monstre peut agir deux ou trois fois par round (Guide du MJ p. 75) ;</li>
@@ -315,7 +331,7 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
 }
 
 let app = null;
-function open() { if (!game.user.isGM) return ui.notifications.warn("Le Danger est réservé au MJ."); app ??= new DangerApp(); app.render({ force: true }); }
+function open(o) { if (!game.user.isGM) return ui.notifications.warn("Le Danger est réservé au MJ."); app ??= new DangerApp(); return Array.isArray(o?.adversaires) ? app.preparer(o.adversaires) : app.render({ force: true }); }
 Hooks.once("init", () => {
   game.keybindings.register(MOD, "open", { name: "Ouvrir Le Danger", editable: [{ key: "KeyD", modifiers: ["Alt"] }], restricted: true, onDown: () => { open(); return true; } });
 });

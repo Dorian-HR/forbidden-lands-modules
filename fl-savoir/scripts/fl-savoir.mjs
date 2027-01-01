@@ -15,11 +15,13 @@ async function dossier(nom) {
 }
 
 const nos = () => game.journal.filter((j) => j.getFlag?.(MOD, "cree"));
+/** Les pages que vous avez ajoutées dans nos journaux (nos pages sont marquées depuis la version 1.8). */
+const ajoutees = (j) => (j.pages.some((p) => p.getFlag?.(MOD, "page")) ? j.pages.filter((p) => !p.getFlag?.(MOD, "page")) : []);
 
 function journal(j, folder, sort) {
   const L = CONST.DOCUMENT_OWNERSHIP_LEVELS;
   return { name: j.nom, folder, sort, ownership: { default: j.joueurs ? L.OBSERVER : L.NONE }, flags: { [MOD]: { cree: true } },
-    pages: j.pages.map((p, i) => ({ name: p.name, type: "text", sort: (i + 1) * 100000, title: { show: false, level: 1 },
+    pages: j.pages.map((p, i) => ({ name: p.name, type: "text", sort: (i + 1) * 100000, title: { show: false, level: 1 }, flags: { [MOD]: { page: true } },
       text: { format: 1, content: `<div class="fls-page">${p.html}</div>` } })) };
 }
 
@@ -29,6 +31,7 @@ async function installer({ ouvrir = true } = {}) {
   if (D?.format !== "fl-savoir") return ui.notifications.error("Ce que savent les PJ : données introuvables.");
   const P = game.modules.get(PRIVE)?.active ? await lire(PRIVE, "legendes.json") : null;
   const anciens = nos().map((j) => j.id);
+  const gardees = new Map(nos().map((j) => [j.name, ajoutees(j).map((p) => p.toObject())]));
   if (anciens.length) await JournalEntry.deleteDocuments(anciens);
   const folder = await dossier(D.dossier);
   const liste = D.journaux.map((j) => structuredClone(j));
@@ -37,6 +40,7 @@ async function installer({ ouvrir = true } = {}) {
     liste.find((j) => !j.joueurs)?.pages.push(...P.pagesMJ);
   }
   const crees = await JournalEntry.createDocuments(liste.map((j, i) => journal(j, folder, (i + 1) * 1000)));
+  for (const j of crees) if (gardees.get(j.name)?.length) await j.createEmbeddedDocuments("JournalEntryPage", gardees.get(j.name));
   await game.settings.set(MOD, "installe", D.version);
   ui.notifications.info(`Ce que savent les PJ : ${crees.length} journaux installés dans le dossier « ${D.dossier} »${P ? ", avec les légendes du livre" : ""}.`);
   if (ouvrir) crees.find((j) => j.getFlag(MOD, "cree") && j.ownership.default === CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE)?.sheet?.render(true);
@@ -64,7 +68,7 @@ class Fenetre extends foundry.applications.api.ApplicationV2 {
       const b = document.createElement("button"); b.type = "button"; b.className = "fls-installer";
       b.innerHTML = `<i class="fa-solid fa-rotate"></i> ${visibles.length ? "Réinstaller / mettre à jour" : "Installer les journaux"}`;
       b.addEventListener("click", async () => {
-        if (visibles.length && !await confirmer("<p>Réinstaller les journaux ?</p><p>Ceux créés par une installation précédente seront remplacés : les notes que vous y avez ajoutées seront perdues.</p>")) return;
+        if (visibles.length && !await confirmer(`<p>Réinstaller les journaux ?</p><p>${visibles.some((j) => j.pages.some((p) => p.getFlag?.(MOD, "page"))) ? "Nos pages seront remplacées : ce que vous avez écrit dedans sera perdu, mais les pages que vous avez ajoutées restent." : "Ceux créés par une installation précédente seront remplacés : les notes et les pages que vous y avez ajoutées seront perdues."}</p>`)) return;
         await installer({ ouvrir: false }); this.render();
       });
       el.append(b);

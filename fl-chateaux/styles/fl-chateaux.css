@@ -5,87 +5,87 @@
    cadres encrés, polices IM Fell. Les ornements et polices viennent du système installé.
    ===================================================================================== */
 
-@font-face { font-family: "flc-swords"; src: url("../../../systems/forbidden-lands/fonts/swordlings.ttf"); }
-@font-face { font-family: "flc-skulls"; src: url("../../../systems/forbidden-lands/fonts/skullz.ttf"); }
+@font-face { font-family: "flch-swords"; src: url("../../../systems/forbidden-lands/fonts/swordlings.ttf"); }
+@font-face { font-family: "flch-skulls"; src: url("../../../systems/forbidden-lands/fonts/skullz.ttf"); }
 
-.fl-chateaux, .flc-fiche, .flc-chat {
-  --flc-ink: var(--color-theme-text, #222020);
-  --flc-paper: var(--color-theme-background, #fff);
-  --flc-accent: var(--color-theme-accent, #a00404);
-  --flc-g2: var(--color-theme-gray-200, #dddddd);
-  --flc-g4: var(--color-theme-gray-400, #999999);
-  --flc-g6: var(--color-theme-gray-600, #707070);
-  --flc-g8: var(--color-theme-gray-800, #333333);
-  --flc-teal: var(--color-theme-alt-600, #36b5a7);
-  --flc-teal-d: var(--color-theme-alt-800, #005d67);
-  --flc-sand: var(--color-theme-alt-1000, #bcb192);
-  --flc-zebra: color-mix(in srgb, var(--flc-g2) 50%, transparent);
-  --flc-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
-  --flc-title: "IM Fell Three Line Pica", "IM Fell DW Pica", Georgia, serif;
-  --flc-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
-  --flc-ui: Author, Signika, "Helvetica Neue", sans-serif;
-  --flc-ease: cubic-bezier(.2, .7, .3, 1);
+.fl-chateaux, .flch-fiche, .flch-chat {
+  --flch-ink: var(--color-theme-text, #222020);
+  --flch-paper: var(--color-theme-background, #fff);
+  --flch-accent: var(--color-theme-accent, #a00404);
+  --flch-g2: var(--color-theme-gray-200, #dddddd);
+  --flch-g4: var(--color-theme-gray-400, #999999);
+  --flch-g6: var(--color-theme-gray-600, #707070);
+  --flch-g8: var(--color-theme-gray-800, #333333);
+  --flch-teal: var(--color-theme-alt-600, #36b5a7);
+  --flch-teal-d: var(--color-theme-alt-800, #005d67);
+  --flch-sand: var(--color-theme-alt-1000, #bcb192);
+  --flch-zebra: color-mix(in srgb, var(--flch-g2) 50%, transparent);
+  --flch-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --flch-title: "IM Fell Three Line Pica", "IM Fell DW Pica", Georgia, serif;
+  --flch-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  --flch-ui: Author, Signika, "Helvetica Neue", sans-serif;
+  --flch-ease: cubic-bezier(.2, .7, .3, 1);
 }
 
 /* ---------------------------------------------------------------- fenêtre */
-.application.fl-chateaux { background: var(--flc-paper); }
-.application.fl-chateaux > .window-header { background: var(--flc-g8); color: #fff; border-bottom: 0; }
+.application.fl-chateaux { background: var(--flch-paper); }
+.application.fl-chateaux > .window-header { background: var(--flch-g8); color: #fff; border-bottom: 0; }
 .application.fl-chateaux > .window-header .window-title {
-  font-family: var(--flc-head); font-size: 15px; letter-spacing: .6px; color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, .6);
+  font-family: var(--flch-head); font-size: 15px; letter-spacing: .6px; color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, .6);
 }
 .application.fl-chateaux > .window-header :is(button, a) { color: #fff; }
 .fl-chateaux .window-content {
   padding: 0; display: flex; flex-direction: column; overflow: hidden;
-  background: var(--flc-paper); color: var(--flc-ink);
-  font-family: var(--flc-text); font-size: 15px; line-height: 1.42;
+  background: var(--flch-paper); color: var(--flch-ink);
+  font-family: var(--flch-text); font-size: 15px; line-height: 1.42;
 }
 
 /* ---------------------------------------------------------------- onglets (bandeau du système) */
-.flc-nav {
+.flch-nav {
   display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: wrap;
-  background: var(--flc-g8); padding: 0 12px; min-height: 44px;
+  background: var(--flch-g8); padding: 0 12px; min-height: 44px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .25); position: relative; z-index: 2;
 }
-.fl-chateaux .flc-tab {
+.fl-chateaux .flch-tab {
   position: relative; padding: 12px 18px 10px; color: #fff; text-decoration: none; cursor: pointer;
-  font-family: var(--flc-text); font-size: 16px; line-height: 1; text-transform: uppercase; white-space: nowrap;
+  font-family: var(--flch-text); font-size: 16px; line-height: 1; text-transform: uppercase; white-space: nowrap;
   transition: text-shadow .2s, filter .2s;
 }
-.fl-chateaux .flc-tab:hover { color: #fff; text-shadow: 0 0 6px #fff; }
-.fl-chateaux .flc-tab.active { filter: drop-shadow(0 0 2px #999); text-shadow: 0 0 10px #fff; }
-.fl-chateaux .flc-tab.active::before,
-.fl-chateaux .flc-tab.active::after { position: absolute; top: 50%; text-transform: lowercase; animation: flc-fade .3s var(--flc-ease); }
-.fl-chateaux .flc-tab.active::before { content: "x"; font-family: "flc-swords", "Swordlings"; font-size: 16px; left: 0; transform: translateY(-55%); }
-.fl-chateaux .flc-tab.active::after { content: "l"; font-family: "flc-skulls", "skullz"; font-size: 24px; right: -3px; transform: translateY(-52%); }
+.fl-chateaux .flch-tab:hover { color: #fff; text-shadow: 0 0 6px #fff; }
+.fl-chateaux .flch-tab.active { filter: drop-shadow(0 0 2px #999); text-shadow: 0 0 10px #fff; }
+.fl-chateaux .flch-tab.active::before,
+.fl-chateaux .flch-tab.active::after { position: absolute; top: 50%; text-transform: lowercase; animation: flch-fade .3s var(--flch-ease); }
+.fl-chateaux .flch-tab.active::before { content: "x"; font-family: "flch-swords", "Swordlings"; font-size: 16px; left: 0; transform: translateY(-55%); }
+.fl-chateaux .flch-tab.active::after { content: "l"; font-family: "flch-skulls", "skullz"; font-size: 24px; right: -3px; transform: translateY(-52%); }
 
-.application.fl-chateaux .flc-nav input.flc-search {
+.application.fl-chateaux .flch-nav input.flch-search {
   margin-left: auto; width: 240px; height: 28px; padding: 0 10px;
-  font-family: var(--flc-ui); font-size: 13px; color: #fff;
+  font-family: var(--flch-ui); font-size: 13px; color: #fff;
   background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .35); border-radius: 3px; box-shadow: none;
-  transition: background .2s, color .2s, box-shadow .2s, width .25s var(--flc-ease);
+  transition: background .2s, color .2s, box-shadow .2s, width .25s var(--flch-ease);
 }
-.application.fl-chateaux .flc-nav input.flc-search::placeholder { color: rgba(255, 255, 255, .6); }
-.application.fl-chateaux .flc-nav input.flc-search:focus { width: 280px; background: #fff; color: var(--flc-ink); border-color: var(--flc-teal-d); box-shadow: 0 0 10px var(--flc-teal); outline: none; }
+.application.fl-chateaux .flch-nav input.flch-search::placeholder { color: rgba(255, 255, 255, .6); }
+.application.fl-chateaux .flch-nav input.flch-search:focus { width: 280px; background: #fff; color: var(--flch-ink); border-color: var(--flch-teal-d); box-shadow: 0 0 10px var(--flch-teal); outline: none; }
 
 /* ---------------------------------------------------------------- mise en page */
-.flc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.flc-body.flc-enter { animation: flc-enter .3s var(--flc-ease); }
-.flc-scroll {
+.flch-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.flch-body.flch-enter { animation: flch-enter .3s var(--flch-ease); }
+.flch-scroll {
   overflow-y: auto; padding: 14px 18px 22px; flex: 1; min-height: 0; container-type: inline-size;
-  scrollbar-width: thin; scrollbar-color: var(--flc-g4) transparent;
+  scrollbar-width: thin; scrollbar-color: var(--flch-g4) transparent;
 }
-.flc-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
-.flc-detail {
-  overflow-y: auto; min-height: 0; padding: 14px 20px 22px; background: var(--flc-paper);
-  border-left: 1px solid var(--flc-g2); box-shadow: inset 8px 0 10px -10px rgba(0, 0, 0, .35);
-  scrollbar-width: thin; scrollbar-color: var(--flc-g4) transparent;
+.flch-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.flch-detail {
+  overflow-y: auto; min-height: 0; padding: 14px 20px 22px; background: var(--flch-paper);
+  border-left: 1px solid var(--flch-g2); box-shadow: inset 8px 0 10px -10px rgba(0, 0, 0, .35);
+  scrollbar-width: thin; scrollbar-color: var(--flch-g4) transparent;
 }
 
 /* ---------------------------------------------------------------- textes */
-.fl-chateaux :is(h1, h2, h3, h4), .flc-fiche :is(h1, h2, h3, h4) { color: var(--flc-ink); border: 0; font-weight: normal; }
-.fl-chateaux h2 { font-family: var(--flc-title); font-size: 24px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 4px 0 2px; }
+.fl-chateaux :is(h1, h2, h3, h4), .flch-fiche :is(h1, h2, h3, h4) { color: var(--flch-ink); border: 0; font-weight: normal; }
+.fl-chateaux h2 { font-family: var(--flch-title); font-size: 24px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 4px 0 2px; }
 .fl-chateaux h3 {
-  font-family: var(--flc-head); font-size: 16.5px; font-weight: bold; text-transform: uppercase; text-align: center;
+  font-family: var(--flch-head); font-size: 16.5px; font-weight: bold; text-transform: uppercase; text-align: center;
   letter-spacing: .3px; margin: 2px 0 8px; line-height: 1.2;
 }
 .fl-chateaux h3::after {
@@ -93,211 +93,211 @@
   background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
 }
 .fl-chateaux h4 {
-  font-family: var(--flc-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--flc-g6);
-  margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--flc-g2);
+  font-family: var(--flch-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--flch-g6);
+  margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--flch-g2);
 }
 .fl-chateaux p { margin: 4px 0; }
-.fl-chateaux a { color: var(--flc-accent); cursor: pointer; text-decoration: none; transition: text-shadow .15s, color .15s; }
-.fl-chateaux a:hover { text-shadow: 0 0 6px color-mix(in srgb, var(--flc-accent) 55%, transparent); }
+.fl-chateaux a { color: var(--flch-accent); cursor: pointer; text-decoration: none; transition: text-shadow .15s, color .15s; }
+.fl-chateaux a:hover { text-shadow: 0 0 6px color-mix(in srgb, var(--flch-accent) 55%, transparent); }
 .fl-chateaux ol { margin: 4px 0; padding-left: 22px; }
 .fl-chateaux ol li { margin: 7px 0; }
-.fl-chateaux code { font-family: var(--flc-ui); background: var(--flc-zebra); padding: 0 4px; border-radius: 3px; }
-.flc-hint { color: var(--flc-g6); font-style: italic; font-size: 13.5px; }
-.flc-sub { color: var(--flc-g6); font-style: italic; text-align: center; margin-top: 0 !important; }
-.flc-center { text-align: center; }
+.fl-chateaux code { font-family: var(--flch-ui); background: var(--flch-zebra); padding: 0 4px; border-radius: 3px; }
+.flch-hint { color: var(--flch-g6); font-style: italic; font-size: 13.5px; }
+.flch-sub { color: var(--flch-g6); font-style: italic; text-align: center; margin-top: 0 !important; }
+.flch-center { text-align: center; }
 
 /* ---------------------------------------------------------------- encadrés (cadre encré de la fiche) */
-.flc-card {
-  position: relative; background: var(--flc-paper); padding: 12px 16px; margin-bottom: 14px;
+.flch-card {
+  position: relative; background: var(--flch-paper); padding: 12px 16px; margin-bottom: 14px;
   border: 6px solid transparent;
   border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
 }
-.flc-aide { max-width: 760px; margin: 0 auto; }
+.flch-aide { max-width: 760px; margin: 0 auto; }
 
 /* ---------------------------------------------------------------- formulaire */
-.flc-form { background: color-mix(in srgb, var(--flc-sand) 14%, var(--flc-paper)); }
-.flc-champs { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 10px 14px; }
-@container (max-width: 700px) { .flc-champs { grid-template-columns: 1fr; } }
-.flc-champs label { display: flex; flex-direction: column; gap: 3px; font-family: var(--flc-text); font-weight: bold; font-size: 14px; }
-.flc-row { display: flex; gap: 6px; align-items: center; }
-.flc-row input { flex: 1; min-width: 0; }
-.flc-check { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; cursor: pointer; font-size: 14.5px; }
+.flch-form { background: color-mix(in srgb, var(--flch-sand) 14%, var(--flch-paper)); }
+.flch-champs { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 10px 14px; }
+@container (max-width: 700px) { .flch-champs { grid-template-columns: 1fr; } }
+.flch-champs label { display: flex; flex-direction: column; gap: 3px; font-family: var(--flch-text); font-weight: bold; font-size: 14px; }
+.flch-row { display: flex; gap: 6px; align-items: center; }
+.flch-row input { flex: 1; min-width: 0; }
+.flch-check { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; cursor: pointer; font-size: 14.5px; }
 .application.fl-chateaux :is(input[type="text"], input[type="search"], select) {
-  font-family: var(--flc-ui); font-size: 14px; color: var(--flc-ink); background: var(--flc-paper);
-  border: 1px solid var(--flc-g4); border-radius: 3px; box-shadow: inset 0 0 6px var(--flc-g2);
+  font-family: var(--flch-ui); font-size: 14px; color: var(--flch-ink); background: var(--flch-paper);
+  border: 1px solid var(--flch-g4); border-radius: 3px; box-shadow: inset 0 0 6px var(--flch-g2);
   padding: 4px 8px; height: auto; min-height: 30px; transition: box-shadow .2s, border-color .2s;
 }
-.application.fl-chateaux :is(input[type="text"], input[type="search"]:not(.flc-search), select):focus { outline: none; border-color: var(--flc-teal-d); box-shadow: 0 0 10px var(--flc-teal); }
-.application.fl-chateaux input[type="text"]::placeholder { color: var(--flc-ink); opacity: .45; }
-.application.fl-chateaux input[type="checkbox"] { accent-color: var(--flc-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
+.application.fl-chateaux :is(input[type="text"], input[type="search"]:not(.flch-search), select):focus { outline: none; border-color: var(--flch-teal-d); box-shadow: 0 0 10px var(--flch-teal); }
+.application.fl-chateaux input[type="text"]::placeholder { color: var(--flch-ink); opacity: .45; }
+.application.fl-chateaux input[type="checkbox"] { accent-color: var(--flch-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
 
 /* ---------------------------------------------------------------- boutons (comme la fiche) */
 .application.fl-chateaux button {
-  font-family: var(--flc-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flc-ink);
-  background: transparent; border: 1px solid var(--flc-g4); border-radius: 3px; box-shadow: none;
+  font-family: var(--flch-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flch-ink);
+  background: transparent; border: 1px solid var(--flch-g4); border-radius: 3px; box-shadow: none;
   padding: 5px 12px; height: auto; min-height: 0; cursor: pointer;
   transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
 }
-.application.fl-chateaux button:hover { background: var(--flc-g2); border-color: var(--flc-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flc-accent) 55%, transparent); }
+.application.fl-chateaux button:hover { background: var(--flch-g2); border-color: var(--flch-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flch-accent) 55%, transparent); }
 .application.fl-chateaux button:active { transform: translateY(1px); }
-.application.fl-chateaux button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flc-teal); }
-.application.fl-chateaux button.flc-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
-.application.fl-chateaux button.flc-official { background: var(--flc-g8); color: #fff; border-color: var(--flc-g8); }
-.application.fl-chateaux button.flc-official:hover { background: #111; text-shadow: 0 0 8px #fff; }
-.flc-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.flc-buttons button { flex: 1 1 auto; }
+.application.fl-chateaux button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flch-teal); }
+.application.fl-chateaux button.flch-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
+.application.fl-chateaux button.flch-official { background: var(--flch-g8); color: #fff; border-color: var(--flch-g8); }
+.application.fl-chateaux button.flch-official:hover { background: #111; text-shadow: 0 0 8px #fff; }
+.flch-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.flch-buttons button { flex: 1 1 auto; }
 
 /* ---------------------------------------------------------------- la fiche (fenêtre et journal) */
-.flc-fiche { font-family: var(--flc-text); font-size: 15px; line-height: 1.45; color: var(--flc-ink); }
-.flc-tete { text-align: center; padding: 2px 0 6px; }
-.flc-tete::before {
+.flch-fiche { font-family: var(--flch-text); font-size: 15px; line-height: 1.45; color: var(--flch-ink); }
+.flch-tete { text-align: center; padding: 2px 0 6px; }
+.flch-tete::before {
   content: ""; display: block; height: 64px; max-width: 560px; margin: 0 auto -2px;
   background: url("../../../systems/forbidden-lands/assets/journal-art/top_border.webp") center / contain no-repeat;
 }
-.flc-fiche .flc-tete h1 { font-family: var(--flc-title); font-size: 34px; line-height: 1.05; text-transform: uppercase; text-align: center; margin: 4px 0 0; border: 0; }
-.flc-fiche .flc-soustitre { font-family: var(--flc-head); text-transform: uppercase; letter-spacing: 3px; color: var(--flc-g6); text-align: center; margin: 2px 0 4px; }
-.flc-fiche .flc-soustitre::after {
+.flch-fiche .flch-tete h1 { font-family: var(--flch-title); font-size: 34px; line-height: 1.05; text-transform: uppercase; text-align: center; margin: 4px 0 0; border: 0; }
+.flch-fiche .flch-soustitre { font-family: var(--flch-head); text-transform: uppercase; letter-spacing: 3px; color: var(--flch-g6); text-align: center; margin: 2px 0 4px; }
+.flch-fiche .flch-soustitre::after {
   content: ""; display: block; width: 150px; height: 11px; margin: 6px auto 0;
   background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
 }
-.flc-fiche .flc-section h2 {
-  font-family: var(--flc-title); font-size: 22px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 18px 0 6px; border: 0;
+.flch-fiche .flch-section h2 {
+  font-family: var(--flch-title); font-size: 22px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 18px 0 6px; border: 0;
 }
-.flc-fiche .flc-section h2::after {
+.flch-fiche .flch-section h2::after {
   content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
   background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
 }
-.flc-ligne { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 14px; padding: 7px 4px; border-bottom: 1px solid var(--flc-g2); transition: background .25s; }
-.flc-ligne:nth-child(even of .flc-ligne) { background: var(--flc-zebra); }
-.flc-lib { font-family: var(--flc-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--flc-g6); padding-top: 2px; }
-.flc-val { min-width: 0; }
-.flc-res + .flc-res { margin-top: 6px; padding-top: 6px; border-top: 1px dotted var(--flc-g2); }
-.flc-res b { font-weight: bold; }
-.flc-citation { font-style: italic; }
-.flc-col i { font-family: var(--flc-head); font-style: normal; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flc-g6); margin-right: 3px; }
-.flc-sep { color: var(--flc-g4); }
-.flc-txt { color: var(--flc-g6); font-size: 14px; }
-.flc-sous { list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--flc-g2); }
-.flc-sous li { margin: 3px 0; font-size: 14.5px; }
-.flc-sous-lib { font-family: var(--flc-head); font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flc-g6); margin-right: 4px; }
-.flc-malus { font-family: var(--flc-ui); font-size: 12px; color: var(--flc-accent); white-space: nowrap; }
-.flc-pied { text-align: center; font-style: italic; color: var(--flc-g6); margin-top: 16px; }
-@container (max-width: 560px) { .flc-ligne { grid-template-columns: 1fr; } }
+.flch-ligne { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 14px; padding: 7px 4px; border-bottom: 1px solid var(--flch-g2); transition: background .25s; }
+.flch-ligne:nth-child(even of .flch-ligne) { background: var(--flch-zebra); }
+.flch-lib { font-family: var(--flch-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--flch-g6); padding-top: 2px; }
+.flch-val { min-width: 0; }
+.flch-res + .flch-res { margin-top: 6px; padding-top: 6px; border-top: 1px dotted var(--flch-g2); }
+.flch-res b { font-weight: bold; }
+.flch-citation { font-style: italic; }
+.flch-col i { font-family: var(--flch-head); font-style: normal; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flch-g6); margin-right: 3px; }
+.flch-sep { color: var(--flch-g4); }
+.flch-txt { color: var(--flch-g6); font-size: 14px; }
+.flch-sous { list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--flch-g2); }
+.flch-sous li { margin: 3px 0; font-size: 14.5px; }
+.flch-sous-lib { font-family: var(--flch-head); font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flch-g6); margin-right: 4px; }
+.flch-malus { font-family: var(--flch-ui); font-size: 12px; color: var(--flch-accent); white-space: nowrap; }
+.flch-pied { text-align: center; font-style: italic; color: var(--flch-g6); margin-top: 16px; }
+@container (max-width: 560px) { .flch-ligne { grid-template-columns: 1fr; } }
 
 /* outils de la fenêtre : jets, dé de relance */
-.flc-jet, .flc-de {
-  display: inline-block; margin-left: 6px; font-family: var(--flc-ui); font-size: 11px; line-height: 1.5; white-space: nowrap; vertical-align: middle;
+.flch-jet, .flch-de {
+  display: inline-block; margin-left: 6px; font-family: var(--flch-ui); font-size: 11px; line-height: 1.5; white-space: nowrap; vertical-align: middle;
   padding: 0 6px; border-radius: 9px; background: #e6e3de; color: #4a4542; text-transform: none; letter-spacing: 0; font-style: normal; font-weight: normal;
 }
-.flc-de { margin-left: 4px; background: transparent; border: 1px solid var(--flc-g4); }
-.fl-chateaux a.flc-relancer { margin-left: 6px; color: var(--flc-g6); font-size: 13px; transition: color .15s, transform .25s var(--flc-ease); display: inline-block; }
-.fl-chateaux a.flc-relancer:hover { color: var(--flc-accent); transform: rotate(-25deg) scale(1.15); }
-.flc-ligne.flc-flash { animation: flc-flash 1.1s var(--flc-ease); }
+.flch-de { margin-left: 4px; background: transparent; border: 1px solid var(--flch-g4); }
+.fl-chateaux a.flch-relancer { margin-left: 6px; color: var(--flch-g6); font-size: 13px; transition: color .15s, transform .25s var(--flch-ease); display: inline-block; }
+.fl-chateaux a.flch-relancer:hover { color: var(--flch-accent); transform: rotate(-25deg) scale(1.15); }
+.flch-ligne.flch-flash { animation: flch-flash 1.1s var(--flch-ease); }
 
 /* ---------------------------------------------------------------- lieux tout faits */
-.flc-carte { margin: 8px 0 14px; text-align: center; }
-.flc-carte img {
+.flch-carte { margin: 8px 0 14px; text-align: center; }
+.flch-carte img {
   max-width: 100%; height: auto; border: 6px solid transparent; cursor: zoom-in;
   border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
   transition: filter .2s;
 }
-.flc-carte img:hover { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .25)); }
-.flc-histoire p { text-align: justify; margin: 6px 0; text-indent: 1.2em; }
-.flc-histoire p:first-of-type { text-indent: 0; }
-.flc-histoire p:first-of-type::first-letter { font-family: var(--flc-title); font-size: 2.6em; float: left; line-height: .85; margin: 4px 6px 0 0; }
-.flc-fiche ul.flc-pistes { margin: 4px 0 8px; padding-left: 20px; list-style-type: "✥  "; }
-.flc-fiche ul.flc-pistes li { margin: 4px 0; }
-.flc-fiche ul.flc-pistes li::marker { color: var(--flc-accent); }
-.flc-note {
-  margin: 14px 0 6px; padding: 8px 14px; background: color-mix(in srgb, var(--flc-sand) 16%, var(--flc-paper));
+.flch-carte img:hover { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .25)); }
+.flch-histoire p { text-align: justify; margin: 6px 0; text-indent: 1.2em; }
+.flch-histoire p:first-of-type { text-indent: 0; }
+.flch-histoire p:first-of-type::first-letter { font-family: var(--flch-title); font-size: 2.6em; float: left; line-height: .85; margin: 4px 6px 0 0; }
+.flch-fiche ul.flch-pistes { margin: 4px 0 8px; padding-left: 20px; list-style-type: "✥  "; }
+.flch-fiche ul.flch-pistes li { margin: 4px 0; }
+.flch-fiche ul.flch-pistes li::marker { color: var(--flch-accent); }
+.flch-note {
+  margin: 14px 0 6px; padding: 8px 14px; background: color-mix(in srgb, var(--flch-sand) 16%, var(--flch-paper));
   border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
 }
-.flc-note p { margin: 5px 0; }
-.flc-buttons.flc-haut { margin: 0 0 6px; }
+.flch-note p { margin: 5px 0; }
+.flch-buttons.flch-haut { margin: 0 0 6px; }
 
 /* ---------------------------------------------------------------- les tables */
-.fl-chateaux .flc-liste { list-style: none; margin: 0; padding: 0; }
-.flc-liste li { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 5px 6px; border-bottom: 1px solid var(--flc-g2); cursor: pointer; font-size: 14.5px; transition: background .15s, text-shadow .15s; }
-.flc-liste li span:first-child { flex: 1; min-width: 0; }
-.flc-liste li:hover { background: var(--flc-zebra); text-shadow: 0 0 6px color-mix(in srgb, var(--flc-teal) 60%, transparent); }
-.flc-liste li.sel { background: color-mix(in srgb, var(--flc-accent) 10%, var(--flc-paper)); box-shadow: inset 3px 0 0 var(--flc-accent); }
-.flc-tag {
-  font-family: var(--flc-ui); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; vertical-align: middle;
-  border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; color: var(--flc-g6); white-space: nowrap; font-style: normal;
+.fl-chateaux .flch-liste { list-style: none; margin: 0; padding: 0; }
+.flch-liste li { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 5px 6px; border-bottom: 1px solid var(--flch-g2); cursor: pointer; font-size: 14.5px; transition: background .15s, text-shadow .15s; }
+.flch-liste li span:first-child { flex: 1; min-width: 0; }
+.flch-liste li:hover { background: var(--flch-zebra); text-shadow: 0 0 6px color-mix(in srgb, var(--flch-teal) 60%, transparent); }
+.flch-liste li.sel { background: color-mix(in srgb, var(--flch-accent) 10%, var(--flch-paper)); box-shadow: inset 3px 0 0 var(--flch-accent); }
+.flch-tag {
+  font-family: var(--flch-ui); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; vertical-align: middle;
+  border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; color: var(--flch-g6); white-space: nowrap; font-style: normal;
 }
-.flc-essai {
-  margin: 12px 0; padding: 10px 14px; background: color-mix(in srgb, var(--flc-sand) 18%, var(--flc-paper));
+.flch-essai {
+  margin: 12px 0; padding: 10px 14px; background: color-mix(in srgb, var(--flch-sand) 18%, var(--flch-paper));
   border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
-  animation: flc-enter .3s var(--flc-ease);
+  animation: flch-enter .3s var(--flch-ease);
 }
-.fl-chateaux table.flc-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 10px 0 0; font-family: var(--flc-text); font-size: 14.5px; }
-.fl-chateaux .flc-table :is(thead, tbody, tr) { background: transparent; border: 0; }
-.fl-chateaux .flc-table th {
-  position: sticky; top: -14px; z-index: 1; text-align: left; padding: 7px 8px 5px; background: var(--flc-paper); color: var(--flc-ink); text-shadow: none;
-  font-family: var(--flc-ui); font-weight: bold; font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flc-ink);
+.fl-chateaux table.flch-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 10px 0 0; font-family: var(--flch-text); font-size: 14.5px; }
+.fl-chateaux .flch-table :is(thead, tbody, tr) { background: transparent; border: 0; }
+.fl-chateaux .flch-table th {
+  position: sticky; top: -14px; z-index: 1; text-align: left; padding: 7px 8px 5px; background: var(--flch-paper); color: var(--flch-ink); text-shadow: none;
+  font-family: var(--flch-ui); font-weight: bold; font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flch-ink);
 }
-.fl-chateaux .flc-table td { padding: 6px 8px; vertical-align: top; color: var(--flc-ink); border: 0; border-bottom: 1px solid var(--flc-g2); background: transparent; }
-.fl-chateaux .flc-table tbody tr:nth-child(odd) td { background: var(--flc-zebra); }
-.fl-chateaux .flc-table td.flc-plage { font-family: var(--flc-ui); font-weight: bold; white-space: nowrap; width: 60px; }
+.fl-chateaux .flch-table td { padding: 6px 8px; vertical-align: top; color: var(--flch-ink); border: 0; border-bottom: 1px solid var(--flch-g2); background: transparent; }
+.fl-chateaux .flch-table tbody tr:nth-child(odd) td { background: var(--flch-zebra); }
+.fl-chateaux .flch-table td.flch-plage { font-family: var(--flch-ui); font-weight: bold; white-space: nowrap; width: 60px; }
 
 /* ---------------------------------------------------------------- écran vide */
-.flc-empty { margin: auto; text-align: center; max-width: 480px; padding: 30px; }
-.flc-empty .flc-raven { width: 170px; opacity: .9; margin-bottom: 6px; border: 0; animation: flc-enter 1s var(--flc-ease); }
-.flc-empty button { margin-top: 12px; }
+.flch-empty { margin: auto; text-align: center; max-width: 480px; padding: 30px; }
+.flch-empty .flch-raven { width: 170px; opacity: .9; margin-bottom: 6px; border: 0; animation: flch-enter 1s var(--flch-ease); }
+.flch-empty button { margin-top: 12px; }
 
 /* ---------------------------------------------------------------- message du chat */
-.flc-chat { font-family: var(--flc-text); font-size: 14.5px; line-height: 1.4; }
-.flc-chat h3 { font-family: var(--flc-head); font-size: 14px; text-transform: uppercase; letter-spacing: .4px; text-align: center; margin: 0 0 6px; border: 0; }
-.flc-chat h3::after {
+.flch-chat { font-family: var(--flch-text); font-size: 14.5px; line-height: 1.4; }
+.flch-chat h3 { font-family: var(--flch-head); font-size: 14px; text-transform: uppercase; letter-spacing: .4px; text-align: center; margin: 0 0 6px; border: 0; }
+.flch-chat h3::after {
   content: ""; display: block; width: 100px; height: 9px; margin: 3px auto 0;
   background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
 }
 
 /* ---------------------------------------------------------------- animations */
-@keyframes flc-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes flc-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes flc-flash { 0% { background: color-mix(in srgb, var(--flc-accent) 18%, var(--flc-paper)); } 100% { background: transparent; } }
+@keyframes flch-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flch-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes flch-flash { 0% { background: color-mix(in srgb, var(--flch-accent) 18%, var(--flch-paper)); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) {
-  .fl-chateaux *, .flc-fiche * { animation: none !important; transition: none !important; }
+  .fl-chateaux *, .flch-fiche * { animation: none !important; transition: none !important; }
 }
 
 /* ---------------------------------------------------------------- châteaux */
-.flc-frise { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--flc-g2); }
-.flc-frise li { position: relative; margin: 6px 0; }
-.flc-frise li::before { content: ""; position: absolute; left: -21px; top: 8px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--flc-accent); }
-.fl-chateaux table.flc-table td.flc-num, .fl-chateaux table.flc-table th.flc-num, .flc-fiche td.flc-num { text-align: right; white-space: nowrap; font-family: var(--flc-ui); font-size: 13px; }
-.flc-fiche table.flc-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 8px 0 0; font-family: var(--flc-text); font-size: 14.5px; }
-.flc-fiche .flc-table :is(thead, tbody, tr) { background: transparent; border: 0; }
-.flc-fiche .flc-table th { text-align: left; padding: 7px 8px 5px; color: var(--flc-ink); background: transparent; text-shadow: none; font-family: var(--flc-ui); font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flc-ink); }
-.flc-fiche .flc-table td { padding: 6px 8px; vertical-align: top; border: 0; border-bottom: 1px solid var(--flc-g2); }
-.flc-fiche .flc-table tbody tr:nth-child(odd) td { background: var(--flc-zebra); }
-.flc-danger { color: var(--flc-accent); font-weight: bold; }
-.flc-de { white-space: nowrap; }
+.flch-frise { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--flch-g2); }
+.flch-frise li { position: relative; margin: 6px 0; }
+.flch-frise li::before { content: ""; position: absolute; left: -21px; top: 8px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--flch-accent); }
+.fl-chateaux table.flch-table td.flch-num, .fl-chateaux table.flch-table th.flch-num, .flch-fiche td.flch-num { text-align: right; white-space: nowrap; font-family: var(--flch-ui); font-size: 13px; }
+.flch-fiche table.flch-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 8px 0 0; font-family: var(--flch-text); font-size: 14.5px; }
+.flch-fiche .flch-table :is(thead, tbody, tr) { background: transparent; border: 0; }
+.flch-fiche .flch-table th { text-align: left; padding: 7px 8px 5px; color: var(--flch-ink); background: transparent; text-shadow: none; font-family: var(--flch-ui); font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flch-ink); }
+.flch-fiche .flch-table td { padding: 6px 8px; vertical-align: top; border: 0; border-bottom: 1px solid var(--flch-g2); }
+.flch-fiche .flch-table tbody tr:nth-child(odd) td { background: var(--flch-zebra); }
+.flch-danger { color: var(--flch-accent); font-weight: bold; }
+.flch-de { white-space: nowrap; }
 
 /* ---------------------------------------------------------------- forteresse */
-.flc-chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 8px 0 12px; border-top: 2px solid var(--flc-ink); border-bottom: 2px solid var(--flc-ink); }
-.flc-chiffres > div { text-align: center; padding: 8px 6px; }
-.flc-chiffres > div + div { border-left: 1px solid var(--flc-g2); }
-.flc-chiffres b { display: block; font-family: var(--flc-title); font-size: 22px; font-weight: normal; line-height: 1.15; }
-.flc-chiffres span { font-family: var(--flc-head); font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; color: var(--flc-g6); }
-@container (max-width: 620px) { .flc-chiffres { grid-template-columns: 1fr 1fr; } .flc-chiffres > div:nth-child(3) { border-left: 0; } }
-.flc-niv { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 6px; }
-.flc-niv i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--flc-ink); background: transparent; }
-.flc-niv i.on { background: var(--flc-ink); }
-.flc-actes { white-space: nowrap; text-align: right; }
-.flc-actes a { margin-left: 8px; }
-.flc-ruine td { opacity: .55; }
-.flc-etatnom { font-style: italic; color: var(--flc-g6); font-size: 13.5px; }
-.flc-alerte { margin: 0 0 12px; padding: 7px 12px; border-left: 3px solid var(--flc-accent); background: color-mix(in srgb, var(--flc-accent) 8%, var(--flc-paper)); }
-.flc-ajout { display: flex; gap: 8px; margin: 10px 0 0; align-items: center; flex-wrap: wrap; }
-.flc-ajout select { flex: 1; min-width: 180px; }
-.application.fl-chateaux .flc-table select { min-height: 24px; padding: 1px 4px; font-size: 13px; width: auto; }
-.flc-regle p { margin: 8px 0; text-align: justify; }
-.flc-chat ul { margin: 4px 0; padding-left: 18px; }
-.flc-chat .flc-total { text-align: center; font-weight: bold; margin-top: 6px; }
-.flc-rapport + .flc-rapport { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--flc-g2); }
-.flc-rapport ul { margin: 2px 0; padding-left: 20px; }
+.flch-chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 8px 0 12px; border-top: 2px solid var(--flch-ink); border-bottom: 2px solid var(--flch-ink); }
+.flch-chiffres > div { text-align: center; padding: 8px 6px; }
+.flch-chiffres > div + div { border-left: 1px solid var(--flch-g2); }
+.flch-chiffres b { display: block; font-family: var(--flch-title); font-size: 22px; font-weight: normal; line-height: 1.15; }
+.flch-chiffres span { font-family: var(--flch-head); font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; color: var(--flch-g6); }
+@container (max-width: 620px) { .flch-chiffres { grid-template-columns: 1fr 1fr; } .flch-chiffres > div:nth-child(3) { border-left: 0; } }
+.flch-niv { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 6px; }
+.flch-niv i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--flch-ink); background: transparent; }
+.flch-niv i.on { background: var(--flch-ink); }
+.flch-actes { white-space: nowrap; text-align: right; }
+.flch-actes a { margin-left: 8px; }
+.flch-ruine td { opacity: .55; }
+.flch-etatnom { font-style: italic; color: var(--flch-g6); font-size: 13.5px; }
+.flch-alerte { margin: 0 0 12px; padding: 7px 12px; border-left: 3px solid var(--flch-accent); background: color-mix(in srgb, var(--flch-accent) 8%, var(--flch-paper)); }
+.flch-ajout { display: flex; gap: 8px; margin: 10px 0 0; align-items: center; flex-wrap: wrap; }
+.flch-ajout select { flex: 1; min-width: 180px; }
+.application.fl-chateaux .flch-table select { min-height: 24px; padding: 1px 4px; font-size: 13px; width: auto; }
+.flch-regle p { margin: 8px 0; text-align: justify; }
+.flch-chat ul { margin: 4px 0; padding-left: 18px; }
+.flch-chat .flch-total { text-align: center; font-weight: bold; margin-top: 6px; }
+.flch-rapport + .flch-rapport { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--flch-g2); }
+.flch-rapport ul { margin: 2px 0; padding-left: 20px; }
 /* les titres de colonnes ne restent en haut que dans l'onglet des tables */
-.fl-chateaux .flc-scroll .flc-table th { position: static; }
-.application.fl-chateaux .flc-nav input.flc-search { width: 200px; }
-.application.fl-chateaux .flc-nav input.flc-search:focus { width: 210px; }
+.fl-chateaux .flch-scroll .flch-table th { position: static; }
+.application.fl-chateaux .flch-nav input.flch-search { width: 200px; }
+.application.fl-chateaux .flch-nav input.flch-search:focus { width: 210px; }

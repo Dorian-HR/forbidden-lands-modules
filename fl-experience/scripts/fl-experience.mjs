@@ -236,10 +236,42 @@ async function annuler(actor, id) {
   await annoncer(actor, `Le MJ annule : ${H(e.texte)}${e.quoi === "don" ? "" : ` (${e.cout} EXP rendus)`}.`);
 }
 
+/* ---------- Le bilan de fin de session (Manuel du joueur p. 39) ---------- */
+/** Une question = 1 EXP par « oui ». Un clic sur la question coche toute la ligne. */
+const QUESTIONS = [
+  ["present", "A participé à la session"], ["case", "Une case de la carte jamais visitée"], ["site", "Un nouveau site d'aventure"],
+  ["monstre", "Au moins un monstre vaincu"], ["tresor", "Un trésor d'une pièce d'or ou plus"], ["forteresse", "Une installation bâtie dans la forteresse"],
+  ["atout", "A activé son Atout"], ["secret", "A souffert de son terrible secret"], ["risque", "A risqué sa vie pour un autre PJ"], ["exploit", "A réalisé un exploit"]
+];
+/** Les personnages des joueurs, sans les gardes engagés chez Le Marchand. */
+const joueurs = () => game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner && !a.flags?.["fl-marchand"]?.garde).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+/** Les cases cochées, gardées sur ce poste jusqu'au don : on peut cocher au fil de la partie. */
+function bilan() {
+  const b = game.settings.get(MOD, "bilan");
+  return b?.coches ? b : { coches: { present: Object.fromEntries(joueurs().map((a) => [a.id, true])) }, plus: {} };
+}
+const garderBilan = (b) => game.settings.set(MOD, "bilan", b);
+const totalBilan = (b, id) => QUESTIONS.filter(([k]) => b.coches[k]?.[id]).length + (Number(b.plus?.[id]) || 0);
+async function donnerBilan() {
+  if (!game.user.isGM) return;
+  const b = bilan(), l = joueurs().map((a) => [a, totalBilan(b, a.id)]).filter(([, n]) => n > 0);
+  if (!l.length) return ui.notifications.warn("Rien n'est coché : aucun EXP à donner.");
+  if (!await confirmer("Fin de session", `<p>Donner ces EXP ?</p><ul>${l.map(([a, n]) => `<li><b>${H(a.name)}</b> : ${n} EXP</li>`).join("")}</ul>`)) return;
+  for (const [a, n] of l) {
+    await a.update({ "system.bio.experience.value": exp(a) + n });
+    await noter(a, { quoi: "don", cout: n, texte: `Fin de session : ${n} EXP` });
+  }
+  await ChatMessage.create({ content: `<div class="flx-chat"><h3><i class="fa-solid fa-flag-checkered"></i> Fin de session</h3>${l.map(([a, n]) => {
+    const quoi = QUESTIONS.filter(([k]) => b.coches[k]?.[a.id]).map(([, t]) => t.toLowerCase()), plus = Number(b.plus?.[a.id]) || 0;
+    return `<p><b>${H(a.name)}</b> : +${n} EXP<br><small>${H([...quoi, ...(plus ? [`${plus} de plus, au choix du MJ`] : [])].join(", "))}</small></p>`; }).join("")}</div>` });
+  await garderBilan({});
+  fenetre?.rendered && fenetre.render();
+}
+
 /** Le MJ donne des EXP aux personnages. */
 async function donner() {
   if (!game.user.isGM) return;
-  const pjs = game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner);
+  const pjs = joueurs();
   if (!pjs.length) return ui.notifications.warn("Aucun personnage joueur.");
   const lignes = pjs.map((a) => `<tr><td>${H(a.name)}</td><td class="flx-c">${exp(a)}</td><td><input type="number" name="${a.id}" value="0" min="0" step="1"></td></tr>`).join("");
   const res = await foundry.applications.api.DialogV2.prompt({
@@ -264,7 +296,7 @@ const persos = () => game.actors.filter((a) => a.type === "character" && (game.u
   .sort((a, b) => (b.hasPlayerOwner - a.hasPlayerOwner) || a.name.localeCompare(b.name, "fr"));
 
 class Experience extends foundry.applications.api.ApplicationV2 {
-  static DEFAULT_OPTIONS = { id: "fl-experience-fenetre", classes: ["fl-experience"], window: { title: "L'Expérience (Alt+X)", icon: "fa-solid fa-arrow-up-right-dots", resizable: true }, position: { width: 560, height: 640 } };
+  static DEFAULT_OPTIONS = { id: "fl-experience-fenetre", classes: ["fl-experience"], window: { title: "L'Expérience (Alt+X)", icon: "fa-solid fa-arrow-up-right-dots", resizable: true }, position: { width: 620, height: 660 } };
   acteur = null; onglet = "competences"; maitre = false; professeur = false; filtre = ""; ouverts = new Set();
 
   get actor() {
@@ -280,7 +312,8 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     this.resumes = await resumesCompetences();
     for (const u of this.ouverts) if (!u.startsWith("comp:")) await descriptionTalent(u);
     const choix = l.map((x) => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${H(x.name)}</option>`).join("");
-    const onglets = [["competences", "Compétences", "fa-dice-d6"], ["talents", "Talents", "fa-star"], ["nouveau", "Apprendre", "fa-plus"], ["historique", "Historique", "fa-clock-rotate-left"]]
+    const onglets = [["competences", "Compétences", "fa-dice-d6"], ["talents", "Talents", "fa-star"], ["nouveau", "Apprendre", "fa-plus"], ["historique", "Historique", "fa-clock-rotate-left"],
+      ...(game.user.isGM ? [["session", "Fin de session", "fa-flag-checkered"]] : [])]
       .map(([k, n, i]) => `<button type="button" data-onglet="${k}" class="${this.onglet === k ? "actif" : ""}"><i class="fa-solid ${i}"></i> ${n}</button>`).join("");
     el.innerHTML = `
       <header class="flx-tete">
@@ -315,6 +348,14 @@ class Experience extends foundry.applications.api.ApplicationV2 {
       if (this.ouverts.has(u)) this.ouverts.delete(u); else { this.ouverts.add(u); if (!u.startsWith("comp:")) await descriptionTalent(u); }
       this.render();
     }));
+    // fin de session
+    const bil = (fn) => async () => { const b = bilan(); fn(b); await garderBilan(b); this.render(); };
+    el.querySelectorAll("[data-q]").forEach((c) => c.addEventListener("change", bil((b) => { (b.coches[c.dataset.q] ??= {})[c.dataset.pj] = c.checked; })));
+    el.querySelectorAll("[data-ligne]").forEach((c) => c.addEventListener("click", bil((b) => { const l = joueurs(), k = c.dataset.ligne, tous = l.every((x) => b.coches[k]?.[x.id]); b.coches[k] = Object.fromEntries(l.map((x) => [x.id, !tous])); })));
+    el.querySelectorAll("[data-plus]").forEach((c) => c.addEventListener("change", bil((b) => { (b.plus ??= {})[c.dataset.plus] = Math.max(0, Math.floor(Number(c.value) || 0)); })));
+    el.querySelector("[data-bilan=donner]")?.addEventListener("click", () => donnerBilan());
+    el.querySelector("[data-bilan=vider]")?.addEventListener("click", async () => { await garderBilan({}); this.render(); });
+    el.querySelector("[data-bilan=lire]")?.addEventListener("click", () => ChatMessage.create({ content: `<div class="flx-chat"><h3><i class="fa-solid fa-flag-checkered"></i> Fin de session</h3><p>Pour chaque « oui », 1 EXP :</p><ul>${QUESTIONS.map(([, t]) => `<li>${H(t)}</li>`).join("")}</ul></div>` }));
     el.querySelectorAll("[data-annuler]").forEach((b) => b.addEventListener("click", async () => { await annuler(a, b.dataset.annuler); this.render(); }));
     return el;
   }
@@ -403,6 +444,19 @@ class Experience extends foundry.applications.api.ApplicationV2 {
       ${gens.length ? `<h2>Talents généraux</h2><table class="flx-t"><tbody>${gens.map(ligne).join("")}</tbody></table>` : ""}`;
   }
 
+  /** Le MJ coche les réponses du groupe, puis donne les EXP d'un coup. */
+  session() {
+    const l = joueurs(), b = bilan();
+    if (!l.length) return `<p class="flx-vide">Aucun personnage joueur : donnez un propriétaire aux fiches des PJ.</p>`;
+    const court = (n) => H(n.split(/[\s,«"]/)[0] || n);
+    return `<p class="flx-regle">À la fin de la session, posez ces questions au groupe : chaque « oui » rapporte 1 EXP, et le MJ a le dernier mot (Manuel du joueur p. 39). Cliquez sur une question pour la cocher pour tout le monde. Les cases restent cochées jusqu'au don : vous pouvez les remplir au fil de la partie.</p>
+      <div class="flx-large"><table class="flx-t flx-bilan"><thead><tr><th>Question</th>${l.map((a) => `<th class="flx-c" title="${H(a.name)}">${court(a.name)}</th>`).join("")}</tr></thead><tbody>
+      ${QUESTIONS.map(([k, t]) => `<tr><td><a data-ligne="${k}" title="Cocher ou décocher pour tout le monde">${H(t)}</a></td>${l.map((a) => `<td class="flx-c"><input type="checkbox" data-q="${k}" data-pj="${a.id}" aria-label="${H(`${t} : ${a.name}`)}" ${b.coches[k]?.[a.id] ? "checked" : ""}></td>`).join("")}</tr>`).join("")}
+      <tr><td>En plus, au choix du MJ</td>${l.map((a) => `<td class="flx-c"><input type="number" min="0" step="1" data-plus="${a.id}" aria-label="${H(`En plus : ${a.name}`)}" value="${Number(b.plus?.[a.id]) || 0}"></td>`).join("")}</tr>
+      <tr class="flx-total"><td>Total</td>${l.map((a) => `<td class="flx-c"><b>${totalBilan(b, a.id)}</b></td>`).join("")}</tr></tbody></table></div>
+      <div class="flx-actes"><button type="button" data-bilan="donner"><i class="fa-solid fa-gift"></i> Donner les EXP</button><button type="button" data-bilan="lire"><i class="fa-solid fa-comment"></i> Questions dans le chat</button><button type="button" data-bilan="vider"><i class="fa-solid fa-eraser"></i> Tout remettre à zéro</button></div>`;
+  }
+
   historique(a) {
     const h = [...historique(a)].reverse();
     // On n'annule que le dernier achat encore valable d'un même élément (sinon on écraserait les achats suivants).
@@ -418,6 +472,12 @@ class Experience extends foundry.applications.api.ApplicationV2 {
 }
 
 let fenetre = null;
+/** Ouvre le bilan de fin de session (appelé aussi par « Suivi de campagne » quand on clôt une session). */
+function finDeSession() {
+  if (!game.user.isGM) return;
+  fenetre ??= new Experience(); fenetre.onglet = "session";
+  return fenetre.render(true);
+}
 function ouvrir(actor) {
   fenetre ??= new Experience();
   if (actor) fenetre.acteur = actor.id;
@@ -425,9 +485,10 @@ function ouvrir(actor) {
 }
 
 Hooks.once("init", () => {
+  game.settings.register(MOD, "bilan", { scope: "client", config: false, type: Object, default: {} });
   game.keybindings.register(MOD, "ouvrir", { name: "Ouvrir L'Expérience", editable: [{ key: "KeyX", modifiers: ["Alt"] }], onDown: () => { ouvrir(); return true; } });
 });
-Hooks.once("ready", () => { globalThis.FLExperience = { open: ouvrir, donner }; });
+Hooks.once("ready", () => { globalThis.FLExperience = { open: ouvrir, donner, finDeSession }; });
 
 // Rafraîchit la fenêtre quand un personnage ou ses talents changent.
 const rafraichir = (doc) => { if (fenetre?.rendered && (doc?.id === fenetre.acteur || doc?.parent?.id === fenetre.acteur)) fenetre.render(); };

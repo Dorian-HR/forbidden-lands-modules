@@ -195,7 +195,7 @@
 .fl-marchand .flm-table tr.done td, .fl-marchand .flm-table tr.off td { opacity: .45; }
 .fl-marchand .flm-table tr.due td { color: var(--flm-accent); }
 .fl-marchand .flm-table td .flm-hint { font-family: var(--flm-text); }
-.dead { opacity: .5; text-decoration: line-through; }
+.fl-marchand .dead { opacity: .5; text-decoration: line-through; }
 .fl-marchand .flm-table tr.dead td { opacity: .5; text-decoration: line-through; }
 
 /* ---------------------------------------------------------------- étiquettes */

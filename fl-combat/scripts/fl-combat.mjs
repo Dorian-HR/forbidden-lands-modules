@@ -17,6 +17,8 @@ const MOD = "fl-combat";
 const SOCKET = `module.${MOD}`;
 const L = (k) => game.i18n.localize(k);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/** « de Jhaën », « d'Orya ». */
+const deNom = (n) => (/^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(n) ? `d'${n}` : `de ${n}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* Vitesse des actions (Manuel des joueurs, « Actions lentes & actions rapides ») */
@@ -268,8 +270,8 @@ async function askDefense(req) {
       classes: ["fl-combat-defense"],
       position: { width: 420 },
       content: `<p><b>${esc(req.attacker)}</b> attaque <b>${esc(target.name)}</b> : ${esc(TYPE_LABEL[req.type] ?? "attaque")}${req.weapon ? ` avec <i>${esc(req.weapon)}</i>` : ""}.</p>
-        <p class="flc-hint">Esquive et parade sont des actions rapides, à annoncer avant le jet d'attaque. Chaque 6 obtenu annule un 6 de l'attaquant.</p>
-        <p>Sans réponse dans <span class="flc-count">${delai}</span> s, ${esc(target.name)} encaisse.</p>`,
+        <p class="flcb-hint">Esquive et parade sont des actions rapides, à annoncer avant le jet d'attaque. Chaque 6 obtenu annule un 6 de l'attaquant.</p>
+        <p>Sans réponse dans <span class="flcb-count">${delai}</span> s, ${esc(target.name)} encaisse.</p>`,
       buttons: [
         ...opts.map((o) => ({ action: o.id, label: o.note ? `${o.label} (${o.note})` : o.label })),
         { action: "none", label: "Encaisser", default: true }
@@ -280,7 +282,7 @@ async function askDefense(req) {
     dlg.render({ force: true });
     tic = setInterval(() => {
       reste -= 1;
-      const c = dlg.element?.querySelector?.(".flc-count"); if (c) c.textContent = reste;
+      const c = dlg.element?.querySelector?.(".flcb-count"); if (c) c.textContent = reste;
       if (reste <= 0) { fin("none"); dlg.close(); }
     }, 1000);
   });
@@ -728,14 +730,14 @@ async function attaquePiege({ nom, roll, contenu, cible, degats = 1, crit = "oth
 function etape(ok, label, detail = "") {
   const cls = ok === true ? "ok" : ok === false ? "wait" : "skip";
   const ico = ok === true ? "fa-check" : ok === false ? "fa-hourglass-half" : "fa-minus";
-  return `<li class="flc-step ${cls}"><i class="fa-solid ${ico}"></i><span>${label}</span><em>${detail}</em></li>`;
+  return `<li class="flcb-step ${cls}"><i class="fa-solid ${ico}"></i><span>${label}</span><em>${detail}</em></li>`;
 }
 
 async function renderAttackCard(msg, f) {
   const s = attackState(f);
   const tgt = await targetActor(f);
   const attr = s.attr;
-  const des = (arr) => (arr ?? []).map((x) => `<span class="flc-d${x === 6 ? " six" : x === 1 ? " one" : ""}">${x}</span>`).join("");
+  const des = (arr) => (arr ?? []).map((x) => `<span class="flcb-d${x === 6 ? " six" : x === 1 ? " one" : ""}">${x}</span>`).join("");
 
   // 1. Le verdict, en gros
   let verdict, vcls;
@@ -754,28 +756,28 @@ async function renderAttackCard(msg, f) {
     steps.push(etape(true, "Dégâts", s.fear ? `${s.dmg} (1 par ⚔, pas d'armure)` : `${s.base} (arme)${s.net > 1 ? ` + ${s.net - 1} (⚔ en plus)` : ""} = <b>${s.dmg}</b>`));
     if (f.sansArmure) steps.push(etape(null, "Armure", "ne protège pas"));
     if (s.physical) steps.push(etape(s.Ar === null ? false : true, "Armure",
-      s.Ar === null ? "à lancer" : f.armor?.none ? "aucune armure" : `${des(f.armor?.dice)}${(f.armor?.arts ?? []).map((a) => `<span class="flc-d art">d${a.f}:${a.v}</span>`).join("")} → −${s.Ar}`));
+      s.Ar === null ? "à lancer" : f.armor?.none ? "aucune armure" : `${des(f.armor?.dice)}${(f.armor?.arts ?? []).map((a) => `<span class="flcb-d art">d${a.f}:${a.v}</span>`).join("")} → −${s.Ar}`));
   }
-  const lines = [`<div class="flc-head"><b>${esc(f.attacker.name)}</b> <i class="fa-solid fa-arrow-right"></i> <b>${esc(f.target.name)}</b><span class="flc-type">${esc(TYPE_LABEL[f.type] ?? "")}${f.weapon?.name ? ` · ${esc(f.weapon.name)}` : ""}</span></div>`,
-    `<p class="flc-verdict ${vcls}">${verdict}</p>`, `<ul class="flc-steps">${steps.join("")}</ul>`];
+  const lines = [`<div class="flcb-head"><b>${esc(f.attacker.name)}</b> <i class="fa-solid fa-arrow-right"></i> <b>${esc(f.target.name)}</b><span class="flcb-type">${esc(TYPE_LABEL[f.type] ?? "")}${f.weapon?.name ? ` · ${esc(f.weapon.name)}` : ""}</span></div>`,
+    `<p class="flcb-verdict ${vcls}">${verdict}</p>`, `<ul class="flcb-steps">${steps.join("")}</ul>`];
 
   if (f.resolved) {
-    lines.push(`<p class="flc-done"><i class="fa-solid fa-droplet"></i> ${f.dealt ? `${f.dealt} dégât${f.dealt > 1 ? "s" : ""} appliqué${f.dealt > 1 ? "s" : ""}` : "aucun dégât"}${f.manuel ? " (fixé par le MJ)" : f.corrige ? " (corrigé après un jet poussé)" : ""}${game.user.isGM && f.appliedMJ ? ` — ${esc(f.appliedMJ)}` : ""}</p>`);
-    if (f.worn) lines.push(`<p class="flc-hint"><i class="fa-solid fa-shield-halved"></i> ${esc(f.worn)}</p>`);
+    lines.push(`<p class="flcb-done"><i class="fa-solid fa-droplet"></i> ${f.dealt ? `${f.dealt} dégât${f.dealt > 1 ? "s" : ""} appliqué${f.dealt > 1 ? "s" : ""}` : "aucun dégât"}${f.manuel ? " (fixé par le MJ)" : f.corrige ? " (corrigé après un jet poussé)" : ""}${game.user.isGM && f.appliedMJ ? ` — ${esc(f.appliedMJ)}` : ""}</p>`);
+    if (f.worn) lines.push(`<p class="flcb-hint"><i class="fa-solid fa-shield-halved"></i> ${esc(f.worn)}</p>`);
   }
   const defRoll = s.r.defense?.rolls?.[0], atkRoll = s.r.attack?.rolls?.[0];
   if (f.type === "trap") { /* un piège ne met pas le paquet */ }
-  else if (s.ready && !f.resolved && (s.net ?? 0) > 0) lines.push(`<p class="flc-hint">On peut encore mettre le paquet : les dégâts seront corrigés tout seuls.</p>`);
-  else if (f.resolved && !f.manuel && ((atkRoll && !estPousse(atkRoll)) || (defRoll && !estPousse(defRoll) && defRoll.options?.maxPush !== 0))) lines.push(`<p class="flc-hint">Si quelqu'un met le paquet, les dégâts se corrigent tout seuls.</p>`);
+  else if (s.ready && !f.resolved && (s.net ?? 0) > 0) lines.push(`<p class="flcb-hint">On peut encore mettre le paquet : les dégâts seront corrigés tout seuls.</p>`);
+  else if (f.resolved && !f.manuel && ((atkRoll && !estPousse(atkRoll)) || (defRoll && !estPousse(defRoll) && defRoll.options?.maxPush !== 0))) lines.push(`<p class="flcb-hint">Si quelqu'un met le paquet, les dégâts se corrigent tout seuls.</p>`);
 
   // 3. Boutons du MJ, seulement quand ils servent
   const btn = [];
   if (game.user.isGM) {
     if (s.waitDef && s.A !== null) btn.push(`<button type="button" data-flc="nodef"><i class="fa-solid fa-forward"></i> Passer la défense</button>`);
     if (s.ready && !f.resolved && !game.settings.get(MOD, "autoApply")) btn.push(`<button type="button" data-flc="resolve"><i class="fa-solid fa-gavel"></i> Résoudre (armure et dégâts)</button>`);
-    if (f.resolved) btn.push(`<details class="flc-fix"><summary>Corriger</summary><div class="flc-apply"><input type="number" value="${f.dealt ?? 0}" min="0" data-flc-amount><button type="button" data-flc="fix" data-attr="${attr}">Mettre ce total de dégâts</button></div></details>`);
+    if (f.resolved) btn.push(`<details class="flcb-fix"><summary>Corriger</summary><div class="flcb-apply"><input type="number" value="${f.dealt ?? 0}" min="0" data-flcb-amount><button type="button" data-flc="fix" data-attr="${attr}">Mettre ce total de dégâts</button></div></details>`);
   }
-  return `<div class="flc-card flc-attack">${lines.join("")}${btn.join("")}</div>`;
+  return `<div class="flcb-card flcb-attack">${lines.join("")}${btn.join("")}</div>`;
 }
 
 async function renderCareCard(msg, f) {
@@ -783,31 +785,31 @@ async function renderCareCard(msg, f) {
   const roll = r.care?.rolls?.[0];
   const S = roll ? successes(roll) : null;
   const tgt = await targetActor(f);
-  const lines = [`<p class="flc-title"><b>${esc(f.caster.name)}</b> → <b>${esc(f.target.name)}</b> <span class="flc-type">${f.kind === "heal" ? "soins" : `sort · ${esc(f.spell ?? "")}`}</span></p>`];
+  const lines = [`<p class="flcb-title"><b>${esc(f.caster.name)}</b> → <b>${esc(f.target.name)}</b> <span class="flcb-type">${f.kind === "heal" ? "soins" : `sort · ${esc(f.spell ?? "")}`}</span></p>`];
   let def = 0, attr = "strength";
-  if (S === null) lines.push(`<p class="flc-wait">En attente du jet…</p>`);
+  if (S === null) lines.push(`<p class="flcb-wait">En attente du jet…</p>`);
   else if (f.kind === "heal") {
     const brokenAttr = ["strength", "agility", "wits", "empathy"].find((a) => tgt?.system.attribute?.[a] && tgt.system.attribute[a].max > 0 && tgt.system.attribute[a].value <= 0);
     attr = brokenAttr ?? "strength";
     def = S;
     lines.push(`<p>${S} succès → <b>${S}</b> point${S > 1 ? "s" : ""} rendu${S > 1 ? "s" : ""} à l'attribut Brisé.</p>`);
-    if (!brokenAttr) lines.push(`<p class="flc-hint">${esc(f.target.name)} n'est pas Brisé : SOIGNER sert à relever un personnage Brisé (ou à abréger une blessure critique).</p>`);
-    else if (["wits", "empathy"].includes(brokenAttr)) lines.push(`<p class="flc-hint">Pour l'Esprit et l'Empathie, le livre demande un jet de REPRÉSENTATION, pas de SOINS.</p>`);
+    if (!brokenAttr) lines.push(`<p class="flcb-hint">${esc(f.target.name)} n'est pas Brisé : SOIGNER sert à relever un personnage Brisé (ou à abréger une blessure critique).</p>`);
+    else if (["wits", "empathy"].includes(brokenAttr)) lines.push(`<p class="flcb-hint">Pour l'Esprit et l'Empathie, le livre demande un jet de REPRÉSENTATION, pas de SOINS.</p>`);
   } else {
     // le système range dans « damage » la puissance de départ : Volonté dépensée, plus l'ingrédient s'il y en a un
     const wp = Number(roll?.options?.damage ?? 0) || 0;
     def = wp + S;
     lines.push(`<p>Puissance : ${wp} (Volonté, ingrédient compris) + ${S} (succès) = <b>${def}</b></p>`);
-    lines.push(`<p class="flc-hint">Appliquez l'effet décrit dans le sort ; ces dégâts ne passent pas par l'armure.</p>`);
+    lines.push(`<p class="flcb-hint">Appliquez l'effet décrit dans le sort ; ces dégâts ne passent pas par l'armure.</p>`);
   }
   const btn = [];
   if (S !== null && game.user.isGM && !f.applied) {
     const sel = Object.entries(ATTR_LABEL).map(([k, v]) => `<option value="${k}"${k === attr ? " selected" : ""}>${v}</option>`).join("");
-    btn.push(`<div class="flc-apply"><input type="number" min="0" value="${def}" data-flc-amount> <select data-flc-attr>${sel}</select>
+    btn.push(`<div class="flcb-apply"><input type="number" min="0" value="${def}" data-flcb-amount> <select data-flcb-attr>${sel}</select>
       <button type="button" data-flc="heal">Rendre</button>${f.kind === "spell" ? ` <button type="button" data-flc="hurt">Infliger</button>` : ""}</div>`);
   }
-  if (f.applied) lines.push(`<p class="flc-done">✔ ${esc(f.applied)}${game.user.isGM && f.appliedMJ ? ` — ${esc(f.appliedMJ)}` : ""}</p>`);
-  return `<div class="flc-card">${lines.join("")}${btn.join("")}</div>`;
+  if (f.applied) lines.push(`<p class="flcb-done">✔ ${esc(f.applied)}${game.user.isGM && f.appliedMJ ? ` — ${esc(f.appliedMJ)}` : ""}</p>`);
+  return `<div class="flcb-card">${lines.join("")}${btn.join("")}</div>`;
 }
 
 Hooks.on("renderChatMessageHTML", async (msg, html) => {
@@ -824,7 +826,7 @@ async function onCardClick(ev, msg) {
   ev.preventDefault();
   const f = msg.flags[MOD];
   const tgt = await targetActor(f);
-  const amount = Math.max(0, Number(b.closest(".flc-card")?.querySelector("[data-flc-amount]")?.value ?? 0));
+  const amount = Math.max(0, Number(b.closest(".flcb-card")?.querySelector("[data-flcb-amount]")?.value ?? 0));
   switch (b.dataset.flc) {
     case "armor": {
       if (!tgt?.isOwner) return;
@@ -842,8 +844,8 @@ async function onCardClick(ev, msg) {
       return;
     }
     case "nodef": if (game.user.isGM) { perdues.add(f.id); openAsks.get(f.id)?.(); waiting.get(f.id)?.("none"); game.socket.emit(SOCKET, { t: "cancel", fight: f.id }); await msg.update({ [`flags.${MOD}.defense`]: { choice: "none", reason: "défense passée par le MJ" } }); } return;
-    case "heal": return applyDelta(msg, f, tgt, b.closest(".flc-card").querySelector("[data-flc-attr]").value, +amount);
-    case "hurt": return applyDelta(msg, f, tgt, b.closest(".flc-card").querySelector("[data-flc-attr]").value, -amount);
+    case "heal": return applyDelta(msg, f, tgt, b.closest(".flcb-card").querySelector("[data-flcb-attr]").value, +amount);
+    case "hurt": return applyDelta(msg, f, tgt, b.closest(".flcb-card").querySelector("[data-flcb-attr]").value, -amount);
     case "wear": {
       const item = tgt?.items.get(b.dataset.item);
       const s = attackState(f);
@@ -871,7 +873,7 @@ async function changeAttr(msg, f, actor, attr, delta) {
   const before = Math.min(a.value, max);
   const after = Math.max(0, Math.min(max, before + delta));
   await actor.update({ [`system.attribute.${attr}.value`]: after });
-  await msg.update({ [`flags.${MOD}.appliedMJ`]: `${ATTR_LABEL[attr]} de ${actor.name} : ${before} → ${after}` });
+  await msg.update({ [`flags.${MOD}.appliedMJ`]: `${ATTR_LABEL[attr]} ${deNom(actor.name)} : ${before} → ${after}` });
   if (after === 0 && before > 0) announceBroken(msg, f, actor, attr);
 }
 
@@ -886,7 +888,7 @@ async function applyDelta(msg, f, actor, attr, delta) {
   await actor.update({ [`system.attribute.${attr}.value`]: after });
   const what = delta < 0 ? `${-delta} dégât${-delta > 1 ? "s" : ""}` : `${delta} point${delta > 1 ? "s" : ""} rendu${delta > 1 ? "s" : ""}`;
   // Les joueurs voient ce qui est infligé ; seul le MJ voit les points qui restent.
-  await msg.update({ [`flags.${MOD}.applied`]: what, [`flags.${MOD}.appliedMJ`]: `${ATTR_LABEL[attr]} de ${actor.name} : ${before} → ${after}` });
+  await msg.update({ [`flags.${MOD}.applied`]: what, [`flags.${MOD}.appliedMJ`]: `${ATTR_LABEL[attr]} ${deNom(actor.name)} : ${before} → ${after}` });
   if (after === 0 && before > 0) announceBroken(msg, f, actor, attr);
 }
 
@@ -899,12 +901,12 @@ function announceBroken(msg, f, actor, attr) {
     const label = { slash: "Plaies béantes", stab: "Perforations", blunt: "Chocs violents", other: "Autres blessures" }[key] ?? "Autres blessures";
     body = `<p><b>${esc(actor.name)}</b> est <b>Brisé</b> (Force) : assommé, il ne peut plus que RAMPER.</p>
       <p><button type="button" data-flc="crit" data-table="${key}">Blessure critique : ${label}</button></p>
-      <p class="flc-hint">Avec un casque, sur 65 (plaie béante), 64 (perforation) ou 64-66 (choc violent) : lancez les dés du casque.</p>`;
+      <p class="flcb-hint">Avec un casque, sur 65 (plaie béante), 64 (perforation) ou 64-66 (choc violent) : lancez les dés du casque.</p>`;
   } else if (attr === "wits") body = `<p><b>${esc(actor.name)}</b> est <b>Brisé</b> (Esprit) : paralysé par la peur, il ne peut que COURIR se mettre à l'abri.</p>
       <p><button type="button" data-flc="crit" data-table="horror">Traumatisme psychique</button></p>`;
   else if (attr === "agility") body = `<p><b>${esc(actor.name)}</b> est <b>Brisé</b> (Agilité) : épuisé, il ne peut que RAMPER. Pas de blessure critique.</p>`;
   else body = `<p><b>${esc(actor.name)}</b> est <b>Brisé</b> (Empathie) : plus de communication possible avant d'avoir récupéré 1 point.</p>`;
-  ChatMessage.create({ speaker: msg.speaker, content: `<div class="flc-card flc-broken">${body}</div>`, flags: { [MOD]: { broken: true } } });
+  ChatMessage.create({ speaker: msg.speaker, content: `<div class="flcb-card flcb-broken">${body}</div>`, flags: { [MOD]: { broken: true } } });
 }
 // les boutons « Blessure critique » des messages Brisé
 Hooks.on("renderChatMessageHTML", (msg, html) => {
@@ -929,10 +931,10 @@ Hooks.on("renderCombatTracker", (app, html) => {
   for (const li of root.querySelectorAll("[data-combatant-id]")) {
     const cbt = game.combat.combatants.get(li.dataset.combatantId);
     const r = remaining(cbt);
-    li.querySelector(".flc-pips")?.remove();
+    li.querySelector(".flcb-pips")?.remove();
     if (!r) continue;
     const span = document.createElement("span");
-    span.className = "flc-pips";
+    span.className = "flcb-pips";
     const left = r.total >= 2 ? "aucune action" : r.canSlow ? (r.total === 0 ? "une lente et une rapide, ou deux rapides" : "une lente ou une rapide") : "une rapide";
     span.dataset.tooltip = `Reste ce round : ${left}${game.user.isGM ? " — clic : remettre à zéro" : ""}`;
     span.innerHTML = `<b class="${r.canSlow ? "" : "used"}">L</b><b class="${r.canFast ? "" : "used"}">R</b>`;

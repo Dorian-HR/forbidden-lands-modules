@@ -195,7 +195,7 @@
 .fl-danger .fld-table tr.done td, .fl-danger .fld-table tr.off td { opacity: .45; }
 .fl-danger .fld-table tr.due td { color: var(--fld-accent); }
 .fl-danger .fld-table td .fld-hint { font-family: var(--fld-text); }
-.dead { opacity: .5; text-decoration: line-through; }
+.fl-danger .dead { opacity: .5; text-decoration: line-through; }
 .fl-danger .fld-table tr.dead td { opacity: .5; text-decoration: line-through; }
 
 /* ---------------------------------------------------------------- étiquettes */
@@ -576,3 +576,5 @@
 .application.fl-danger .fld-table input[type=number] { width: 54px; }
 .fld-small { padding: 1px 8px !important; font-size: 13px !important; }
 .application.fl-danger .fld-table input[type=number] { height: 26px; }
+/* Le nombre reste sur la même ligne que son signe × */
+.fl-danger .fld-table td:has(> input[type="number"]) { white-space: nowrap; }

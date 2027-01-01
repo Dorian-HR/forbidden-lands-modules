@@ -27,7 +27,7 @@ function dateTxt() {
 /* ------------------------------------------------------------------ le groupe */
 function groupe() {
   const membres = new Set(game.actors.filter((a) => a.type === "party").flatMap((p) => p.system?.members ?? []));
-  return game.actors.filter((a) => a.type === "character" && !a.getFlag?.("fl-marchand", "garde") && a.system?.subtype?.type !== "npc" && (membres.has(a.id) || a.hasPlayerOwner))
+  return game.actors.filter((a) => a.type === "character" && !a.flags?.["fl-marchand"]?.garde && a.system?.subtype?.type !== "npc" && (membres.has(a.id) || a.hasPlayerOwner))
     .sort((x, y) => x.name.localeCompare(y.name));
 }
 const monPerso = () => game.user.character ?? groupe().find((a) => a.isOwner);
@@ -99,10 +99,13 @@ async function journalContes() {
   if (!isActiveGM()) return;
   const e = etat(); const nom = "Contes du sentier";
   const pages = groupe().map((a) => ({ name: a.name, type: "text", text: { content: (e.contes[a.id] ?? []).map((c) => `<p><b>${esc(c.date)}</b>${c.theme ? ` — <i>${esc(c.theme)}</i>` : ""}<br>${esc(c.texte).replace(/\n/g, "<br>")}</p>`).join("") || "<p><i>Pas encore de conte.</i></p>" } }));
-  let j = game.journal.getName(nom);
-  if (!j) j = await JournalEntry.create({ name: nom, ownership: { default: 2 } });
-  await j.deleteEmbeddedDocuments("JournalEntryPage", j.pages.map((p) => p.id));
-  await j.createEmbeddedDocuments("JournalEntryPage", pages);
+  let j = game.journal.find((x) => x.getFlag(MOD, "contes")) ?? game.journal.getName(nom);
+  if (!j) j = await JournalEntry.create({ name: nom, ownership: { default: 2 }, flags: { [MOD]: { contes: true } } });
+  // une page par personnage, mise à jour sur place : les pages ajoutées à la main restent
+  const trouver = (n) => j.pages.find((p) => p.name === n);
+  const maj = pages.filter((p) => trouver(p.name)).map((p) => ({ _id: trouver(p.name).id, "text.content": p.text.content })), neuves = pages.filter((p) => !trouver(p.name));
+  if (maj.length) await j.updateEmbeddedDocuments("JournalEntryPage", maj);
+  if (neuves.length) await j.createEmbeddedDocuments("JournalEntryPage", neuves);
 }
 async function retirerConte(actorId, i) { await sauver((e) => { e.contes[actorId]?.splice(i, 1); }); }
 

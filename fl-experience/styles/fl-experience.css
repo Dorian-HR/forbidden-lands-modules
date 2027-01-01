@@ -56,3 +56,16 @@
 .flx-chat .flx-de { display: inline-block; min-width: 18px; text-align: center; border: 1px solid #333; border-radius: 3px; background: #f4f1ea; color: #222; font-weight: bold; margin: 1px; }
 .flx-chat .flx-de.flx-six { background: #a00404; color: #fff; }
 .flx-chat .flx-de.flx-un { background: #111; color: #fff; }
+/* Fin de session : une ligne par question, une colonne par personnage */
+.flx .flx-large { overflow-x: auto; }
+.flx table.flx-bilan th.flx-c, .flx table.flx-bilan td.flx-c { width: auto; min-width: 58px; text-align: center; }
+.flx table.flx-bilan td:first-child { width: 46%; }
+.flx table.flx-bilan a { cursor: pointer; color: var(--flx-ink); } .flx table.flx-bilan a:hover { color: var(--flx-accent); }
+.flx table.flx-bilan input[type=checkbox] { margin: 0 auto; display: block; }
+.flx table.flx-bilan input[type=number] { width: 46px; height: 24px; text-align: center; padding: 0 2px; }
+.flx table.flx-bilan tr.flx-total td { border-top: 2px solid var(--flx-accent); border-bottom: 0; background: none; font-family: var(--flx-head); font-size: 16px; }
+.flx table.flx-bilan tr.flx-total b { font-size: 20px; }
+.flx .flx-actes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.flx .flx-actes button { flex: 1 1 auto; width: auto; font-family: var(--flx-head); font-size: 14px; gap: 6px; white-space: nowrap; }
+.flx .flx-actes button i { color: var(--flx-accent); }
+.flx-chat small { color: #706a60; }

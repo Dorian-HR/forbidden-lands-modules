@@ -161,7 +161,9 @@ async function auChat(titre, corps, { mj = false } = {}) {
 async function dossier() {
   return (game.folders.find((x) => x.type === "JournalEntry" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "JournalEntry" }))?.id;
 }
+const dejaEnJournal = (k, id) => { const j = game.journal.find((x) => x.getFlag?.(MOD, k) === id); if (j) { ui.notifications.info("Ce journal existe déjà : je l'ouvre."); j.sheet?.render(true); } return !!j; };
 async function journalEnigme(e) {
+  if (dejaEnJournal("enigme", e.id)) return;
   const OBS = CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER, NONE = CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE, LIM = CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED;
   const pages = [{ name: "Pour le MJ", type: "text", title: { show: false, level: 1 }, ownership: { default: NONE }, text: { format: 1, content: enigmeHTML(e, { journal: true }) } }];
   const joueurs = [e.scene ? `<p><i>${esc(e.scene)}</i></p>` : "", e.aide ? `<h2>${esc(e.aide.titre)}</h2><p>${lignes(e.aide.texte)}</p>` : ""].join("");
@@ -196,6 +198,7 @@ function piegeGenere(G, { rang, danger, d, e }) {
 }
 
 async function journalPiege(p) {
+  if (!p.genere && dejaEnJournal("piege", p.id)) return; // deux pièges du générateur peuvent se ressembler : on les garde tous
   const j = await JournalEntry.create({ name: p.titre, folder: await dossier(), pages: [{ name: p.titre, type: "text", title: { show: false, level: 1 }, text: { format: 1, content: piegeHTML(p) } }], flags: { [MOD]: { piege: p.id } } });
   ui.notifications.info(`Journal « ${p.titre} » créé dans le dossier « ${DOSSIER} ».`);
   j?.sheet?.render(true);

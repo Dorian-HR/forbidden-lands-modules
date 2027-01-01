@@ -215,7 +215,15 @@ function regleHTML(r) {
     ${(r.p ?? []).map((p) => `<p>${esc(p)}</p>`).join("")}
     ${tabs.length ? `<p class="flv-hint">Tables liées : ${tabs.map((t) => `<a data-voir-table="${esc(t.id)}">${esc(t.titre)}</a>`).join(", ")}.</p>` : ""}</div>`;
 }
+/** Un journal ou une scène déjà créés sont rouverts au lieu d'être faits en double. */
+function dejaFait(liste, quoi, test) {
+  const d = liste.find((x) => x.flags?.[MOD] && test(x.flags[MOD])); if (!d) return null;
+  ui.notifications.info(quoi === "scène" ? `La scène « ${d.name} » existe déjà : elle est dans votre liste de scènes.` : `Le journal « ${d.name} » existe déjà : je l'ouvre.`);
+  if (quoi !== "scène") d.sheet?.render(true);
+  return d;
+}
 async function journalAuberge(a) {
+  if (dejaFait(game.journal, "journal", (f) => f.auberge === a.id)) return;
   const folder = (game.folders.find((x) => x.type === "JournalEntry" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "JournalEntry" }))?.id;
   const pages = [{ name: a.nom, type: "text", title: { show: false, level: 1 }, text: { format: 1, content: aubergeHTML(a, { cartes: false }) } }];
   for (const c of a.cartes ?? []) pages.push({ name: c.titre, type: "image", src: cheminPrive(`cartes/${c.fichier}`), title: { show: true, level: 1 }, image: { caption: c.titre } });
@@ -229,6 +237,7 @@ async function verifierFond(sc, src) {
   if (niveau && !niveau.background?.src) await niveau.update({ "background.src": src });
 }
 async function sceneImage(nom, src, flags) {
+  const deja = game.scenes.find((x) => x.name === nom && x.flags?.[MOD]?.auberge === flags.auberge) && dejaFait(game.scenes.filter((x) => x.name === nom), "scène", (f) => f.auberge === flags.auberge); if (deja) return deja;
   const taille = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([2000, 1500]); im.src = src; });
   const sc = await Scene.create({ name: nom, background: { src }, width: taille[0], height: taille[1], padding: 0, grid: { type: 0 }, navigation: false, flags: { [MOD]: flags } });
   await verifierFond(sc, src);
@@ -425,6 +434,7 @@ function lieuHTML(l, { carte = true, outils = false } = {}) {
   return ficheHTML(ficheDuLieu(l), { gensLiens: outils }).replace("</header>", `</header>${extra}`).replace(/<p class="flv-pied">.*?<\/p>/, "");
 }
 async function journalDuLieu(l) {
+  if (dejaFait(game.journal, "journal", (f) => f.lieu === l.id)) return;
   const folder = (game.folders.find((x) => x.type === "JournalEntry" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "JournalEntry" }))?.id;
   const pages = [{ name: l.nom, type: "text", title: { show: false, level: 1 }, text: { format: 1, content: lieuHTML(l, { carte: false }) } }];
   if (l.carte) pages.push({ name: "Carte", type: "image", src: cheminPrive(l.carte), title: { show: true, level: 1 }, image: { caption: l.nom } });
@@ -434,6 +444,7 @@ async function journalDuLieu(l) {
 }
 async function sceneDuLieu(l) {
   if (!l.carte) return;
+  const deja = dejaFait(game.scenes, "scène", (f) => f.lieu === l.id); if (deja) return deja;
   const src = cheminPrive(l.carte);
   const taille = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([2000, 1500]); im.src = src; });
   const sc = await Scene.create({ name: l.nom, background: { src }, width: taille[0], height: taille[1], padding: 0, grid: { type: 0 }, navigation: false, flags: { [MOD]: { lieu: l.id } } });
@@ -446,6 +457,7 @@ async function sceneDuLieu(l) {
 /** Les gens proposés pour un lieu créé s'y installent : ils ne seront plus proposés ailleurs. */
 async function installerGens(f) { if (f?.gens?.length && !f.lieuId) await installer(f.gens.map((g) => g.id), f.nom); }
 async function creerJournal(f) {
+  const memo = JSON.stringify(f), deja = dejaFait(game.journal, "journal", (x) => x.fiche?.nom === f.nom && JSON.stringify(x.fiche) === memo); if (deja) return deja;
   await installerGens(f);
   const folder = (game.folders.find((x) => x.type === "JournalEntry" && x.name === DOSSIER) ?? await Folder.create({ name: DOSSIER, type: "JournalEntry" }))?.id;
   const j = await JournalEntry.create({

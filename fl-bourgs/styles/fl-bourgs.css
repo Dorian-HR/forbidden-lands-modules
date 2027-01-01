@@ -5,89 +5,89 @@
    cadres encrés, polices IM Fell. Les ornements et polices viennent du système installé.
    ===================================================================================== */
 
-@font-face { font-family: "flb-swords"; src: url("../../../systems/forbidden-lands/fonts/swordlings.ttf"); }
-@font-face { font-family: "flb-skulls"; src: url("../../../systems/forbidden-lands/fonts/skullz.ttf"); }
+@font-face { font-family: "flbg-swords"; src: url("../../../systems/forbidden-lands/fonts/swordlings.ttf"); }
+@font-face { font-family: "flbg-skulls"; src: url("../../../systems/forbidden-lands/fonts/skullz.ttf"); }
 
-.fl-bourgs, .flb-fiche, .flb-chat {
-  --flb-ink: var(--color-theme-text, #222020);
-  --flb-paper: var(--color-theme-background, #fff);
-  --flb-accent: var(--color-theme-accent, #a00404);
-  --flb-g2: var(--color-theme-gray-200, #dddddd);
-  --flb-g3: #bbbbbb;
-  --flb-g5: #858585;
-  --flb-g4: var(--color-theme-gray-400, #999999);
-  --flb-g6: var(--color-theme-gray-600, #707070);
-  --flb-g8: var(--color-theme-gray-800, #333333);
-  --flb-teal: var(--color-theme-alt-600, #36b5a7);
-  --flb-teal-d: var(--color-theme-alt-800, #005d67);
-  --flb-sand: var(--color-theme-alt-1000, #bcb192);
-  --flb-zebra: color-mix(in srgb, var(--flb-g2) 50%, transparent);
-  --flb-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
-  --flb-title: "IM Fell Three Line Pica", "IM Fell DW Pica", Georgia, serif;
-  --flb-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
-  --flb-ui: Author, Signika, "Helvetica Neue", sans-serif;
-  --flb-ease: cubic-bezier(.2, .7, .3, 1);
+.fl-bourgs, .flbg-fiche, .flbg-chat {
+  --flbg-ink: var(--color-theme-text, #222020);
+  --flbg-paper: var(--color-theme-background, #fff);
+  --flbg-accent: var(--color-theme-accent, #a00404);
+  --flbg-g2: var(--color-theme-gray-200, #dddddd);
+  --flbg-g3: #bbbbbb;
+  --flbg-g5: #858585;
+  --flbg-g4: var(--color-theme-gray-400, #999999);
+  --flbg-g6: var(--color-theme-gray-600, #707070);
+  --flbg-g8: var(--color-theme-gray-800, #333333);
+  --flbg-teal: var(--color-theme-alt-600, #36b5a7);
+  --flbg-teal-d: var(--color-theme-alt-800, #005d67);
+  --flbg-sand: var(--color-theme-alt-1000, #bcb192);
+  --flbg-zebra: color-mix(in srgb, var(--flbg-g2) 50%, transparent);
+  --flbg-head: "IM Fell DW Pica SC", "IM Fell DW Pica", Georgia, serif;
+  --flbg-title: "IM Fell Three Line Pica", "IM Fell DW Pica", Georgia, serif;
+  --flbg-text: "IM Fell Great Primer", "IM Fell DW Pica", Georgia, serif;
+  --flbg-ui: Author, Signika, "Helvetica Neue", sans-serif;
+  --flbg-ease: cubic-bezier(.2, .7, .3, 1);
 }
 
 /* ---------------------------------------------------------------- fenêtre */
-.application.fl-bourgs { background: var(--flb-paper); }
-.application.fl-bourgs > .window-header { background: var(--flb-g8); color: #fff; border-bottom: 0; }
+.application.fl-bourgs { background: var(--flbg-paper); }
+.application.fl-bourgs > .window-header { background: var(--flbg-g8); color: #fff; border-bottom: 0; }
 .application.fl-bourgs > .window-header .window-title {
-  font-family: var(--flb-head); font-size: 15px; letter-spacing: .6px; color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, .6);
+  font-family: var(--flbg-head); font-size: 15px; letter-spacing: .6px; color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, .6);
 }
 .application.fl-bourgs > .window-header :is(button, a) { color: #fff; }
 .fl-bourgs .window-content {
   padding: 0; display: flex; flex-direction: column; overflow: hidden;
-  background: var(--flb-paper); color: var(--flb-ink);
-  font-family: var(--flb-text); font-size: 15px; line-height: 1.42;
+  background: var(--flbg-paper); color: var(--flbg-ink);
+  font-family: var(--flbg-text); font-size: 15px; line-height: 1.42;
 }
 
 /* ---------------------------------------------------------------- onglets (bandeau du système) */
-.flb-nav {
+.flbg-nav {
   display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: wrap;
-  background: var(--flb-g8); padding: 0 12px; min-height: 44px;
+  background: var(--flbg-g8); padding: 0 12px; min-height: 44px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .25); position: relative; z-index: 2;
 }
-.fl-bourgs .flb-tab {
+.fl-bourgs .flbg-tab {
   position: relative; padding: 12px 18px 10px; color: #fff; text-decoration: none; cursor: pointer;
-  font-family: var(--flb-text); font-size: 16px; line-height: 1; text-transform: uppercase; white-space: nowrap;
+  font-family: var(--flbg-text); font-size: 16px; line-height: 1; text-transform: uppercase; white-space: nowrap;
   transition: text-shadow .2s, filter .2s;
 }
-.fl-bourgs .flb-tab:hover { color: #fff; text-shadow: 0 0 6px #fff; }
-.fl-bourgs .flb-tab.active { filter: drop-shadow(0 0 2px #999); text-shadow: 0 0 10px #fff; }
-.fl-bourgs .flb-tab.active::before,
-.fl-bourgs .flb-tab.active::after { position: absolute; top: 50%; text-transform: lowercase; animation: flb-fade .3s var(--flb-ease); }
-.fl-bourgs .flb-tab.active::before { content: "x"; font-family: "flb-swords", "Swordlings"; font-size: 16px; left: 0; transform: translateY(-55%); }
-.fl-bourgs .flb-tab.active::after { content: "l"; font-family: "flb-skulls", "skullz"; font-size: 24px; right: -3px; transform: translateY(-52%); }
+.fl-bourgs .flbg-tab:hover { color: #fff; text-shadow: 0 0 6px #fff; }
+.fl-bourgs .flbg-tab.active { filter: drop-shadow(0 0 2px #999); text-shadow: 0 0 10px #fff; }
+.fl-bourgs .flbg-tab.active::before,
+.fl-bourgs .flbg-tab.active::after { position: absolute; top: 50%; text-transform: lowercase; animation: flbg-fade .3s var(--flbg-ease); }
+.fl-bourgs .flbg-tab.active::before { content: "x"; font-family: "flbg-swords", "Swordlings"; font-size: 16px; left: 0; transform: translateY(-55%); }
+.fl-bourgs .flbg-tab.active::after { content: "l"; font-family: "flbg-skulls", "skullz"; font-size: 24px; right: -3px; transform: translateY(-52%); }
 
-.application.fl-bourgs .flb-nav input.flb-search {
+.application.fl-bourgs .flbg-nav input.flbg-search {
   margin-left: auto; width: 240px; height: 28px; padding: 0 10px;
-  font-family: var(--flb-ui); font-size: 13px; color: #fff;
+  font-family: var(--flbg-ui); font-size: 13px; color: #fff;
   background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .35); border-radius: 3px; box-shadow: none;
-  transition: background .2s, color .2s, box-shadow .2s, width .25s var(--flb-ease);
+  transition: background .2s, color .2s, box-shadow .2s, width .25s var(--flbg-ease);
 }
-.application.fl-bourgs .flb-nav input.flb-search::placeholder { color: rgba(255, 255, 255, .6); }
-.application.fl-bourgs .flb-nav input.flb-search:focus { width: 280px; background: #fff; color: var(--flb-ink); border-color: var(--flb-teal-d); box-shadow: 0 0 10px var(--flb-teal); outline: none; }
+.application.fl-bourgs .flbg-nav input.flbg-search::placeholder { color: rgba(255, 255, 255, .6); }
+.application.fl-bourgs .flbg-nav input.flbg-search:focus { width: 280px; background: #fff; color: var(--flbg-ink); border-color: var(--flbg-teal-d); box-shadow: 0 0 10px var(--flbg-teal); outline: none; }
 
 /* ---------------------------------------------------------------- mise en page */
-.flb-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.flb-body.flb-enter { animation: flb-enter .3s var(--flb-ease); }
-.flb-scroll {
+.flbg-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.flbg-body.flbg-enter { animation: flbg-enter .3s var(--flbg-ease); }
+.flbg-scroll {
   overflow-y: auto; padding: 14px 18px 22px; flex: 1; min-height: 0; container-type: inline-size;
-  scrollbar-width: thin; scrollbar-color: var(--flb-g4) transparent;
+  scrollbar-width: thin; scrollbar-color: var(--flbg-g4) transparent;
 }
-.flb-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
-.flb-detail {
-  overflow-y: auto; min-height: 0; padding: 14px 20px 22px; background: var(--flb-paper);
-  border-left: 1px solid var(--flb-g2); box-shadow: inset 8px 0 10px -10px rgba(0, 0, 0, .35);
-  scrollbar-width: thin; scrollbar-color: var(--flb-g4) transparent;
+.flbg-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.flbg-detail {
+  overflow-y: auto; min-height: 0; padding: 14px 20px 22px; background: var(--flbg-paper);
+  border-left: 1px solid var(--flbg-g2); box-shadow: inset 8px 0 10px -10px rgba(0, 0, 0, .35);
+  scrollbar-width: thin; scrollbar-color: var(--flbg-g4) transparent;
 }
 
 /* ---------------------------------------------------------------- textes */
-.fl-bourgs :is(h1, h2, h3, h4), .flb-fiche :is(h1, h2, h3, h4) { color: var(--flb-ink); border: 0; font-weight: normal; }
-.fl-bourgs h2 { font-family: var(--flb-title); font-size: 24px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 4px 0 2px; }
+.fl-bourgs :is(h1, h2, h3, h4), .flbg-fiche :is(h1, h2, h3, h4) { color: var(--flbg-ink); border: 0; font-weight: normal; }
+.fl-bourgs h2 { font-family: var(--flbg-title); font-size: 24px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 4px 0 2px; }
 .fl-bourgs h3 {
-  font-family: var(--flb-head); font-size: 16.5px; font-weight: bold; text-transform: uppercase; text-align: center;
+  font-family: var(--flbg-head); font-size: 16.5px; font-weight: bold; text-transform: uppercase; text-align: center;
   letter-spacing: .3px; margin: 2px 0 8px; line-height: 1.2;
 }
 .fl-bourgs h3::after {
@@ -95,211 +95,211 @@
   background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
 }
 .fl-bourgs h4 {
-  font-family: var(--flb-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--flb-g6);
-  margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--flb-g2);
+  font-family: var(--flbg-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--flbg-g6);
+  margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--flbg-g2);
 }
 .fl-bourgs p { margin: 4px 0; }
-.fl-bourgs a { color: var(--flb-accent); cursor: pointer; text-decoration: none; transition: text-shadow .15s, color .15s; }
-.fl-bourgs a:hover { text-shadow: 0 0 6px color-mix(in srgb, var(--flb-accent) 55%, transparent); }
+.fl-bourgs a { color: var(--flbg-accent); cursor: pointer; text-decoration: none; transition: text-shadow .15s, color .15s; }
+.fl-bourgs a:hover { text-shadow: 0 0 6px color-mix(in srgb, var(--flbg-accent) 55%, transparent); }
 .fl-bourgs ol { margin: 4px 0; padding-left: 22px; }
 .fl-bourgs ol li { margin: 7px 0; }
-.fl-bourgs code { font-family: var(--flb-ui); background: var(--flb-zebra); padding: 0 4px; border-radius: 3px; }
-.flb-hint { color: var(--flb-g6); font-style: italic; font-size: 13.5px; }
-.flb-sub { color: var(--flb-g6); font-style: italic; text-align: center; margin-top: 0 !important; }
-.flb-center { text-align: center; }
+.fl-bourgs code { font-family: var(--flbg-ui); background: var(--flbg-zebra); padding: 0 4px; border-radius: 3px; }
+.flbg-hint { color: var(--flbg-g6); font-style: italic; font-size: 13.5px; }
+.flbg-sub { color: var(--flbg-g6); font-style: italic; text-align: center; margin-top: 0 !important; }
+.flbg-center { text-align: center; }
 
 /* ---------------------------------------------------------------- encadrés (cadre encré de la fiche) */
-.flb-card {
-  position: relative; background: var(--flb-paper); padding: 12px 16px; margin-bottom: 14px;
+.flbg-card {
+  position: relative; background: var(--flbg-paper); padding: 12px 16px; margin-bottom: 14px;
   border: 6px solid transparent;
   border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
 }
-.flb-aide { max-width: 760px; margin: 0 auto; }
+.flbg-aide { max-width: 760px; margin: 0 auto; }
 
 /* ---------------------------------------------------------------- formulaire */
-.flb-form { background: color-mix(in srgb, var(--flb-sand) 14%, var(--flb-paper)); }
-.flb-champs { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 10px 14px; }
-@container (max-width: 700px) { .flb-champs { grid-template-columns: 1fr; } }
-.flb-champs label { display: flex; flex-direction: column; gap: 3px; font-family: var(--flb-text); font-weight: bold; font-size: 14px; }
-.flb-row { display: flex; gap: 6px; align-items: center; }
-.flb-row input { flex: 1; min-width: 0; }
-.flb-check { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; cursor: pointer; font-size: 14.5px; }
+.flbg-form { background: color-mix(in srgb, var(--flbg-sand) 14%, var(--flbg-paper)); }
+.flbg-champs { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 10px 14px; }
+@container (max-width: 700px) { .flbg-champs { grid-template-columns: 1fr; } }
+.flbg-champs label { display: flex; flex-direction: column; gap: 3px; font-family: var(--flbg-text); font-weight: bold; font-size: 14px; }
+.flbg-row { display: flex; gap: 6px; align-items: center; }
+.flbg-row input { flex: 1; min-width: 0; }
+.flbg-check { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; cursor: pointer; font-size: 14.5px; }
 .application.fl-bourgs :is(input[type="text"], input[type="search"], select) {
-  font-family: var(--flb-ui); font-size: 14px; color: var(--flb-ink); background: var(--flb-paper);
-  border: 1px solid var(--flb-g4); border-radius: 3px; box-shadow: inset 0 0 6px var(--flb-g2);
+  font-family: var(--flbg-ui); font-size: 14px; color: var(--flbg-ink); background: var(--flbg-paper);
+  border: 1px solid var(--flbg-g4); border-radius: 3px; box-shadow: inset 0 0 6px var(--flbg-g2);
   padding: 4px 8px; height: auto; min-height: 30px; transition: box-shadow .2s, border-color .2s;
 }
-.application.fl-bourgs :is(input[type="text"], input[type="search"]:not(.flb-search), select):focus { outline: none; border-color: var(--flb-teal-d); box-shadow: 0 0 10px var(--flb-teal); }
-.application.fl-bourgs input[type="text"]::placeholder { color: var(--flb-ink); opacity: .45; }
-.application.fl-bourgs input[type="checkbox"] { accent-color: var(--flb-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
+.application.fl-bourgs :is(input[type="text"], input[type="search"]:not(.flbg-search), select):focus { outline: none; border-color: var(--flbg-teal-d); box-shadow: 0 0 10px var(--flbg-teal); }
+.application.fl-bourgs input[type="text"]::placeholder { color: var(--flbg-ink); opacity: .45; }
+.application.fl-bourgs input[type="checkbox"] { accent-color: var(--flbg-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
 
 /* ---------------------------------------------------------------- boutons (comme la fiche) */
 .application.fl-bourgs button {
-  font-family: var(--flb-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flb-ink);
-  background: transparent; border: 1px solid var(--flb-g4); border-radius: 3px; box-shadow: none;
+  font-family: var(--flbg-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flbg-ink);
+  background: transparent; border: 1px solid var(--flbg-g4); border-radius: 3px; box-shadow: none;
   padding: 5px 12px; height: auto; min-height: 0; cursor: pointer;
   transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
 }
-.application.fl-bourgs button:hover { background: var(--flb-g2); border-color: var(--flb-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flb-accent) 55%, transparent); }
+.application.fl-bourgs button:hover { background: var(--flbg-g2); border-color: var(--flbg-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flbg-accent) 55%, transparent); }
 .application.fl-bourgs button:active { transform: translateY(1px); }
-.application.fl-bourgs button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flb-teal); }
-.application.fl-bourgs button.flb-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
-.application.fl-bourgs button.flb-official { background: var(--flb-g8); color: #fff; border-color: var(--flb-g8); }
-.application.fl-bourgs button.flb-official:hover { background: #111; text-shadow: 0 0 8px #fff; }
-.flb-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.flb-buttons button { flex: 1 1 auto; }
+.application.fl-bourgs button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flbg-teal); }
+.application.fl-bourgs button.flbg-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
+.application.fl-bourgs button.flbg-official { background: var(--flbg-g8); color: #fff; border-color: var(--flbg-g8); }
+.application.fl-bourgs button.flbg-official:hover { background: #111; text-shadow: 0 0 8px #fff; }
+.flbg-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.flbg-buttons button { flex: 1 1 auto; }
 
 /* ---------------------------------------------------------------- la fiche (fenêtre et journal) */
-.flb-fiche { font-family: var(--flb-text); font-size: 15px; line-height: 1.45; color: var(--flb-ink); }
-.flb-tete { text-align: center; padding: 2px 0 6px; }
-.flb-tete::before {
+.flbg-fiche { font-family: var(--flbg-text); font-size: 15px; line-height: 1.45; color: var(--flbg-ink); }
+.flbg-tete { text-align: center; padding: 2px 0 6px; }
+.flbg-tete::before {
   content: ""; display: block; height: 64px; max-width: 560px; margin: 0 auto -2px;
   background: url("../../../systems/forbidden-lands/assets/journal-art/top_border.webp") center / contain no-repeat;
 }
-.flb-fiche .flb-tete h1 { font-family: var(--flb-title); font-size: 34px; line-height: 1.05; text-transform: uppercase; text-align: center; margin: 4px 0 0; border: 0; }
-.flb-fiche .flb-soustitre { font-family: var(--flb-head); text-transform: uppercase; letter-spacing: 3px; color: var(--flb-g6); text-align: center; margin: 2px 0 4px; }
-.flb-fiche .flb-soustitre::after {
+.flbg-fiche .flbg-tete h1 { font-family: var(--flbg-title); font-size: 34px; line-height: 1.05; text-transform: uppercase; text-align: center; margin: 4px 0 0; border: 0; }
+.flbg-fiche .flbg-soustitre { font-family: var(--flbg-head); text-transform: uppercase; letter-spacing: 3px; color: var(--flbg-g6); text-align: center; margin: 2px 0 4px; }
+.flbg-fiche .flbg-soustitre::after {
   content: ""; display: block; width: 150px; height: 11px; margin: 6px auto 0;
   background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
 }
-.flb-fiche .flb-section h2 {
-  font-family: var(--flb-title); font-size: 22px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 18px 0 6px; border: 0;
+.flbg-fiche .flbg-section h2 {
+  font-family: var(--flbg-title); font-size: 22px; line-height: 1.1; text-transform: uppercase; text-align: center; margin: 18px 0 6px; border: 0;
 }
-.flb-fiche .flb-section h2::after {
+.flbg-fiche .flbg-section h2::after {
   content: ""; display: block; width: 130px; height: 10px; margin: 4px auto 0;
   background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat; opacity: .9;
 }
-.flb-ligne { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 14px; padding: 7px 4px; border-bottom: 1px solid var(--flb-g2); transition: background .25s; }
-.flb-ligne:nth-child(even of .flb-ligne) { background: var(--flb-zebra); }
-.flb-lib { font-family: var(--flb-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--flb-g6); padding-top: 2px; }
-.flb-val { min-width: 0; }
-.flb-res + .flb-res { margin-top: 6px; padding-top: 6px; border-top: 1px dotted var(--flb-g2); }
-.flb-res b { font-weight: bold; }
-.flb-citation { font-style: italic; }
-.flb-col i { font-family: var(--flb-head); font-style: normal; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flb-g6); margin-right: 3px; }
-.flb-sep { color: var(--flb-g4); }
-.flb-txt { color: var(--flb-g6); font-size: 14px; }
-.flb-sous { list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--flb-g2); }
-.flb-sous li { margin: 3px 0; font-size: 14.5px; }
-.flb-sous-lib { font-family: var(--flb-head); font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flb-g6); margin-right: 4px; }
-.flb-malus { font-family: var(--flb-ui); font-size: 12px; color: var(--flb-accent); white-space: nowrap; }
-.flb-pied { text-align: center; font-style: italic; color: var(--flb-g6); margin-top: 16px; }
-@container (max-width: 560px) { .flb-ligne { grid-template-columns: 1fr; } }
+.flbg-ligne { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 14px; padding: 7px 4px; border-bottom: 1px solid var(--flbg-g2); transition: background .25s; }
+.flbg-ligne:nth-child(even of .flbg-ligne) { background: var(--flbg-zebra); }
+.flbg-lib { font-family: var(--flbg-head); font-size: 13.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--flbg-g6); padding-top: 2px; }
+.flbg-val { min-width: 0; }
+.flbg-res + .flbg-res { margin-top: 6px; padding-top: 6px; border-top: 1px dotted var(--flbg-g2); }
+.flbg-res b { font-weight: bold; }
+.flbg-citation { font-style: italic; }
+.flbg-col i { font-family: var(--flbg-head); font-style: normal; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flbg-g6); margin-right: 3px; }
+.flbg-sep { color: var(--flbg-g4); }
+.flbg-txt { color: var(--flbg-g6); font-size: 14px; }
+.flbg-sous { list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--flbg-g2); }
+.flbg-sous li { margin: 3px 0; font-size: 14.5px; }
+.flbg-sous-lib { font-family: var(--flbg-head); font-size: 12px; text-transform: uppercase; letter-spacing: .3px; color: var(--flbg-g6); margin-right: 4px; }
+.flbg-malus { font-family: var(--flbg-ui); font-size: 12px; color: var(--flbg-accent); white-space: nowrap; }
+.flbg-pied { text-align: center; font-style: italic; color: var(--flbg-g6); margin-top: 16px; }
+@container (max-width: 560px) { .flbg-ligne { grid-template-columns: 1fr; } }
 
 /* outils de la fenêtre : jets, dé de relance */
-.flb-jet, .flb-de {
-  display: inline-block; margin-left: 6px; font-family: var(--flb-ui); font-size: 11px; line-height: 1.5; white-space: nowrap; vertical-align: middle;
+.flbg-jet, .flbg-de {
+  display: inline-block; margin-left: 6px; font-family: var(--flbg-ui); font-size: 11px; line-height: 1.5; white-space: nowrap; vertical-align: middle;
   padding: 0 6px; border-radius: 9px; background: #e6e3de; color: #4a4542; text-transform: none; letter-spacing: 0; font-style: normal; font-weight: normal;
 }
-.flb-de { margin-left: 4px; background: transparent; border: 1px solid var(--flb-g4); }
-.fl-bourgs a.flb-relancer { margin-left: 6px; color: var(--flb-g6); font-size: 13px; transition: color .15s, transform .25s var(--flb-ease); display: inline-block; }
-.fl-bourgs a.flb-relancer:hover { color: var(--flb-accent); transform: rotate(-25deg) scale(1.15); }
-.flb-ligne.flb-flash { animation: flb-flash 1.1s var(--flb-ease); }
+.flbg-de { margin-left: 4px; background: transparent; border: 1px solid var(--flbg-g4); }
+.fl-bourgs a.flbg-relancer { margin-left: 6px; color: var(--flbg-g6); font-size: 13px; transition: color .15s, transform .25s var(--flbg-ease); display: inline-block; }
+.fl-bourgs a.flbg-relancer:hover { color: var(--flbg-accent); transform: rotate(-25deg) scale(1.15); }
+.flbg-ligne.flbg-flash { animation: flbg-flash 1.1s var(--flbg-ease); }
 
-.flb-histoire p { text-align: justify; margin: 6px 0; text-indent: 1.2em; }
-.flb-histoire p:first-of-type { text-indent: 0; }
-.flb-histoire p:first-of-type::first-letter { font-family: var(--flb-title); font-size: 2.6em; float: left; line-height: .85; margin: 4px 6px 0 0; }
-.flb-fiche ul.flb-pistes { margin: 4px 0 8px; padding-left: 20px; list-style-type: "✥  "; }
-.flb-fiche ul.flb-pistes li { margin: 4px 0; }
-.flb-fiche ul.flb-pistes li::marker { color: var(--flb-accent); }
-.flb-note {
-  margin: 14px 0 6px; padding: 8px 14px; background: color-mix(in srgb, var(--flb-sand) 16%, var(--flb-paper));
+.flbg-histoire p { text-align: justify; margin: 6px 0; text-indent: 1.2em; }
+.flbg-histoire p:first-of-type { text-indent: 0; }
+.flbg-histoire p:first-of-type::first-letter { font-family: var(--flbg-title); font-size: 2.6em; float: left; line-height: .85; margin: 4px 6px 0 0; }
+.flbg-fiche ul.flbg-pistes { margin: 4px 0 8px; padding-left: 20px; list-style-type: "✥  "; }
+.flbg-fiche ul.flbg-pistes li { margin: 4px 0; }
+.flbg-fiche ul.flbg-pistes li::marker { color: var(--flbg-accent); }
+.flbg-note {
+  margin: 14px 0 6px; padding: 8px 14px; background: color-mix(in srgb, var(--flbg-sand) 16%, var(--flbg-paper));
   border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
 }
-.flb-note p { margin: 5px 0; }
-.flb-buttons.flb-haut { margin: 0 0 6px; }
+.flbg-note p { margin: 5px 0; }
+.flbg-buttons.flbg-haut { margin: 0 0 6px; }
 
 /* ---------------------------------------------------------------- les tables */
-.fl-bourgs .flb-liste { list-style: none; margin: 0; padding: 0; }
-.flb-liste li { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 5px 6px; border-bottom: 1px solid var(--flb-g2); cursor: pointer; font-size: 14.5px; transition: background .15s, text-shadow .15s; }
-.flb-liste li span:first-child { flex: 1; min-width: 0; }
-.flb-liste li:hover { background: var(--flb-zebra); text-shadow: 0 0 6px color-mix(in srgb, var(--flb-teal) 60%, transparent); }
-.flb-liste li.sel { background: color-mix(in srgb, var(--flb-accent) 10%, var(--flb-paper)); box-shadow: inset 3px 0 0 var(--flb-accent); }
-.flb-tag {
-  font-family: var(--flb-ui); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; vertical-align: middle;
-  border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; color: var(--flb-g6); white-space: nowrap; font-style: normal;
+.fl-bourgs .flbg-liste { list-style: none; margin: 0; padding: 0; }
+.flbg-liste li { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 5px 6px; border-bottom: 1px solid var(--flbg-g2); cursor: pointer; font-size: 14.5px; transition: background .15s, text-shadow .15s; }
+.flbg-liste li span:first-child { flex: 1; min-width: 0; }
+.flbg-liste li:hover { background: var(--flbg-zebra); text-shadow: 0 0 6px color-mix(in srgb, var(--flbg-teal) 60%, transparent); }
+.flbg-liste li.sel { background: color-mix(in srgb, var(--flbg-accent) 10%, var(--flbg-paper)); box-shadow: inset 3px 0 0 var(--flbg-accent); }
+.flbg-tag {
+  font-family: var(--flbg-ui); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; vertical-align: middle;
+  border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; color: var(--flbg-g6); white-space: nowrap; font-style: normal;
 }
-.flb-essai {
-  margin: 12px 0; padding: 10px 14px; background: color-mix(in srgb, var(--flb-sand) 18%, var(--flb-paper));
+.flbg-essai {
+  margin: 12px 0; padding: 10px 14px; background: color-mix(in srgb, var(--flbg-sand) 18%, var(--flbg-paper));
   border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat;
-  animation: flb-enter .3s var(--flb-ease);
+  animation: flbg-enter .3s var(--flbg-ease);
 }
-.fl-bourgs table.flb-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 10px 0 0; font-family: var(--flb-text); font-size: 14.5px; }
-.fl-bourgs .flb-table :is(thead, tbody, tr) { background: transparent; border: 0; }
-.fl-bourgs .flb-table th {
-  position: sticky; top: -14px; z-index: 1; text-align: left; padding: 7px 8px 5px; background: var(--flb-paper); color: var(--flb-ink); text-shadow: none;
-  font-family: var(--flb-ui); font-weight: bold; font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flb-ink);
+.fl-bourgs table.flbg-table { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 10px 0 0; font-family: var(--flbg-text); font-size: 14.5px; }
+.fl-bourgs .flbg-table :is(thead, tbody, tr) { background: transparent; border: 0; }
+.fl-bourgs .flbg-table th {
+  position: sticky; top: -14px; z-index: 1; text-align: left; padding: 7px 8px 5px; background: var(--flbg-paper); color: var(--flbg-ink); text-shadow: none;
+  font-family: var(--flbg-ui); font-weight: bold; font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flbg-ink);
 }
-.fl-bourgs .flb-table td { padding: 6px 8px; vertical-align: top; color: var(--flb-ink); border: 0; border-bottom: 1px solid var(--flb-g2); background: transparent; }
-.fl-bourgs .flb-table tbody tr:nth-child(odd) td { background: var(--flb-zebra); }
-.fl-bourgs .flb-table td.flb-plage { font-family: var(--flb-ui); font-weight: bold; white-space: nowrap; width: 60px; }
+.fl-bourgs .flbg-table td { padding: 6px 8px; vertical-align: top; color: var(--flbg-ink); border: 0; border-bottom: 1px solid var(--flbg-g2); background: transparent; }
+.fl-bourgs .flbg-table tbody tr:nth-child(odd) td { background: var(--flbg-zebra); }
+.fl-bourgs .flbg-table td.flbg-plage { font-family: var(--flbg-ui); font-weight: bold; white-space: nowrap; width: 60px; }
 
 /* ---------------------------------------------------------------- écran vide */
-.flb-empty { margin: auto; text-align: center; max-width: 480px; padding: 30px; }
-.flb-empty .flb-raven { width: 170px; opacity: .9; margin-bottom: 6px; border: 0; animation: flb-enter 1s var(--flb-ease); }
-.flb-empty button { margin-top: 12px; }
+.flbg-empty { margin: auto; text-align: center; max-width: 480px; padding: 30px; }
+.flbg-empty .flbg-raven { width: 170px; opacity: .9; margin-bottom: 6px; border: 0; animation: flbg-enter 1s var(--flbg-ease); }
+.flbg-empty button { margin-top: 12px; }
 
 /* ---------------------------------------------------------------- message du chat */
-.flb-chat { font-family: var(--flb-text); font-size: 14.5px; line-height: 1.4; }
-.flb-chat h3 { font-family: var(--flb-head); font-size: 14px; text-transform: uppercase; letter-spacing: .4px; text-align: center; margin: 0 0 6px; border: 0; }
-.flb-chat h3::after {
+.flbg-chat { font-family: var(--flbg-text); font-size: 14.5px; line-height: 1.4; }
+.flbg-chat h3 { font-family: var(--flbg-head); font-size: 14px; text-transform: uppercase; letter-spacing: .4px; text-align: center; margin: 0 0 6px; border: 0; }
+.flbg-chat h3::after {
   content: ""; display: block; width: 100px; height: 9px; margin: 3px auto 0;
   background: url("../../../systems/forbidden-lands/assets/journal-art/endstop.webp") center / contain no-repeat;
 }
 
 /* ---------------------------------------------------------------- animations */
-@keyframes flb-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes flb-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes flb-flash { 0% { background: color-mix(in srgb, var(--flb-accent) 18%, var(--flb-paper)); } 100% { background: transparent; } }
+@keyframes flbg-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flbg-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes flbg-flash { 0% { background: color-mix(in srgb, var(--flbg-accent) 18%, var(--flbg-paper)); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) {
-  .fl-bourgs *, .flb-fiche * { animation: none !important; transition: none !important; }
+  .fl-bourgs *, .flbg-fiche * { animation: none !important; transition: none !important; }
 }
 
 
 /* ---------------------------------------------------------------- propre aux bourgs */
-.fl-bourgs .flb-split { grid-template-columns: minmax(230px, .55fr) minmax(0, 1.6fr); }
-.fl-bourgs .flb-gauche { background: color-mix(in srgb, var(--flb-sand) 10%, var(--flb-paper)); }
-.fl-bourgs .flb-gauche .flb-champs { grid-template-columns: 1fr; }
-.fl-bourgs .flb-gauche .flb-liste li { flex-direction: column; align-items: flex-start; gap: 1px; }
-.flb-liste li b { font-size: 16px; font-weight: normal; }
-.flb-liste li small { font-size: 13px; font-style: italic; color: var(--flb-g6); }
-.application.fl-bourgs input.flb-nom {
+.fl-bourgs .flbg-split { grid-template-columns: minmax(230px, .55fr) minmax(0, 1.6fr); }
+.fl-bourgs .flbg-gauche { background: color-mix(in srgb, var(--flbg-sand) 10%, var(--flbg-paper)); }
+.fl-bourgs .flbg-gauche .flbg-champs { grid-template-columns: 1fr; }
+.fl-bourgs .flbg-gauche .flbg-liste li { flex-direction: column; align-items: flex-start; gap: 1px; }
+.flbg-liste li b { font-size: 16px; font-weight: normal; }
+.flbg-liste li small { font-size: 13px; font-style: italic; color: var(--flbg-g6); }
+.application.fl-bourgs input.flbg-nom {
   width: 100%; border: 0; background: transparent; box-shadow: none; text-align: center; padding: 0; min-height: 0; height: 44px;
-  font-family: var(--flb-title); font-size: 34px; line-height: 1.1; text-transform: uppercase; color: var(--flb-ink);
+  font-family: var(--flbg-title); font-size: 34px; line-height: 1.1; text-transform: uppercase; color: var(--flbg-ink);
 }
-.application.fl-bourgs input.flb-nom:focus { border: 0; box-shadow: 0 2px 0 0 var(--flb-accent); }
-.application.fl-bourgs input[type="number"] { font-family: var(--flb-ui); font-size: 14px; width: 58px; height: 30px; text-align: center; color: var(--flb-ink); background: var(--flb-paper); border: 1px solid var(--flb-g4); border-radius: 3px; }
-.flb-fiche table.flb-lieux { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 4px 0 8px; font-family: var(--flb-text); font-size: 14.5px; }
-.flb-lieux :is(thead, tbody, tr) { background: transparent; border: 0; }
-.flb-fiche .flb-lieux th { text-align: left; padding: 5px 6px 4px; background: transparent; color: var(--flb-ink); text-shadow: none; font-family: var(--flb-ui); font-size: 12px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flb-ink); }
-.flb-fiche .flb-lieux td { padding: 5px 6px; vertical-align: top; border: 0; border-bottom: 1px solid var(--flb-g2); color: var(--flb-ink); background: transparent; }
-.flb-fiche .flb-lieux tbody tr:nth-child(odd) td { background: var(--flb-zebra); }
-.flb-lieux td.flb-outils { white-space: nowrap; text-align: right; }
-.flb-ferme td { text-decoration: line-through; opacity: .55; }
-.flb-bas { color: var(--flb-accent) !important; }
-.flb-fait { text-decoration: line-through; opacity: .6; }
-.flb-affaire { display: flex; gap: 8px; align-items: flex-start; }
-.flb-affaire > span:nth-of-type(1) { flex: 1; min-width: 0; }
-.flb-outils { white-space: nowrap; }
-.fl-bourgs .flb-outils a, .fl-bourgs a.flb-relancer { color: var(--flb-g6); font-size: 13px; padding: 2px 4px; margin: 0; }
-.fl-bourgs .flb-outils a:hover { color: var(--flb-accent); }
-.flb-mois { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.flb-mois label { display: flex; align-items: center; gap: 6px; }
-.flb-alerte { color: var(--flb-accent); text-align: center; font-style: italic; }
-.flb-chrono { margin: 0 0 10px; padding: 6px 0 8px; border-bottom: 1px solid var(--flb-g2); }
-.flb-chrono b { font-family: var(--flb-head); text-transform: uppercase; letter-spacing: .3px; }
-.flb-chrono ul, .flb-chat ul { margin: 3px 0 0; padding-left: 18px; }
-.flb-chrono li, .flb-chat li { margin: 2px 0; }
-.flb-attrs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
-.flb-attr { text-align: center; padding: 6px 2px 8px; border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat; }
-.flb-attr b { display: block; font-family: var(--flb-title); font-size: 30px; line-height: 1; font-weight: normal; }
-.flb-attr span { font-family: var(--flb-head); font-size: 13px; text-transform: uppercase; }
-.flb-exception b { color: var(--flb-accent); }
-.flb-morceaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
-.flb-morceau { text-align: center; padding: 10px 6px; border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat; }
-.flb-morceau i { display: block; font-family: var(--flb-head); font-style: normal; font-size: 12px; text-transform: uppercase; color: var(--flb-g6); }
-.flb-morceau b { font-weight: normal; font-size: 17px; }
-.flb-grande { font-size: 19px; line-height: 1.35; text-align: center; font-style: italic; margin: 10px auto !important; max-width: 560px; }
-.flb-regles p, .flb-regles li { margin: 6px 0; }
-.fl-bourgs .flb-champs label { min-width: 0; }
-.application.fl-bourgs .flb-champs :is(input, select) { width: 100%; min-width: 0; box-sizing: border-box; }
+.application.fl-bourgs input.flbg-nom:focus { border: 0; box-shadow: 0 2px 0 0 var(--flbg-accent); }
+.application.fl-bourgs input[type="number"] { font-family: var(--flbg-ui); font-size: 14px; width: 58px; height: 30px; text-align: center; color: var(--flbg-ink); background: var(--flbg-paper); border: 1px solid var(--flbg-g4); border-radius: 3px; }
+.flbg-fiche table.flbg-lieux { width: 100%; border-collapse: collapse; background: transparent; border: 0; margin: 4px 0 8px; font-family: var(--flbg-text); font-size: 14.5px; }
+.flbg-lieux :is(thead, tbody, tr) { background: transparent; border: 0; }
+.flbg-fiche .flbg-lieux th { text-align: left; padding: 5px 6px 4px; background: transparent; color: var(--flbg-ink); text-shadow: none; font-family: var(--flbg-ui); font-size: 12px; text-transform: uppercase; letter-spacing: .3px; border: 0; border-bottom: 2px solid var(--flbg-ink); }
+.flbg-fiche .flbg-lieux td { padding: 5px 6px; vertical-align: top; border: 0; border-bottom: 1px solid var(--flbg-g2); color: var(--flbg-ink); background: transparent; }
+.flbg-fiche .flbg-lieux tbody tr:nth-child(odd) td { background: var(--flbg-zebra); }
+.flbg-lieux td.flbg-outils { white-space: nowrap; text-align: right; }
+.flbg-ferme td { text-decoration: line-through; opacity: .55; }
+.flbg-bas { color: var(--flbg-accent) !important; }
+.flbg-fait { text-decoration: line-through; opacity: .6; }
+.flbg-affaire { display: flex; gap: 8px; align-items: flex-start; }
+.flbg-affaire > span:nth-of-type(1) { flex: 1; min-width: 0; }
+.flbg-outils { white-space: nowrap; }
+.fl-bourgs .flbg-outils a, .fl-bourgs a.flbg-relancer { color: var(--flbg-g6); font-size: 13px; padding: 2px 4px; margin: 0; }
+.fl-bourgs .flbg-outils a:hover { color: var(--flbg-accent); }
+.flbg-mois { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.flbg-mois label { display: flex; align-items: center; gap: 6px; }
+.flbg-alerte { color: var(--flbg-accent); text-align: center; font-style: italic; }
+.flbg-chrono { margin: 0 0 10px; padding: 6px 0 8px; border-bottom: 1px solid var(--flbg-g2); }
+.flbg-chrono b { font-family: var(--flbg-head); text-transform: uppercase; letter-spacing: .3px; }
+.flbg-chrono ul, .flbg-chat ul { margin: 3px 0 0; padding-left: 18px; }
+.flbg-chrono li, .flbg-chat li { margin: 2px 0; }
+.flbg-attrs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+.flbg-attr { text-align: center; padding: 6px 2px 8px; border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat; }
+.flbg-attr b { display: block; font-family: var(--flbg-title); font-size: 30px; line-height: 1; font-weight: normal; }
+.flbg-attr span { font-family: var(--flbg-head); font-size: 13px; text-transform: uppercase; }
+.flbg-exception b { color: var(--flbg-accent); }
+.flbg-morceaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.flbg-morceau { text-align: center; padding: 10px 6px; border: 6px solid transparent; border-image: url("../../../systems/forbidden-lands/assets/journal-art/small-border.webp") 100 / 10px repeat; }
+.flbg-morceau i { display: block; font-family: var(--flbg-head); font-style: normal; font-size: 12px; text-transform: uppercase; color: var(--flbg-g6); }
+.flbg-morceau b { font-weight: normal; font-size: 17px; }
+.flbg-grande { font-size: 19px; line-height: 1.35; text-align: center; font-style: italic; margin: 10px auto !important; max-width: 560px; }
+.flbg-regles p, .flbg-regles li { margin: 6px 0; }
+.fl-bourgs .flbg-champs label { min-width: 0; }
+.application.fl-bourgs .flbg-champs :is(input, select) { width: 100%; min-width: 0; box-sizing: border-box; }
