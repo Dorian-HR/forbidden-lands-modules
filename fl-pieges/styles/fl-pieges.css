@@ -132,15 +132,15 @@
 .application.fl-pieges input[type="checkbox"] { accent-color: var(--flp-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
 
 /* ---------------------------------------------------------------- boutons (comme la fiche) */
-.application.fl-pieges button {
+.application.fl-pieges button:where(:not(.header-control)) {
   font-family: var(--flp-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flp-ink);
   background: transparent; border: 1px solid var(--flp-g4); border-radius: 3px; box-shadow: none;
   padding: 5px 12px; height: auto; min-height: 0; cursor: pointer;
   transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
 }
-.application.fl-pieges button:hover { background: var(--flp-g2); border-color: var(--flp-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flp-accent) 55%, transparent); }
-.application.fl-pieges button:active { transform: translateY(1px); }
-.application.fl-pieges button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flp-teal); }
+.application.fl-pieges button:where(:not(.header-control)):hover { background: var(--flp-g2); border-color: var(--flp-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flp-accent) 55%, transparent); }
+.application.fl-pieges button:where(:not(.header-control)):active { transform: translateY(1px); }
+.application.fl-pieges button:where(:not(.header-control)):focus-visible { outline: none; box-shadow: 0 0 8px var(--flp-teal); }
 .application.fl-pieges button.flp-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
 .application.fl-pieges button.flp-official { background: var(--flp-g8); color: #fff; border-color: var(--flp-g8); }
 .application.fl-pieges button.flp-official:hover { background: #111; text-shadow: 0 0 8px #fff; }
@@ -296,7 +296,7 @@
 .flp-devs li .flp-tag { margin-left: auto; }
 .fl-pieges .flp-pistes li.flp-tire { color: var(--flp-accent); font-weight: bold; }
 .flp-poeme { font-style: italic; }
-.application.fl-pieges button:disabled { opacity: .5; cursor: default; }
+.application.fl-pieges button:where(:not(.header-control)):disabled { opacity: .5; cursor: default; }
 .flp-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
 .application.fl-pieges .flp-selects select { font-family: var(--flp-ui); font-size: 13px; color: var(--flp-ink); background: var(--flp-paper); border: 1px solid var(--flp-g4); border-radius: 3px; padding: 2px 6px; min-height: 28px; }
 .flp-ligne .flp-val button { margin-top: 6px; }

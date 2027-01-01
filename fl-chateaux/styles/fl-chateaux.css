@@ -132,15 +132,15 @@
 .application.fl-chateaux input[type="checkbox"] { accent-color: var(--flch-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
 
 /* ---------------------------------------------------------------- boutons (comme la fiche) */
-.application.fl-chateaux button {
+.application.fl-chateaux button:where(:not(.header-control)) {
   font-family: var(--flch-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flch-ink);
   background: transparent; border: 1px solid var(--flch-g4); border-radius: 3px; box-shadow: none;
   padding: 5px 12px; height: auto; min-height: 0; cursor: pointer;
   transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
 }
-.application.fl-chateaux button:hover { background: var(--flch-g2); border-color: var(--flch-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flch-accent) 55%, transparent); }
-.application.fl-chateaux button:active { transform: translateY(1px); }
-.application.fl-chateaux button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flch-teal); }
+.application.fl-chateaux button:where(:not(.header-control)):hover { background: var(--flch-g2); border-color: var(--flch-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flch-accent) 55%, transparent); }
+.application.fl-chateaux button:where(:not(.header-control)):active { transform: translateY(1px); }
+.application.fl-chateaux button:where(:not(.header-control)):focus-visible { outline: none; box-shadow: 0 0 8px var(--flch-teal); }
 .application.fl-chateaux button.flch-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
 .application.fl-chateaux button.flch-official { background: var(--flch-g8); color: #fff; border-color: var(--flch-g8); }
 .application.fl-chateaux button.flch-official:hover { background: #111; text-shadow: 0 0 8px #fff; }

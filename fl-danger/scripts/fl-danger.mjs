@@ -1,7 +1,7 @@
 // Forbidden Lands – Le Danger
 // Estime la dangerosité d'une rencontre pour le groupe en simulant des centaines de combats, et propose des rencontres
 // tirées des compendiums (monstres et PNJ), classées Facile / Tendu / Dangereux / Mortel.
-import { estimer, niveau, NIVEAUX } from "./sim.mjs";
+import { estimer, niveau, brise, NIVEAUX } from "./sim.mjs";
 
 const MOD = "fl-danger";
 const SYS_ART = "systems/forbidden-lands/assets/journal-art";
@@ -13,6 +13,8 @@ const N_TEST = 400, N_SUGG = 150;
 
 /* ------------------------------------------------------------------ profils de combat lus sur les fiches */
 const val = (o) => Number(o?.value) || 0;
+/** Les attributs que la créature n'a pas : ni valeur ni maximum. Les morts-vivants n'ont pas d'Esprit (Guide du MJ, p. 109). */
+const absents = (s) => [["E", "wits"], ["A", "agility"]].filter(([, k]) => !val(s.attribute?.[k]) && !(Number(s.attribute?.[k]?.max) > 0)).map(([k]) => k);
 function profilPersonnage(a, { pnj = false } = {}) {
   const s = a.system ?? {};
   const armes = a.items.filter((i) => i.type === "weapon");
@@ -27,16 +29,16 @@ function profilPersonnage(a, { pnj = false } = {}) {
   const parts = {};
   for (const i of a.items.filter((x) => x.type === "armor" && !estBouclier(x))) { const p = i.system?.part || "body"; parts[p] = Math.max(parts[p] ?? 0, Number(i.system?.bonus?.value) || 0); }
   const armure = Object.values(parts).reduce((x, y) => x + y, 0);
-  return { id: a.id, nom: a.name, img: a.img, pnj, F: val(s.attribute?.strength), A: val(s.attribute?.agility), E: val(s.attribute?.wits),
+  return { id: a.id, nom: a.name, img: a.img, pnj, sans: absents(s), F: val(s.attribute?.strength), A: val(s.attribute?.agility), E: val(s.attribute?.wits),
     melee: val(s.skill?.melee), tir: val(s.skill?.marksmanship), move: val(s.skill?.move), arme, parade, armure };
 }
 function profilMonstre(a) {
   const s = a.system ?? {};
   const attaques = a.items.filter((i) => i.type === "monsterAttack").map((i) => ({ nom: i.name, des: Number(i.system?.dice) || 0, degats: Number(i.system?.damage) || 0, peur: i.system?.damageType === "fear", force: !!i.system?.usingStrength }));
-  return { id: a.id, nom: a.name, img: a.img, monstre: true, F: val(s.attribute?.strength), A: val(s.attribute?.agility) || 1, E: val(s.attribute?.wits) || 1, armure: Number(s.armor?.value) || 0, attaques, actions: 1 };
+  return { id: a.id, nom: a.name, img: a.img, monstre: true, sans: absents(s), F: val(s.attribute?.strength), A: val(s.attribute?.agility), E: val(s.attribute?.wits), armure: Number(s.armor?.value) || 0, attaques, actions: 1 };
 }
 const profil = (a) => (a.type === "monster" ? profilMonstre(a) : profilPersonnage(a, { pnj: true }));
-const valide = (p) => p.F > 0 && (p.monstre ? p.attaques.length > 0 : true);
+const valide = (p) => !brise(p) && (p.monstre ? p.attaques.length > 0 : true);
 
 /** Un garde engagé chez Le Marchand. Lu sans getFlag, que Foundry refuse quand ce module n'est pas activé. */
 const estGarde = (a) => !!a.flags?.["fl-marchand"]?.garde;
@@ -203,7 +205,7 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
     const q = norm(this.q);
     const choix = q ? cat.filter((c) => norm(c.nom).includes(q)).slice(0, 30) : [];
     const lignes = this.rencontre.map((r, i) => { const c = cat.find((x) => x.uuid === r.uuid); if (!c) return "";
-      return `<tr data-k="r:${i}"><td>${c.img ? `<img class="fld-ico" src="${esc(c.img)}" alt="">` : ""} <b>${esc(c.nom)}</b> <span class="fld-hint">${c.monstre ? "monstre" : "PNJ"} · F ${c.F}${c.armure ? ` · armure ${c.armure}` : ""}</span></td>
+      return `<tr data-k="r:${i}"><td>${c.img ? `<img class="fld-ico" src="${esc(c.img)}" alt="">` : ""} <b>${esc(c.nom)}</b> <span class="fld-hint">${c.monstre ? "monstre" : "PNJ"} · F ${c.F}${c.armure ? ` · armure ${c.armure}` : ""}${c.monstre ? "" : ` · ${esc(c.arme.nom)}, dégâts ${c.arme.degats}`}</span></td>
         <td>× <input type="number" min="1" max="30" value="${r.n}" data-n="${i}"></td>
         <td>${c.monstre ? `<select data-actions="${i}" title="Guide du MJ p. 75 : un monstre trop vite vaincu peut agir deux ou trois fois par round">${[1, 2, 3].map((k) => `<option value="${k}" ${r.actions === k ? "selected" : ""}>${k} action${k > 1 ? "s" : ""}/round</option>`).join("")}</select>` : ""}</td>
         <td><button type="button" class="fld-small" data-placer="${i}"><i class="fa-solid fa-chess-pawn"></i> Placer</button> <a data-del="${i}"><i class="fa-solid fa-xmark"></i></a></td></tr>`; }).join("");
@@ -252,7 +254,7 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
         <li>défense : l'action rapide sert à esquiver (Agilité + Mouvement) ou à parer (Force + Mêlée + arme qui pare ou bouclier, jamais contre un monstre) ;</li>
         <li>dégâts : ceux de l'arme + 1 par succès en plus ; l'armure se lance et chaque 6 retire 1 ; la peur des monstres touche l'Esprit, sans défense ni armure ;</li>
         <li>les monstres tirent une attaque au hasard sur leur table ; un monstre peut agir deux ou trois fois par round (Guide du MJ p. 75) ;</li>
-        <li>un combattant à 0 en Force, Agilité ou Esprit est brisé.</li></ul></div>
+        <li>un combattant à 0 en Force, Agilité ou Esprit est brisé ; un mort-vivant sans Esprit ne craint pas la peur et ne tombe que par la Force.</li></ul></div>
       <div class="fld-card"><h3>Les niveaux <span class="fld-src">réglage maison</span></h3><ul>
         <li><b class="fld-facile">Facile</b> : victoire 95 % ou plus, un PJ brisé moins de 15 % du temps.</li>
         <li><b class="fld-tendu">Tendu</b> : victoire 85 % ou plus, un PJ brisé moins d'une fois sur deux.</li>
@@ -290,6 +292,7 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
   }
   async #simuler() {
     const eq = this.#equipe(); if (!eq.length) return ui.notifications.warn("Aucun personnage dans le groupe.");
+    const aTerre = eq.filter(brise); if (aTerre.length) ui.notifications.warn(`Déjà brisé${aTerre.length > 1 ? "s" : ""} d'après la fiche : ${aTerre.map((p) => p.nom).join(", ")}.`);
     const cat = await catalogue();
     const ennemis = this.rencontre.flatMap((r) => { const c = cat.find((x) => x.uuid === r.uuid); return c ? Array.from({ length: r.n }, () => ({ ...c, actions: r.actions })) : []; });
     if (!ennemis.length) return;

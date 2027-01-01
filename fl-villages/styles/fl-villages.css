@@ -132,15 +132,15 @@
 .application.fl-villages input[type="checkbox"] { accent-color: var(--flv-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
 
 /* ---------------------------------------------------------------- boutons (comme la fiche) */
-.application.fl-villages button {
+.application.fl-villages button:where(:not(.header-control)) {
   font-family: var(--flv-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flv-ink);
   background: transparent; border: 1px solid var(--flv-g4); border-radius: 3px; box-shadow: none;
   padding: 5px 12px; height: auto; min-height: 0; cursor: pointer;
   transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
 }
-.application.fl-villages button:hover { background: var(--flv-g2); border-color: var(--flv-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flv-accent) 55%, transparent); }
-.application.fl-villages button:active { transform: translateY(1px); }
-.application.fl-villages button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flv-teal); }
+.application.fl-villages button:where(:not(.header-control)):hover { background: var(--flv-g2); border-color: var(--flv-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flv-accent) 55%, transparent); }
+.application.fl-villages button:where(:not(.header-control)):active { transform: translateY(1px); }
+.application.fl-villages button:where(:not(.header-control)):focus-visible { outline: none; box-shadow: 0 0 8px var(--flv-teal); }
 .application.fl-villages button.flv-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
 .application.fl-villages button.flv-official { background: var(--flv-g8); color: #fff; border-color: var(--flv-g8); }
 .application.fl-villages button.flv-official:hover { background: #111; text-shadow: 0 0 8px #fff; }

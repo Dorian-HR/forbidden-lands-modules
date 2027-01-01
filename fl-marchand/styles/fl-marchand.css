@@ -226,15 +226,15 @@
 .flm-status.explore, .flm-status.conquis { background: #d3ebe7; color: var(--flm-teal-d); }
 
 /* ---------------------------------------------------------------- boutons (comme la fiche) */
-.application.fl-marchand button {
+.application.fl-marchand button:where(:not(.header-control)) {
   font-family: var(--flm-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flm-ink);
   background: transparent; border: 1px solid var(--flm-g4); border-radius: 3px; box-shadow: none;
   padding: 5px 10px; height: auto; min-height: 0; cursor: pointer;
   transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
 }
-.application.fl-marchand button:hover { background: var(--flm-g2); border-color: var(--flm-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flm-accent) 55%, transparent); }
-.application.fl-marchand button:active { transform: translateY(1px); }
-.application.fl-marchand button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flm-teal); }
+.application.fl-marchand button:where(:not(.header-control)):hover { background: var(--flm-g2); border-color: var(--flm-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flm-accent) 55%, transparent); }
+.application.fl-marchand button:where(:not(.header-control)):active { transform: translateY(1px); }
+.application.fl-marchand button:where(:not(.header-control)):focus-visible { outline: none; box-shadow: 0 0 8px var(--flm-teal); }
 .application.fl-marchand button.flm-small { font-size: 12.5px; padding: 1px 8px; width: auto; }
 .application.fl-marchand button.flm-official,
 .application.fl-marchand .flm-next .flm-buttons button:first-child { background: var(--flm-g8); color: #fff; border-color: var(--flm-g8); }

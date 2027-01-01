@@ -1,7 +1,7 @@
 {
   "id": "fl-batailles",
   "title": "Forbidden Lands – Batailles et sièges",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Mener une bataille rangée ou un siège à Forbidden Lands : armées, ordre de bataille, tours de bataille résolus d'un clic (dés de base, d'avantage et de protection, moral, fuite, tirs, renforts), murs et engins de siège, ravitaillement, maladies. Les unités toutes prêtes, les événements et les règles rédigées s'installent avec un module privé (aucun texte des livres ici). D'après « Battles & Sieges » de Xiphos Games Studio.",
   "authors": [{ "name": "DAC 3D" }],
   "compatibility": { "minimum": "13", "verified": "14" },

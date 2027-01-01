@@ -226,15 +226,15 @@
 .flk-status.explore, .flk-status.conquis { background: #d3ebe7; color: var(--flk-teal-d); }
 
 /* ---------------------------------------------------------------- boutons (comme la fiche) */
-.application.fl-compagnons button {
+.application.fl-compagnons button:where(:not(.header-control)) {
   font-family: var(--flk-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flk-ink);
   background: transparent; border: 1px solid var(--flk-g4); border-radius: 3px; box-shadow: none;
   padding: 5px 10px; height: auto; min-height: 0; cursor: pointer;
   transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
 }
-.application.fl-compagnons button:hover { background: var(--flk-g2); border-color: var(--flk-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flk-accent) 55%, transparent); }
-.application.fl-compagnons button:active { transform: translateY(1px); }
-.application.fl-compagnons button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flk-teal); }
+.application.fl-compagnons button:where(:not(.header-control)):hover { background: var(--flk-g2); border-color: var(--flk-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flk-accent) 55%, transparent); }
+.application.fl-compagnons button:where(:not(.header-control)):active { transform: translateY(1px); }
+.application.fl-compagnons button:where(:not(.header-control)):focus-visible { outline: none; box-shadow: 0 0 8px var(--flk-teal); }
 .application.fl-compagnons button.flk-small { font-size: 12.5px; padding: 1px 8px; width: auto; }
 .application.fl-compagnons button.flk-official,
 .application.fl-compagnons .flk-next .flk-buttons button:first-child { background: var(--flk-g8); color: #fff; border-color: var(--flk-g8); }

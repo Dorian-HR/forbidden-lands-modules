@@ -134,15 +134,15 @@
 .application.fl-bourgs input[type="checkbox"] { accent-color: var(--flbg-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
 
 /* ---------------------------------------------------------------- boutons (comme la fiche) */
-.application.fl-bourgs button {
+.application.fl-bourgs button:where(:not(.header-control)) {
   font-family: var(--flbg-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flbg-ink);
   background: transparent; border: 1px solid var(--flbg-g4); border-radius: 3px; box-shadow: none;
   padding: 5px 12px; height: auto; min-height: 0; cursor: pointer;
   transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
 }
-.application.fl-bourgs button:hover { background: var(--flbg-g2); border-color: var(--flbg-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flbg-accent) 55%, transparent); }
-.application.fl-bourgs button:active { transform: translateY(1px); }
-.application.fl-bourgs button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flbg-teal); }
+.application.fl-bourgs button:where(:not(.header-control)):hover { background: var(--flbg-g2); border-color: var(--flbg-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flbg-accent) 55%, transparent); }
+.application.fl-bourgs button:where(:not(.header-control)):active { transform: translateY(1px); }
+.application.fl-bourgs button:where(:not(.header-control)):focus-visible { outline: none; box-shadow: 0 0 8px var(--flbg-teal); }
 .application.fl-bourgs button.flbg-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
 .application.fl-bourgs button.flbg-official { background: var(--flbg-g8); color: #fff; border-color: var(--flbg-g8); }
 .application.fl-bourgs button.flbg-official:hover { background: #111; text-shadow: 0 0 8px #fff; }

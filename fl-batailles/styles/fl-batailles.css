@@ -132,15 +132,15 @@
 .application.fl-batailles input[type="checkbox"] { accent-color: var(--flba-accent); width: 16px; height: 16px; flex: none; margin: 2px 0 0; cursor: pointer; }
 
 /* ---------------------------------------------------------------- boutons (comme la fiche) */
-.application.fl-batailles button {
+.application.fl-batailles button:where(:not(.header-control)) {
   font-family: var(--flba-text); font-weight: bold; font-size: 14px; line-height: 1.3; color: var(--flba-ink);
   background: transparent; border: 1px solid var(--flba-g4); border-radius: 3px; box-shadow: none;
   padding: 5px 12px; height: auto; min-height: 0; cursor: pointer;
   transition: background .15s, color .15s, text-shadow .15s, border-color .15s, transform .1s;
 }
-.application.fl-batailles button:hover { background: var(--flba-g2); border-color: var(--flba-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flba-accent) 55%, transparent); }
-.application.fl-batailles button:active { transform: translateY(1px); }
-.application.fl-batailles button:focus-visible { outline: none; box-shadow: 0 0 8px var(--flba-teal); }
+.application.fl-batailles button:where(:not(.header-control)):hover { background: var(--flba-g2); border-color: var(--flba-g6); text-shadow: 0 0 8px color-mix(in srgb, var(--flba-accent) 55%, transparent); }
+.application.fl-batailles button:where(:not(.header-control)):active { transform: translateY(1px); }
+.application.fl-batailles button:where(:not(.header-control)):focus-visible { outline: none; box-shadow: 0 0 8px var(--flba-teal); }
 .application.fl-batailles button.flba-small { font-size: 13px; padding: 4px 9px; width: auto; flex: none; }
 .application.fl-batailles button.flba-official { background: var(--flba-g8); color: #fff; border-color: var(--flba-g8); }
 .application.fl-batailles button.flba-official:hover { background: #111; text-shadow: 0 0 8px #fff; }
@@ -285,7 +285,7 @@
 .flba-devs li .flba-tag { margin-left: auto; }
 .fl-batailles .flba-pistes li.flba-tire { color: var(--flba-accent); font-weight: bold; }
 .flba-poeme { font-style: italic; }
-.application.fl-batailles button:disabled { opacity: .5; cursor: default; }
+.application.fl-batailles button:where(:not(.header-control)):disabled { opacity: .5; cursor: default; }
 .flba-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
 .application.fl-batailles .flba-selects select { font-family: var(--flba-ui); font-size: 13px; color: var(--flba-ink); background: var(--flba-paper); border: 1px solid var(--flba-g4); border-radius: 3px; padding: 2px 6px; min-height: 28px; }
 .flba-ligne .flba-val button { margin-top: 6px; }

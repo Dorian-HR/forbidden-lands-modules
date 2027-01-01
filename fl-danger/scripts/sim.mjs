@@ -34,11 +34,12 @@ function defendre(def, att, s) {
 }
 function blesser(cible, degats, peur) {
   if (degats <= 0) return;
-  if (peur) { cible.E -= degats; return; }
+  if (peur) { if (!cible.sans?.includes("E")) cible.E -= degats; return; }
   const arm = lancer(cible.armure).s;
   cible.F -= Math.max(0, degats - arm);
 }
-const brise = (c) => c.F <= 0 || c.E <= 0 || c.A <= 0;
+/** Brisé : un attribut tombé à 0. Un attribut que la créature n'a pas du tout (l'Esprit d'un mort-vivant) ne peut pas la briser. */
+export const brise = (c) => c.F <= 0 || (c.E <= 0 && !c.sans?.includes("E")) || (c.A <= 0 && !c.sans?.includes("A"));
 
 function agir(a, amis, ennemis) {
   const cibles = ennemis.filter((c) => !brise(c));

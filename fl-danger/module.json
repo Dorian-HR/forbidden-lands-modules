@@ -1,7 +1,7 @@
 {
   "id": "fl-danger",
   "title": "Forbidden Lands – Le Danger",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Estime le danger d'une rencontre pour votre groupe en simulant des centaines de combats selon les règles du Manuel, et propose des rencontres tirées de vos compendiums (monstres et PNJ), classées Facile, Tendu, Dangereux ou Mortel, à placer sur la scène d'un clic.",
   "authors": [{ "name": "DAC 3D" }],
   "compatibility": { "minimum": "13", "verified": "14" },
