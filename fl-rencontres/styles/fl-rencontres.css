@@ -387,3 +387,11 @@
 .flrc-demande { display: flex; flex-direction: column; gap: 5px; }
 .flrc-demande button { width: 100%; height: auto; min-height: 30px; line-height: 1.25; white-space: normal; padding: 5px 8px; }
 @container (max-width: 560px) { .flrc-pj { grid-template-columns: minmax(0, 1fr) auto; } .flrc-pj select { grid-column: 1 / -1; grid-row: 2; } }
+.flrc-repas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 0; }
+.flrc-lots { font-family: var(--flrc-ui); font-size: 12.5px; white-space: nowrap; margin-left: auto; }
+.fl-rencontres .flrc-lots a { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--flrc-g6); }
+.fl-rencontres .flrc-lots a:hover { color: var(--flrc-accent); }
+.fl-rencontres a.flrc-etat { color: var(--flrc-accent); cursor: pointer; }
+.fl-rencontres a.flrc-etat i { font-size: 9px; opacity: .6; }
+.flrc-retour { margin: 8px 0 0; font-size: 13.5px; }
+.flrc-chat ul { margin: 4px 0; padding-left: 16px; }

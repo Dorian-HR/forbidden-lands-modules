@@ -24,10 +24,14 @@ const JETS = {
   "travel-navigate": ["Guider", "Survie", "survival", "wits"], "travel-keep-watch": ["Repérer le danger", "Perception", "scouting", "wits"], "travel-make-camp": ["Préparer le camp", "Survie", "survival", "wits"],
   "travel-find-food": ["Chercher des provisions", "Survie", "survival", "wits"], "travel-find-prey": ["Trouver une proie", "Survie", "survival", "wits"], "travel-kill-prey": ["Tuer la proie", "Tir", "marksmanship", "agility"],
   "travel-catch-fish": ["Pêcher", "Survie", "survival", "wits"], "travel-find-good-place": ["Dormir à même le sol", "Survie", "survival", "wits"], "travel-forced-march": ["Marche forcée", "Endurance", "endurance", "strength"],
-  "travel-hike-in-darkness": ["Marcher dans le noir", "Perception", "scouting", "wits"]
+  "travel-hike-in-darkness": ["Marcher dans le noir", "Perception", "scouting", "wits"], froid: ["Résister au froid", "Endurance", "endurance", "strength"]
 };
 const ETATS = { sleepy: "Épuisé", hungry: "Affamé", thirsty: "Assoiffé", cold: "Glacé" };
 const DES = { 1: "D6", 2: "D8", 3: "D10", 4: "D12" };
+/** Ce qu'un échec coûte (Manuel, p. 111, 147 et 148) : [attributs perdus, état gagné, texte du bouton]. */
+const PERTES = { "travel-forced-march": [["agility"], null, "−1 Agilité"], "travel-hike-in-darkness": [["strength"], null, "−1 Force"], froid: [["strength", "wits"], "cold", "Glacé, −1 Force et Esprit"], "travel-find-good-place": [[], "sleepy", "Marquer épuisé"] };
+/** Ce qu'une réussite rapporte (Manuel, p. 151 et 154) : des lots à manger crus le jour même, ou de l'eau pour tout le groupe. */
+const TROUVE = { "travel-find-food": "de légumes", "travel-catch-fish": "de poisson" };
 
 /* ------------------------------------------------------------------ le temps */
 const temps = () => { try { return game.modules.get("fl-temps")?.active ? globalThis.FLTemps?.getState?.() ?? null : null; } catch { return null; } };
@@ -39,12 +43,12 @@ async function quartSuivant() { return temps() && globalThis.FLTemps.nextQuarter
 
 /* ------------------------------------------------------------------ l'état du voyage (réglage du monde) */
 /* camp : un camp réussi tient debout tant que le groupe ne change pas d'hexagone. */
-const VIDE = { groupe: null, cheval: false, demander: true, connu: false, camp: false, roles: {}, habitudes: {}, bilan: null };
+const VIDE = { groupe: null, cheval: false, demander: true, connu: false, camp: false, lots: 0, roles: {}, habitudes: {}, bilan: null };
 const quartVide = () => ({ hex: [], jets: {}, rencontre: false, roles: null, fini: false });
 /** L'état du jour : ce qui concernait un autre jour est oublié. */
 function etat() {
   const s = { ...VIDE, ...foundry.utils.deepClone(game.settings.get(MOD, "voyage") ?? {}) }, j = jourActuel();
-  if (s.jour !== j) Object.assign(s, { jour: j, quarts: {}, repas: {}, bilan: s.bilan?.jour === j - 1 ? s.bilan : null });
+  if (s.jour !== j) Object.assign(s, { jour: j, quarts: {}, repas: {}, lots: 0, bilan: s.bilan?.jour === j - 1 ? s.bilan : null });
   s.quarts ??= {}; s.repas ??= {}; s.quarts[quartActuel()] ??= quartVide();
   return s;
 }
@@ -126,6 +130,7 @@ function jetsDe(x, a) {
   if (r === "hunt") { ajouter("travel-find-prey"); if (out.at(-1).fait?.ok) ajouter("travel-kill-prey"); }
   if (r === "fish") ajouter("travel-catch-fish");
   if (r === "sleep" && !x.camp) ajouter("travel-find-good-place", false);
+  if (x.Q.froid) ajouter("froid");
   return out;
 }
 /** Ce qui cloche avec les règles, et ce qu'il ne faut pas oublier. */
@@ -178,19 +183,26 @@ function entete(x) {
     ${(w?.endurance ?? []).map((e) => `<p class="flrc-hint flrc-center">${esc(e)}</p>`).join("")}</div>`;
 }
 function ligneJet(a, j) {
-  const [nom, comp] = JETS[j.t], f = j.fait, blesse = f && !f.ok && { "travel-forced-march": ["agility", "Agilité"], "travel-hike-in-darkness": ["strength", "Force"] }[j.t];
+  const [nom, comp] = JETS[j.t], f = j.fait, perte = f && !f.ok && PERTES[j.t], lots = f?.ok && TROUVE[j.t];
+  const suite = perte ? (f.subi ? `<span class="flrc-hint">noté sur sa fiche</span>` : btn(`data-degat="${a.id}|${j.t}"`, "fa-droplet", perte[2], "flrc-small"))
+    : lots ? (f.pris ? `<span class="flrc-hint">${f.pris === "eau" ? "gourdes remplies" : "ajouté aux repas"}</span>`
+      : `${btn(`data-trouve="${a.id}|${j.t}|lots" title="À manger crus aujourd'hui, à la place du dé de Nourriture"`, "fa-carrot", `${f.n} lot${s_(f.n)} ${lots}`, "flrc-small")}${j.t === "travel-find-food" ? btn(`data-trouve="${a.id}|${j.t}|eau" title="S'il cherchait de l'eau : tout le groupe repasse à D12"`, "fa-bottle-water", "ou de l'eau", "flrc-small") : ""}`) : "";
   return `<span class="flrc-pj-jet">${btn(`data-jet="${a.id}|${j.t}" title="${esc(`${nom} : ${comp}, ${nbDes(a, j.t)} dés avant l'équipement`)}"`, "fa-dice", esc(nom), `flrc-small${j.du && !f ? " flrc-attendu" : ""}`)}
-    ${f ? `<span class="flrc-res-jet ${f.ok ? "ok" : "non"}">${f.ok ? `${f.n} réussite${s_(f.n)}` : j.t === "travel-navigate" || j.t === "travel-make-camp" ? "raté, incident" : "raté"}</span>` : ""}
-    ${blesse ? (f.subi ? `<span class="flrc-hint">−1 ${blesse[1]} noté</span>` : btn(`data-degat="${a.id}|${j.t}|${blesse[0]}"`, "fa-droplet", `−1 ${blesse[1]}`, "flrc-small")) : ""}</span>`;
+    ${f ? `<span class="flrc-res-jet ${f.ok ? "ok" : "non"}">${f.ok ? `${f.n} réussite${s_(f.n)}` : /navigate|make-camp|find-food|find-prey|catch-fish/.test(j.t) ? "raté, incident" : "raté"}</span>` : ""}${suite}</span>`;
 }
 function ligneGens(x, a) {
-  const r = x.roles[a.id], etats = Object.entries(ETATS).filter(([k]) => a.system?.condition?.[k]?.value).map(([, n]) => `<span class="flrc-tag flrc-etat">${n}</span>`).join(" ");
+  const r = x.roles[a.id], etats = Object.entries(ETATS).filter(([k]) => a.system?.condition?.[k]?.value).map(([k, n]) => `<a class="flrc-tag flrc-etat" data-guerir="${a.id}|${k}" title="Ce n'est plus vrai ? Cliquez pour le retirer">${n} <i class="fa-solid fa-xmark"></i></a>`).join(" ");
   const conso = [["food", "fa-drumstick-bite", "Nourriture"], ["water", "fa-bottle-water", "Eau"]].map(([k, ic, n]) => { const v = Number(a.system?.consumable?.[k]?.value) || 0, pris = x.s.repas[a.id]?.[k];
     return `<a data-conso="${a.id}|${k}" class="${pris ? "pris" : v ? "" : "vide"}" title="${n} ${v ? DES[v] ?? v : ": plus rien"}${pris ? " (déjà pris aujourd'hui)" : ""}"><i class="fa-solid ${ic}"></i></a>`; }).join("");
   const repos = r !== "sleep" && r !== "rest" ? "" : x.Q.repos?.[a.id] ? `<span class="flrc-hint">a récupéré</span>` : btn(`data-repos="${a.id}" title="Rend les points d'attribut, comme le bouton Repos de sa fiche"`, "fa-bed", r === "sleep" ? "Récupérer" : "Se reposer", "flrc-small");
   return `<div class="flrc-pj" data-k="pj:${a.id}"><div class="flrc-pj-nom"><a data-acteur="${a.id}"><b>${esc(a.name)}</b></a> ${etats}</div>
     <select data-role-pj="${a.id}" aria-label="Activité de ${esc(a.name)}">${ROLES.map(([k, n]) => `<option value="${k}" ${k === r ? "selected" : ""}>${n}</option>`).join("")}</select>
     <div class="flrc-pj-conso">${conso}</div><div class="flrc-pj-jets">${jetsDe(x, a).map((j) => ligneJet(a, j)).join("")}${repos}</div></div>`;
+}
+/** Le repas du jour : un clic pour tout le groupe, avec les lots frais d'abord. */
+function repasHTML(x) {
+  const { s, l } = x, reste = l.filter((a) => !s.repas[a.id]?.food || !s.repas[a.id]?.water), lots = s.lots || reste.length ? `<span class="flrc-lots" title="Légumes, poisson ou viande à manger aujourd'hui, à la place du dé de Nourriture. Demain, ils seront gâtés. Un Cuisinier peut en faire de la Nourriture.">Lots frais <a data-vact="lot-moins" aria-label="Un lot de moins"><i class="fa-solid fa-minus"></i></a> <b>${s.lots}</b> <a data-vact="lot-plus" aria-label="Un lot de plus"><i class="fa-solid fa-plus"></i></a></span>` : "";
+  return `<div class="flrc-repas" data-k="repas">${reste.length ? `${btn(`data-vact="repas"`, "fa-utensils", "Repas du groupe", "flrc-small")}${btn(`data-vact="hotes" title="Auberge ou hôtes : le repas couvre la nourriture et l'eau du jour, sans lancer les dés"`, "fa-house-chimney", "Nourris par leurs hôtes", "flrc-small")}` : `<span class="flrc-hint">Tout le monde a mangé et bu aujourd'hui.</span>`}${lots}</div>`;
 }
 function recit(x) {
   const lignes = Object.entries(x.s.quarts).filter(([i, Q]) => Number(i) <= x.q && (Q.fini || Q.hex.length || Object.keys(Q.jets).length || Q.notes?.length)).map(([i, Q]) => {
@@ -207,7 +219,7 @@ function bilanHTML(s) {
     return `<li>${phrase} : <b>${esc(et(l.map((a) => a.name)))}</b> ${b.faits?.includes(k) ? `<span class="flrc-tag">noté</span>` : btn(`data-etat="${k}"`, "fa-check", `Marquer ${etatNom}${s_(l.length)}`, "flrc-small")}</li>`; };
   const corps = ligne("sleepy", b.sleepy, b.force ? "Quatre Quarts de marche, ou aucun sommeil" : "Pas dormi de la journée", "épuisé") + ligne("hungry", b.hungry, "Aucun jet de Nourriture", "affamé") + ligne("thirsty", b.thirsty, "Aucun jet d'Eau", "assoiffé");
   return `<div class="flrc-card flrc-bilan" data-k="bilan"><h3>La journée d'hier</h3><p class="flrc-center">${esc(b.texte)}</p>${corps ? `<ul class="flrc-pistes">${corps}</ul><p class="flrc-hint">D'après les Quarts suivis ici. Ne marquez rien s'ils ont mangé à l'auberge ou dormi autrement.</p>` : ""}
-    <div class="flrc-buttons">${btn(`data-vact="bilan-chat"`, "fa-comment", "Garder dans le chat (MJ)", "flrc-small")}${btn(`data-vact="bilan-fin"`, "fa-xmark", "Ranger", "flrc-small")}</div></div>`;
+    <div class="flrc-buttons">${!journalGroupe() ? "" : b.journal ? `<span class="flrc-hint">Écrit dans le journal de groupe</span>` : btn(`data-vact="bilan-journal" title="Le chemin et qui a fait quoi, sans les rencontres ni les lieux : les joueurs peuvent le lire et le compléter"`, "fa-feather", "Écrire dans le journal de groupe", "flrc-small")}${btn(`data-vact="bilan-chat"`, "fa-comment", "Garder dans le chat (MJ)", "flrc-small")}${btn(`data-vact="bilan-fin"`, "fa-xmark", "Ranger", "flrc-small")}</div></div>`;
 }
 /** La rencontre du Quart reste sous les yeux, même après un deuxième hexagone. */
 function rencontreHTML(x) {
@@ -229,15 +241,17 @@ export function voyageHTML(o) {
     <label class="flrc-check"><input type="checkbox" data-voption="demander" ${s.demander ? "checked" : ""}><span>Demander le jet du guide dans le chat</span></label>
     <div class="flrc-actions">${btn(`data-vact="entrer"${l.length ? "" : " disabled"}`, "fa-shoe-prints", `Entrer dans un hexagone${Q.hex.length ? ` (${Q.hex.length} ce Quart)` : ""}`, reste && x.marche ? "flrc-official" : "")}
       ${btn(`data-vact="rester"`, "fa-campground", Q.rencontre ? "Encore une rencontre" : "Rester ici : la rencontre du jour")}
-      ${btn(`data-vact="finir"`, "fa-hourglass-half", x.q === 3 ? "Finir la nuit" : "Finir le Quart", reste && x.marche ? "" : "flrc-official")}</div>${recit(x)}`;
+      ${btn(`data-vact="finir"`, "fa-hourglass-half", x.q === 3 ? "Finir la nuit" : "Finir le Quart", reste && x.marche ? "" : "flrc-official")}</div>
+    ${PASSE.length ? `<p class="flrc-center flrc-retour"><a data-vact="annuler"><i class="fa-solid fa-rotate-left"></i> Annuler : ${esc(PASSE.at(-1).titre)}</a></p>` : ""}${recit(x)}`;
   const choixGroupe = ps.length > 1 ? `<select data-vgroupe aria-label="Groupe">${ps.map((y) => `<option value="${y.id}" ${y.id === p?.id ? "selected" : ""}>${esc(y.name)}</option>`).join("")}</select>` : "";
   const attendus = l.some((a) => jetsDe(x, a).some((j) => j.du && !j.fait));
   const rap = rappels(x);
   const droite = `${bilanHTML(s)}<div class="flrc-card" data-k="equipe"><h3>Qui fait quoi</h3>${choixGroupe}
     ${l.length ? `<div class="flrc-buttons flrc-haut">${btn(`data-vprets="marche"`, "fa-person-hiking", "En marche", "flrc-small")}${btn(`data-vprets="camp"`, "fa-campground", "Au camp", "flrc-small")}${btn(`data-vprets="nuit"`, "fa-bed", "La nuit", "flrc-small")}</div>
       ${l.map((a) => ligneGens(x, a)).join("")}
+      ${repasHTML(x)}
       ${rap.length ? `<ul class="flrc-rappels">${rap.map((r) => `<li class="${r.grave ? "grave" : ""}">${r.t}</li>`).join("")}</ul>` : ""}
-      <div class="flrc-buttons">${btn(`data-vact="demander"${attendus ? "" : " disabled"}`, "fa-comment-dots", "Demander les jets dans le chat", "flrc-small")}${l.filter((a) => aRecuperer(x, a)).length > 1 ? btn(`data-vact="repos"`, "fa-bed", "Tous récupèrent", "flrc-small") : ""}</div>
+      <div class="flrc-buttons">${btn(`data-vact="demander"${attendus ? "" : " disabled"}`, "fa-comment-dots", "Demander les jets dans le chat", "flrc-small")}${l.filter((a) => aRecuperer(x, a)).length > 1 ? btn(`data-vact="repos"`, "fa-bed", "Tous récupèrent", "flrc-small") : ""}${btn(`data-vact="froid" title="Endurance pour chacun. Un échec rend Glacé (Manuel, p. 111)."`, "fa-snowflake", Q.froid ? "Redemander le jet de froid" : "Jet de froid", "flrc-small")}</div>
       ${p ? "" : `<p class="flrc-hint">Aucun acteur « Groupe » : les choix sont gardés ici. Créez-en un pour que les joueurs les voient sur sa fiche.</p>`}`
     : `<p class="flrc-center">Aucun personnage de joueur dans ce monde. Créez un acteur « Groupe » et glissez-y vos PJ.</p>`}</div>
     ${rencontreHTML(x)}${o.resultats ? `<div data-k="resultats">${o.resultats}</div>` : o.contenu ? "" : `<p class="flrc-hint flrc-center" data-k="sans">Sans le module privé de rencontres, tirez le lieu et la rencontre avec le Guide du MJ.</p>`}`;
@@ -249,7 +263,7 @@ export function voyageHTML(o) {
 async function lancerJet(id, t) {
   const a = game.actors.get(id); if (!a || !JETS[t]) return;
   if (!a.isOwner) return ui.notifications.warn(`Ce jet revient à ${a.name}.`);
-  try { await a.sheet.rollAction(t); } catch (e) { if (!/cancel/i.test(e?.message ?? "")) { console.warn(`${MOD} | jet`, e); ui.notifications.warn(e?.message ?? "Ce jet est impossible."); } }
+  try { await (t === "froid" ? a.sheet.rollSkill("endurance") : a.sheet.rollAction(t)); } catch (e) { if (!/cancel/i.test(e?.message ?? "")) { console.warn(`${MOD} | jet`, e); ui.notifications.warn(e?.message ?? "Ce jet est impossible."); } }
 }
 function demande(x, lesquels) {
   const b = lesquels.map(([a, t]) => `<button type="button" data-flrc-jet="${a.id}|${t}"><i class="fa-solid fa-dice"></i> ${esc(a.name)} : ${esc(JETS[t][0].toLowerCase())} (${JETS[t][1]})</button>`).join("");
@@ -260,7 +274,7 @@ function suivreJet(msg) {
   if (!game.users.activeGM?.isSelf) return;
   const r = msg.rolls?.[0], o = r?.options ?? {}, a = o.actorId ?? msg.speaker?.actor; if (!a) return;
   if (o.consumable === "food" || o.consumable === "water") { if (membres(etat()).some((m) => m.id === a)) changer((s) => { (s.repas[a] ??= {})[o.consumable] = true; }); return; }
-  const t = o.mishapType; if (!JETS[t] || !membres(etat()).some((m) => m.id === a)) return;
+  const t = o.mishapType === "endurance" && etat().quarts[quartActuel()].froid ? "froid" : o.mishapType; if (!JETS[t] || !membres(etat()).some((m) => m.id === a)) return;
   const n = Number(r.successCount) || 0;
   changer((s, Q) => { Q.jets[cleJet(a, t, Q)] = { a, t, n, ok: n > 0 }; if (t === "travel-make-camp") s.camp = n > 0; });
 }
@@ -268,6 +282,89 @@ function suivreJet(msg) {
 /* ------------------------------------------------------------------ actions de l'onglet */
 const MJ = () => game.users.filter((u) => u.isGM).map((u) => u.id);
 const mettreEtat = (a, k) => { if (a.system?.condition?.[k]?.value) return null; return a.toggleCondition && CONFIG.statusEffects?.some?.((e) => e.id === k) ? a.toggleCondition(k) : a.update({ [`system.condition.${k}.value`]: true }); };
+const attendre = async (ok, ms = 1200) => { for (let t = 0; t < ms && !ok(); t += 40) await new Promise((r) => setTimeout(r, 40)); };
+/** Le système pose ses états avec un effet sur la fiche, sans prévenir quand c'est fini : on attend que la fiche le montre. */
+async function poserEtat(a, k) { await mettreEtat(a, k); await attendre(() => a.system?.condition?.[k]?.value); }
+async function oterEtat(a, k) {
+  if (!a.system?.condition?.[k]?.value) return;
+  const effet = [...(a.effects ?? [])].some((e) => e.statuses?.has?.(k));
+  if (effet && a.toggleCondition) a.toggleCondition(k); else await a.update({ [`system.condition.${k}.value`]: false });
+  await attendre(() => !a.system?.condition?.[k]?.value);
+}
+
+/* ------------------------------------------------------------------ revenir en arrière */
+/* Les huit dernières actions de cette séance. On ne remet que ce que l'action a changé, et seulement si personne n'y a touché depuis. */
+const PASSE = [];
+const SUIVIS = ["consumable.food", "consumable.water", "attribute.strength", "attribute.agility", "attribute.wits", "attribute.empathy", "condition.sleepy", "condition.hungry", "condition.thirsty", "condition.cold"];
+const lire = (a, c) => foundry.utils.getProperty(a, `system.${c}.value`);
+const photo = (l) => new Map(l.map((a) => [a.id, Object.fromEntries(SUIVIS.map((c) => [c, lire(a, c)]))]));
+const regionMeteo = () => meteo()?.regions?.find((y) => y.current)?.key ?? null;
+async function avecRetour(titre, fn) {
+  await file; const l = membres(etat()), p = groupe(etat()), avant = photo(l);
+  const m = { titre, s: foundry.utils.deepClone(game.settings.get(MOD, "voyage") ?? {}), t: game.time.worldTime, groupe: p?.id, travel: p ? foundry.utils.deepClone(p.system.travel ?? {}) : null, region: regionMeteo() };
+  const r = await fn(); await file;
+  const apres = photo(l); m.fiches = l.flatMap((a) => SUIVIS.filter((c) => avant.get(a.id)[c] !== apres.get(a.id)[c]).map((c) => ({ id: a.id, c, avant: avant.get(a.id)[c], apres: apres.get(a.id)[c] })));
+  PASSE.push(m); if (PASSE.length > 8) PASSE.shift();
+  return r;
+}
+async function annuler() {
+  const m = PASSE.pop(); if (!m) return;
+  await file;
+  for (const f of m.fiches) {
+    const a = game.actors.get(f.id); if (!a || lire(a, f.c) !== f.apres) continue;
+    if (f.c.startsWith("condition.")) await (f.avant ? poserEtat : oterEtat)(a, f.c.slice(10)); else await a.update({ [`system.${f.c}.value`]: f.avant });
+  }
+  const p = game.actors.get(m.groupe); if (p && m.travel) await p.update(Object.fromEntries(ROLES.map(([k]) => [`system.travel.${k}`, liste(m.travel[k])])));
+  if (m.region && m.region !== regionMeteo()) await globalThis.FLTemps?.setRegion?.(m.region);
+  if (m.t !== game.time.worldTime) await game.time.advance(m.t - game.time.worldTime);
+  await game.settings.set(MOD, "voyage", m.s);
+  ui.notifications.info(`Annulé : ${m.titre}.`);
+}
+
+/* ------------------------------------------------------------------ manger, boire */
+/** Une ration de chaque par jour : 1 ou 2 au dé de Ressource, et la réserve baisse d'un cran (Manuel, p. 38). Chez des hôtes, pas de dé. */
+async function repas(x, hotes = false) {
+  const faits = {}, lignes = []; let lots = x.s.lots ?? 0;
+  const reserve = (a, k) => Number(a.system?.consumable?.[k]?.value) || 0, faim = [...x.l].sort((a, b) => reserve(a, "food") - reserve(b, "food"));
+  for (const a of faim) {
+    const pris = x.s.repas[a.id] ?? {}, maj = {}, dits = [];
+    for (const [k, nom, etat_, rien] of [["food", "Nourriture", "hungry", "n'a rien à manger"], ["water", "Eau", "thirsty", "n'a rien à boire"]]) {
+      if (pris[k]) continue;
+      const v = reserve(a, k); let ok = true;
+      if (hotes) { /* le repas couvre tout */ }
+      else if (k === "food" && lots > 0) { lots--; dits.push("mange un lot frais"); }
+      else if (!v) { ok = false; dits.push(`<b>${rien}</b>`); }
+      else { const t = (await new Roll(`1${DES[v].toLowerCase()}`).evaluate()).total; if (t <= 2) maj[`system.consumable.${k}.value`] = v - 1; dits.push(`${nom} ${DES[v]} : ${t}${t <= 2 ? `, ${v > 1 ? `passe à ${DES[v - 1]}` : "<b>réserve vide</b>"}` : ""}`); }
+      if (ok) { (faits[a.id] ??= {})[k] = true; await oterEtat(a, etat_); }
+    }
+    if (Object.keys(maj).length) await a.update(maj);
+    if (dits.length) lignes.push(`<li><b>${esc(a.name)}</b> : ${dits.join(" ; ")}</li>`);
+  }
+  await changer((s) => { s.lots = lots; for (const [id, f] of Object.entries(faits)) Object.assign((s.repas[id] ??= {}), f); });
+  if (hotes) return ui.notifications.info("Tout le groupe a mangé et bu, sans toucher à ses réserves.");
+  if (lignes.length) await ChatMessage.create({ content: `<div class="flrc-chat"><h3>Le repas du groupe</h3><ul>${lignes.join("")}</ul></div>`, speaker: { alias: "En chemin" } });
+}
+
+/* ------------------------------------------------------------------ le journal de groupe (module « journal-de-groupe ») */
+const journalGroupe = () => { try { return game.modules.get("journal-de-groupe")?.active ? globalThis.JournalDeGroupe?.get?.() ?? null : null; } catch { return null; } };
+/** Le récit que les joueurs peuvent lire : le chemin et les rôles. Ni rencontres, ni lieux : ce qu'ils ont vu, c'est à eux de l'écrire. */
+function recitJoueurs(quarts, l) {
+  const nom = (id) => l.find((a) => a.id === id)?.name, FAIT = { lead: "ouvre la marche", watch: "monte la garde", camp: "prépare le camp", forage: "cherche des provisions", hunt: "chasse", fish: "pêche" };
+  const JET = { camp: "travel-make-camp", forage: "travel-find-food", hunt: "travel-find-prey", fish: "travel-catch-fish" };
+  return quarts.map(([i, Q]) => {
+    const parT = {}; for (const h of Q.hex) parT[h.terrain] = (parT[h.terrain] ?? 0) + 1;
+    const chemin = Q.hex.length ? `${Q.hex.length} hexagone${s_(Q.hex.length)} (${et(Object.entries(parT).map(([k, n]) => `${terrain(k).nom.toLowerCase()}${n > 1 ? ` × ${n}` : ""}`))})` : Q.marche ? "en marche, sans changer d'hexagone" : "sur place";
+    const roles = Object.entries(Q.roles ?? {}).filter(([id, r]) => FAIT[r] && nom(id)).map(([id, r]) => { const j = JET[r] && Object.values(Q.jets).find((y) => y.a === id && y.t === JET[r]); return `${nom(id)} ${FAIT[r]}${j ? (j.ok ? " avec succès" : ", sans succès") : ""}`; });
+    return { titre: QUARTS[i][0], texte: [chemin, ...roles].join(" ; ") };
+  });
+}
+async function ecrireJournal(b) {
+  const j = journalGroupe(); if (!j || !b) return;
+  const [page] = await j.createEmbeddedDocuments("JournalEntryPage", [{ name: `${b.date ?? "En chemin"} — Voyage`, type: "text", sort: Math.max(0, ...j.pages.map((y) => y.sort ?? 0)) + 100000, text: { format: 1, content: `<p><i>${esc(b.texte)}</i></p>${(b.recit ?? []).map((y) => `<p><strong>${esc(y.titre)}.</strong> ${esc(y.texte)}.</p>`).join("")}` } }]);
+  if (!page) return;
+  await changer((s) => { if (s.bilan) s.bilan.journal = true; }); ui.notifications.info(`Journal de groupe : « ${page.name} » est écrit.`);
+}
+
 /** La météo suit le terrain traversé (Le Temps des Contrées). */
 const suivreMeteo = (id) => { const r = id.replace("-", "_"), w = meteo(); if (w?.on && w.regions?.some((y) => y.key === r && !y.current)) return globalThis.FLTemps.setRegion?.(r); return null; };
 
@@ -280,7 +377,8 @@ async function finir(terrainId) {
     const force = tous.filter((y) => y.marche).length >= 4;
     const parTerrain = {}; for (const h of hex) parTerrain[h.terrain] = (parTerrain[h.terrain] ?? 0) + 1;
     const nm = tous.filter((y) => y.marche).length;
-    bilan = { jour: s.jour, force, faits: [], sleepy: l.filter((a) => force || !tous.some((y) => y.roles?.[a.id] === "sleep")).map((a) => a.id),
+    const date = temps()?.date, suivis = [...Object.entries(s.quarts).filter(([i, y]) => Number(i) < 3 && y.fini), ["3", fin]];
+    bilan = { jour: s.jour, date: date?.shortLabel ?? date?.label ?? null, recit: recitJoueurs(suivis, l), force, faits: [], sleepy: l.filter((a) => force || !tous.some((y) => y.roles?.[a.id] === "sleep")).map((a) => a.id),
       hungry: l.filter((a) => !s.repas[a.id]?.food).map((a) => a.id), thirsty: l.filter((a) => !s.repas[a.id]?.water).map((a) => a.id),
       texte: hex.length ? `${hex.length} hexagone${s_(hex.length)} en ${nm} Quart${s_(nm)} de marche : ${et(Object.entries(parTerrain).map(([k, n]) => `${terrain(k).nom.toLowerCase()}${n > 1 ? ` (${n})` : ""}`))}.` : "Le groupe n'a pas changé d'hexagone." };
   }
@@ -290,48 +388,81 @@ async function finir(terrainId) {
 }
 
 /** Un clic dans l'onglet. ctx : { terrainId, tirer(quoi) → texte des résultats, render() }. Renvoie true si le clic était pour lui. */
+let occupe = false;
 export async function clicVoyage(ev, ctx) {
-  const a = ev.target.closest("[data-vact],[data-vprets],[data-jet],[data-degat],[data-repos],[data-conso],[data-acteur],[data-etat]"); if (!a) return false;
+  const a = ev.target.closest("[data-vact],[data-vprets],[data-jet],[data-degat],[data-repos],[data-conso],[data-acteur],[data-etat],[data-trouve],[data-guerir]"); if (!a) return false;
   const D = a.dataset, acteur = (id) => game.actors.get(id);
-  if (D.vprets) { const s = etat(); await donnerRoles(s, repartir(s, D.vprets)); ctx.render(); return true; }
   if (D.jet) { const [id, t] = D.jet.split("|"); await lancerJet(id, t); return true; }
   if (D.acteur) { acteur(D.acteur)?.sheet?.render(true); return true; }
-  if (D.repos) { const pj = acteur(D.repos); if (pj) await recuperer(situation(ctx.terrainId), pj); ctx.render(); return true; }
   if (D.conso) { const [id, k] = D.conso.split("|"); try { await acteur(id)?.sheet?.rollConsumable?.(k); } catch (e) { console.warn(`${MOD} | ressource`, e); } return true; }
+  // une action à la fois : un double clic n'entre pas dans deux hexagones
+  if (occupe) return true; occupe = true;
+  try { await agir(D, acteur, ctx); } finally { occupe = false; }
+  ctx.render(); return true;
+}
+async function agir(D, acteur, ctx) {
+  if (D.vprets) { const s = etat(); await donnerRoles(s, repartir(s, D.vprets)); return; }
+  if (D.repos) { const pj = acteur(D.repos); if (pj) await recuperer(situation(ctx.terrainId), pj); return; }
   if (D.degat) {
-    const [id, t, k] = D.degat.split("|"), pj = acteur(id), v = Number(pj?.system?.attribute?.[k]?.value) || 0; if (!pj) return true;
-    await pj.update({ [`system.attribute.${k}.value`]: Math.max(0, v - 1) });
-    await changer((s, Q) => { const j = Q.jets[cleJet(id, t, Q)]; if (j) j.subi = true; }); ctx.render(); return true;
+    const [id, t] = D.degat.split("|"), pj = acteur(id), [attributs, gagne, dit] = PERTES[t] ?? []; if (!pj || !attributs) return;
+    await avecRetour(`${pj.name}, ${dit.toLowerCase()}`, async () => {
+      if (attributs.length) await pj.update(Object.fromEntries(attributs.map((k) => [`system.attribute.${k}.value`, Math.max(0, (Number(pj.system?.attribute?.[k]?.value) || 0) - 1)])));
+      if (gagne) await poserEtat(pj, gagne);
+      await changer((s, Q) => { const j = Q.jets[cleJet(id, t, Q)]; if (j) j.subi = true; });
+    }); return;
   }
+  if (D.trouve) {
+    const [id, t, quoi] = D.trouve.split("|"), pj = acteur(id);
+    await avecRetour(quoi === "eau" ? "l'eau trouvée" : "les lots trouvés", async () => {
+      if (quoi === "eau") for (const m of membres(etat())) { await m.update({ "system.consumable.water.value": 4 }); }
+      await changer((s, Q) => { const j = Q.jets[cleJet(id, t, Q)]; if (!j || j.pris) return; j.pris = quoi; if (quoi === "lots") s.lots = (s.lots ?? 0) + j.n; (Q.notes ??= []).push(quoi === "eau" ? `${pj?.name ?? "Quelqu'un"} trouve de l'eau : gourdes pleines` : `${pj?.name ?? "Quelqu'un"} rapporte ${j.n} lot${s_(j.n)} ${TROUVE[t]}`); });
+    }); return;
+  }
+  if (D.guerir) { const [id, k] = D.guerir.split("|"), pj = acteur(id); if (pj) await avecRetour(`${pj.name} n'est plus ${ETATS[k].toLowerCase()}`, () => oterEtat(pj, k)); return; }
   if (D.etat) {
-    const b = etat().bilan; for (const id of b?.[D.etat] ?? []) { const pj = acteur(id); if (pj) await mettreEtat(pj, D.etat); }
-    await changer((s) => { if (s.bilan) s.bilan.faits = [...new Set([...(s.bilan.faits ?? []), D.etat])]; }); ctx.render(); return true;
+    await avecRetour("les états du bilan", async () => {
+      for (const id of etat().bilan?.[D.etat] ?? []) { const pj = acteur(id); if (pj) await poserEtat(pj, D.etat); }
+      await changer((s) => { if (s.bilan) s.bilan.faits = [...new Set([...(s.bilan.faits ?? []), D.etat])]; });
+    }); return;
   }
   const x = situation(ctx.terrainId);
   switch (D.vact) {
     case "entrer": {
-      if (x.avance + 1 / x.pas(x.t.id) > 1.001 && !(await foundry.applications.api.DialogV2.confirm({ window: { title: "Voyage" }, content: `<p>Ce Quart est déjà bien rempli : le groupe a parcouru ${x.Q.hex.length} hexagone${s_(x.Q.hex.length)}. Entrer quand même dans un autre ?</p>` }).catch(() => false))) return true;
-      if (typeQuart(x.roles) !== "marche") await donnerRoles(x.s, repartir(x.s, "marche"));
-      const nouveau = !x.s.connu, res = ctx.tirer({ lieu: nouveau, rencontre: !x.Q.rencontre });
-      await suivreMeteo(x.t.id);
-      await changer((s, Q) => { Q.hex.push({ terrain: x.t.id, nouveau, res: res.texte }); s.camp = false; if (!Q.rencontre) Object.assign(Q, { rencontre: true, danger: res.danger, quoi: res.rencontre }); });
-      const y = situation(ctx.terrainId), guide = y.l.find((m) => y.roles[m.id] === "lead");
-      if (y.s.demander && nouveau && guide) await demande(y, [[guide, "travel-navigate"]]);
+      if (x.avance + 1 / x.pas(x.t.id) > 1.001 && !(await foundry.applications.api.DialogV2.confirm({ window: { title: "Voyage" }, content: `<p>Ce Quart est déjà bien rempli : le groupe a parcouru ${x.Q.hex.length} hexagone${s_(x.Q.hex.length)}. Entrer quand même dans un autre ?</p>` }).catch(() => false))) return;
+      await avecRetour(`l'hexagone (${x.t.nom.toLowerCase()})`, async () => {
+        if (typeQuart(x.roles) !== "marche") await donnerRoles(x.s, repartir(x.s, "marche"));
+        const nouveau = !x.s.connu, res = ctx.tirer({ lieu: nouveau, rencontre: !x.Q.rencontre });
+        await suivreMeteo(x.t.id);
+        await changer((s, Q) => { Q.hex.push({ terrain: x.t.id, nouveau, res: res.texte }); s.camp = false; if (!Q.rencontre) Object.assign(Q, { rencontre: true, danger: res.danger, quoi: res.rencontre }); });
+        if (nouveau) globalThis.FLExperience?.cocher?.("case", x.l.map((m) => m.id), "un hexagone nouveau");
+        const y = situation(ctx.terrainId), guide = y.l.find((m) => y.roles[m.id] === "lead");
+        if (y.s.demander && nouveau && guide) await demande(y, [[guide, "travel-navigate"]]);
+      });
       break;
     }
-    case "rester": {
-      const res = ctx.tirer({ lieu: false, rencontre: true });
-      await changer((s, Q) => { Object.assign(Q, { rencontre: true, danger: res.danger, quoi: res.rencontre }); if (res.texte) (Q.notes ??= []).push(res.texte); });
+    case "rester":
+      await avecRetour("la rencontre du jour", async () => {
+        const res = ctx.tirer({ lieu: false, rencontre: true });
+        await changer((s, Q) => { Object.assign(Q, { rencontre: true, danger: res.danger, quoi: res.rencontre }); if (res.texte) (Q.notes ??= []).push(res.texte); });
+      });
       break;
-    }
+    case "annuler": await annuler(); ctx.vider(); break;
+    case "repas": await avecRetour("le repas", () => repas(x)); break;
+    case "hotes": await avecRetour("le repas chez leurs hôtes", () => repas(x, true)); break;
+    case "lot-plus": await changer((s) => { s.lots = (s.lots ?? 0) + 1; }); break;
+    case "lot-moins": await changer((s) => { s.lots = Math.max(0, (s.lots ?? 0) - 1); }); break;
+    case "froid":
+      await changer((s, Q) => { Q.froid = true; for (const [k, j] of Object.entries(Q.jets)) if (j.t === "froid") delete Q.jets[k]; });
+      await demande(x, x.l.map((m) => [m, "froid"])); break;
+    case "bilan-journal": await ecrireJournal(x.s.bilan); break;
     case "repos": for (const m of x.l.filter((y) => aRecuperer(x, y))) await recuperer(x, m); break;
     case "danger": await changer((s, Q) => { Q.danger = !Q.danger; }); break;
     case "demander": { const l = x.l.flatMap((m) => jetsDe(x, m).filter((j) => j.du && !j.fait).map((j) => [m, j.t])); if (l.length) await demande(x, l); break; }
-    case "finir": await finir(ctx.terrainId); ctx.vider(); break;
+    case "finir": await avecRetour(x.q === 3 ? "la fin de la nuit" : `la fin du Quart (${QUARTS[x.q][0].toLowerCase()})`, () => finir(ctx.terrainId)); ctx.vider(); break;
     case "bilan-fin": await changer((s) => { s.bilan = null; }); break;
     case "bilan-chat": await ChatMessage.create({ content: `<div class="flrc-chat"><h3>La journée d'hier</h3><p>${esc(x.s.bilan?.texte)}</p></div>`, speaker: { alias: "Voyage (MJ)" }, whisper: MJ() }); break;
   }
-  ctx.render(); return true;
+  return;
 }
 /** Un menu ou une case à cocher de l'onglet. */
 export async function changeVoyage(ev, ctx) {

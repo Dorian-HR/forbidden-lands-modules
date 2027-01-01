@@ -218,6 +218,8 @@ function morphNode(from, to) {
     return;
   }
   morphChildren(from, to);
+  // une liste déroulante déjà touchée ne suit plus son option « selected » : on la remet d'accord
+  if (from.tagName === "SELECT" && !focused) { const o = [...to.options].find((x) => x.hasAttribute("selected")) ?? to.options[0]; if (o && from.value !== o.value) from.value = o.value; }
 }
 function morphChildren(from, to) {
   const keyed = new Map();

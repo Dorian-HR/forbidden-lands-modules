@@ -420,8 +420,10 @@ const bourgs = () => (game.modules.get("fl-bourgs")?.active && globalThis.FLBour
 async function versBourg(f, source) {
   const B = bourgs(); if (!B) return;
   const deja = B.depuis(source); if (deja) return B.ouvrirBourg(deja);
-  const id = B.accueillir(pourBourgs(f, source)); if (!id) return ui.notifications.warn("Bourgs et habitants n'a pas pu accueillir ce village : ses tables ne sont pas chargées.");
-  ui.notifications.info(`« ${f.nom} » est maintenant suivi dans Bourgs et habitants. Ce que la fiche ne disait pas a été tiré au hasard.`);
+  const gens = gensDe(f).map(({ p, role, etab }) => ({ id: p.id, nom: p.nom, role: role ?? "", metier: p.metier ?? "", etab: etab ?? null }));
+  const id = B.accueillir({ ...pourBourgs(f, source), gens }); if (!id) return ui.notifications.warn("Bourgs et habitants n'a pas pu accueillir ce village : ses tables ne sont pas chargées.");
+  await installerGens(f);
+  ui.notifications.info(`« ${f.nom} » est maintenant suivi dans Bourgs et habitants. ${f.lieuId ? "La taille et l'état de chaque lieu, que le livre ne donne pas, sont tirés au hasard" : "Ce que la fiche ne disait pas a été tiré au hasard"}.`);
   return B.ouvrirBourg(id);
 }
 const boutonBourg = (act, source) => (bourgs() ? `<button type="button" data-act="${act}"><i class="fa-solid fa-city"></i> ${bourgs().depuis(source) ? "Ouvrir son bourg" : "Le faire vivre, mois après mois"}</button>` : "");

@@ -193,6 +193,8 @@ function morphNode(from, to) {
     return;
   }
   morphChildren(from, to);
+  // une liste déroulante déjà touchée ne suit plus son option « selected » : on la remet d'accord
+  if (from.tagName === "SELECT") { const o = [...to.options].find((x) => x.hasAttribute("selected")) ?? to.options[0]; if (o && from.value !== o.value) from.value = o.value; }
 }
 function morphChildren(from, to) {
   const keyed = new Map();
@@ -360,7 +362,7 @@ class RencontresApp extends foundry.applications.api.ApplicationV2 {
     return `<div class="flrc-scroll"><div class="flrc-aide"><h2>Voyager</h2><p class="flrc-sub">Conseils au MJ</p>
       ${DATA.conseils.map((c) => `<h4>${esc(c.titre)}</h4>${c.p.map((p) => `<p>${esc(p)}</p>`).join("")}`).join("")}
       <h4>Ce module</h4><ul class="flrc-pistes">
-        <li><b>Voyage</b> : une journée de route, Quart par Quart. Dites qui fait quoi, entrez dans un hexagone, demandez les jets dans le chat, puis « Finir le Quart » fait avancer le temps. Les jets lancés depuis les fiches sont notés tout seuls. Au matin, le bilan dit qui n'a pas dormi, mangé ou bu.</li>
+        <li><b>Voyage</b> : une journée de route, Quart par Quart. Dites qui fait quoi, entrez dans un hexagone, demandez les jets dans le chat, puis « Finir le Quart » fait avancer le temps. Les jets lancés depuis les fiches sont notés tout seuls. Au matin, le bilan dit qui n'a pas dormi, mangé ou bu, et s'écrit d'un clic dans le journal de groupe, sans rien dévoiler. <b>Repas du groupe</b> lance tous les dés de Ressource d'un coup, en commençant par les lots frais. <b>Jet de froid</b> demande Endurance à chacun. Une erreur ? <b>Annuler</b> remet les fiches, l'heure et la journée comme avant.</li>
         <li><b>Explorer</b> : choisissez le terrain et entrez dans l'hexagone. Le petit dé d'une carte relance ce résultat seul.</li>
         <li><b>Scènes</b> : « Lire aux joueurs » envoie le texte d'ambiance dans le chat. « En faire un journal » crée une page pour vous et une page pour eux ; le nom du journal ne trahit rien.</li>
         <li><b>Fiches</b> : les boutons à tête de mort cherchent la créature dans votre monde, puis dans vos compendiums. Les PNJ propres à une scène ont un bouton pour créer leur fiche. « Estimer le danger » ouvre Le Danger avec la créature déjà choisie et le combat simulé contre votre groupe.</li>

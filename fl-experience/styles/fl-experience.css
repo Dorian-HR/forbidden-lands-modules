@@ -24,6 +24,7 @@
 .flx .flx-onglets button.actif i { color: #fff; }
 .flx .flx-page { flex: 1; overflow-y: auto; padding: 6px 14px 14px; }
 .flx .flx-regle { margin: 4px 0 8px; font-size: 14px; }
+.flx .flx-auto { color: var(--flx-g6); font-style: italic; }
 .flx .flx-avert { margin: 4px 0 8px; font-size: 14px; color: var(--flx-accent); }
 .flx .flx-opt { display: flex; align-items: center; gap: 6px; margin: 3px 0; font-size: 14px; }
 .flx input[type=search] { width: 100%; margin: 6px 0 2px; font-family: var(--flx-text); }

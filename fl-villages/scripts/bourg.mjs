@@ -40,7 +40,7 @@ export function pourBourgs(f, origine) {
   const vus = (...t) => res(f, ...t).map(phrase).filter(Boolean);
   const grand = /grand/i.test(f.taille ?? "");
   return {
-    origine, nom: f.nom, taille: TAILLES[f.type] ?? (bornes[1] > 120 || grand ? 2 : 1), population: entre(bornes, entre([part[0] * 100, part[1] * 100]) / 100),
+    origine, fidele: !!f.lieuId, nom: f.nom, taille: TAILLES[f.type] ?? (bornes[1] > 120 || grand ? 2 : 1), population: entre(bornes, entre([part[0] * 100, part[1] * 100]) / 100),
     etat: trouver(ETATS, nom(f, "etat", "État du lieu", "État")), age: age ? { ans: ans(age), nom: phrase(age) } : null,
     gouvernement: chef?.nom ? { nom: titre ?? caractere, texte: titre ? `${caractere}.` : chef.texte ?? "" } : null,
     lieux: lieux(f), particularites: vus("particularite", "Particularité"), ressources: ressource ? [ressource] : [],

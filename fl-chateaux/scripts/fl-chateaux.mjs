@@ -454,7 +454,7 @@ class ChateauxApp extends foundry.applications.api.ApplicationV2 {
       content: `<p>Du niveau ${l.niveau} au niveau ${c.vers} (${esc(etatNom(c.vers).toLowerCase())}) : <b>${c.cout} argent</b> et <b>${pl(c.jours, "jour")}</b>.</p><p>${c.succes > 1 ? `Il faut <b>${c.succes} succès dans un seul jet</b> d'Artisanat.` : "Il faut <b>un succès</b> en Artisanat."}</p>${manque > 0 ? `<p>Il manque ${pieces(manque)} au trésor.</p>` : ""}`,
       buttons: [{ action: "oui", label: "Réussi : payer et bâtir", icon: "fa-solid fa-check", disabled: manque > 0 }, { action: "non", label: "Raté : temps perdu", icon: "fa-solid fa-hourglass-end", default: true }]
     });
-    if (ok === "oui") { await this.#modifier((f) => M.monter(DATA, f, f.lieux.find((x) => x.uid === uid))); return ui.notifications.info(`${i.nom} : niveau ${c.vers}.`); }
+    if (ok === "oui") { await this.#modifier((f) => M.monter(DATA, f, f.lieux.find((x) => x.uid === uid))); globalThis.FLExperience?.cocher?.("forteresse", null, i.nom); return ui.notifications.info(`${i.nom} : niveau ${c.vers}.`); }
     if (ok === "non") return ui.notifications.info(`${pl(c.jours, "jour")} de travail perdu${c.jours > 1 ? "s" : ""}. Le jet peut être retenté.`);
   }
 }

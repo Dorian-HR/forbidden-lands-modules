@@ -139,7 +139,7 @@ export function creerBourg(D, { nom = "", taille = null, melanger = true } = {})
   return b;
 }
 /** Un village déjà écrit ailleurs devient un bourg suivi : on garde tout ce qu'on sait de lui, les tables complètent le reste.
- *  v : { origine, nom, taille (0 à 3), population, etat (0 à 4), age, gouvernement, lieux, particularites, problemes, situations, histoire, ressources } */
+ *  v : { origine, nom, taille (0 à 3), population, etat (0 à 4), age, gouvernement, lieux, particularites, problemes, situations, histoire, ressources, gens, fidele } — fidele : lieu tout fait, ne rien ajouter. */
 export function depuisVillage(D, v) {
   const b = creerBourg(D, { nom: v.nom ?? "", taille: v.taille ?? null }), T = D.tables, plein = (l) => Array.isArray(l) && l.length;
   b.origine = v.origine ?? null;
@@ -151,12 +151,15 @@ export function depuisVillage(D, v) {
   b.histoire = plein(v.histoire) ? v.histoire : [];
   if (v.problemes) b.problemes = v.problemes.map((texte) => ({ id: nouvelId(), texte, resolu: false }));
   if (v.situations) b.situations = v.situations.map((texte) => ({ id: nouvelId(), texte, resolu: false }));
-  if (plein(v.ressources)) for (const r of b.ressources) { const la = v.ressources.includes(r.cle); Object.assign(r, { de: la ? Math.max(8, r.de) : 0, jamais: !la, exploitee: la }); }
+  if (plein(v.ressources) || v.fidele) for (const r of b.ressources) { const la = !!v.ressources?.includes(r.cle); Object.assign(r, { de: la ? Math.max(8, r.de) : 0, jamais: !la, exploitee: la }); }
   // les lieux connus d'abord ; si la taille en demande plus, des lieux tirés, sans répéter ceux qu'on a déjà
   b.lieux = (v.lieux ?? []).map((nom) => creerLieu(D, b, nom));
+  // un lieu tout fait est repris tel quel : rien d'inventé, on compte seulement les maisons dont on ne dit rien (b.autres)
   const min = bornes(T.taille.lignes[rangTaille(D, b)].lieux)[0], deja = new Set(b.lieux.map((l) => l.nom.toLowerCase().split(/[ ,:(]/)[0]));
-  for (let garde = 0; b.lieux.length < min && garde < 200; garde++) { const l = creerLieu(D, b), k = l.nom.toLowerCase().split(/[ ,:(]/)[0]; if (deja.has(k)) continue; deja.add(k); b.lieux.push(l); }
+  if (v.fidele) b.autres = Math.max(0, min - b.lieux.length);
+  else for (let garde = 0; b.lieux.length < min && garde < 200; garde++) { const l = creerLieu(D, b), k = l.nom.toLowerCase().split(/[ ,:(]/)[0]; if (deja.has(k)) continue; deja.add(k); b.lieux.push(l); }
   lieuxDesRessources(D, b);
+  if (plein(v.gens)) b.gens = v.gens; // { id, nom, role, metier, etab } : leur fiche reste dans Villages et comptoirs
   return b;
 }
 /** Relance une partie du bourg ; ce qui en dépend suit (taille → population et lieux ; âge → histoire). */
@@ -234,7 +237,7 @@ export function passerMois(D, b, bonus = 0) {
   const popAvant = b.population;
   if (v.pop) b.population = Math.max(0, b.population + lancer(v.pop));
   if (b.population !== popAvant) rapport.unshift(`Population : ${popAvant} → ${b.population}.`);
-  const nv = tailleDe(D, lieuxOuverts(b).filter((l) => !l.ressource).length);
+  const nv = tailleDe(D, lieuxOuverts(b).filter((l) => !l.ressource).length + (b.autres ?? 0));
   if (nv !== b.taille.i && (v.lieux || v.pire)) { b.taille = col(D, "taille", nv); rapport.push(`Le bourg change de taille : ${b.taille.nom.toLowerCase()}.`); }
   const nd = densiteDe(D, rangTaille(D, b), b.population);
   if (nd !== b.densite.i && (v.pop || nv !== b.taille.i)) { b.densite = col(D, "densite", nd); rapport.push(`Le bourg paraît maintenant : ${b.densite.nom.toLowerCase()}.`); }

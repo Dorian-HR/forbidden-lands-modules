@@ -250,6 +250,16 @@ function bilan() {
   const b = game.settings.get(MOD, "bilan");
   return b?.coches ? b : { coches: { present: Object.fromEntries(joueurs().map((a) => [a.id, true])) }, plus: {} };
 }
+/** Un autre module a vu la réponse arriver en jeu (un hexagone nouveau, un monstre vaincu…) : la case se coche toute seule.
+ *  Une case que le MJ a décochée reste décochée. ids : null pour tout le groupe. */
+async function cocher(question, ids = null, pourquoi = "") {
+  if (!game.user.isGM || !QUESTIONS.some(([k]) => k === question)) return 0;
+  const b = bilan(), l = joueurs().filter((a) => (!ids || ids.includes(a.id)) && !b.coches[question]?.[a.id] && !b.refus?.[question]?.[a.id]); if (!l.length) return 0;
+  for (const a of l) (b.coches[question] ??= {})[a.id] = true;
+  if (pourquoi) { const p = ((b.auto ??= {})[question] ??= []); if (!p.includes(pourquoi)) p.push(pourquoi); }
+  await garderBilan(b); if (fenetre?.rendered && fenetre.onglet === "session") fenetre.render();
+  return l.length;
+}
 const garderBilan = (b) => game.settings.set(MOD, "bilan", b);
 const totalBilan = (b, id) => QUESTIONS.filter(([k]) => b.coches[k]?.[id]).length + (Number(b.plus?.[id]) || 0);
 async function donnerBilan() {
@@ -350,8 +360,8 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     }));
     // fin de session
     const bil = (fn) => async () => { const b = bilan(); fn(b); await garderBilan(b); this.render(); };
-    el.querySelectorAll("[data-q]").forEach((c) => c.addEventListener("change", bil((b) => { (b.coches[c.dataset.q] ??= {})[c.dataset.pj] = c.checked; })));
-    el.querySelectorAll("[data-ligne]").forEach((c) => c.addEventListener("click", bil((b) => { const l = joueurs(), k = c.dataset.ligne, tous = l.every((x) => b.coches[k]?.[x.id]); b.coches[k] = Object.fromEntries(l.map((x) => [x.id, !tous])); })));
+    el.querySelectorAll("[data-q]").forEach((c) => c.addEventListener("change", bil((b) => { (b.coches[c.dataset.q] ??= {})[c.dataset.pj] = c.checked; ((b.refus ??= {})[c.dataset.q] ??= {})[c.dataset.pj] = !c.checked; })));
+    el.querySelectorAll("[data-ligne]").forEach((c) => c.addEventListener("click", bil((b) => { const l = joueurs(), k = c.dataset.ligne, tous = l.every((x) => b.coches[k]?.[x.id]); b.coches[k] = Object.fromEntries(l.map((x) => [x.id, !tous])); (b.refus ??= {})[k] = Object.fromEntries(l.map((x) => [x.id, tous])); })));
     el.querySelectorAll("[data-plus]").forEach((c) => c.addEventListener("change", bil((b) => { (b.plus ??= {})[c.dataset.plus] = Math.max(0, Math.floor(Number(c.value) || 0)); })));
     el.querySelector("[data-bilan=donner]")?.addEventListener("click", () => donnerBilan());
     el.querySelector("[data-bilan=vider]")?.addEventListener("click", async () => { await garderBilan({}); this.render(); });
@@ -449,9 +459,9 @@ class Experience extends foundry.applications.api.ApplicationV2 {
     const l = joueurs(), b = bilan();
     if (!l.length) return `<p class="flx-vide">Aucun personnage joueur : donnez un propriétaire aux fiches des PJ.</p>`;
     const court = (n) => H(n.split(/[\s,«"]/)[0] || n);
-    return `<p class="flx-regle">À la fin de la session, posez ces questions au groupe : chaque « oui » rapporte 1 EXP, et le MJ a le dernier mot (Manuel du joueur p. 39). Cliquez sur une question pour la cocher pour tout le monde. Les cases restent cochées jusqu'au don : vous pouvez les remplir au fil de la partie.</p>
+    return `<p class="flx-regle">À la fin de la session, posez ces questions au groupe : chaque « oui » rapporte 1 EXP, et le MJ a le dernier mot (Manuel du joueur p. 39). Cliquez sur une question pour la cocher pour tout le monde. Les cases restent cochées jusqu'au don : vous pouvez les remplir au fil de la partie. Un hexagone nouveau (onglet Voyage), un monstre vaincu en combat et un chantier réussi se cochent tout seuls.</p>
       <div class="flx-large"><table class="flx-t flx-bilan"><thead><tr><th>Question</th>${l.map((a) => `<th class="flx-c" title="${H(a.name)}">${court(a.name)}</th>`).join("")}</tr></thead><tbody>
-      ${QUESTIONS.map(([k, t]) => `<tr><td><a data-ligne="${k}" title="Cocher ou décocher pour tout le monde">${H(t)}</a></td>${l.map((a) => `<td class="flx-c"><input type="checkbox" data-q="${k}" data-pj="${a.id}" aria-label="${H(`${t} : ${a.name}`)}" ${b.coches[k]?.[a.id] ? "checked" : ""}></td>`).join("")}</tr>`).join("")}
+      ${QUESTIONS.map(([k, t]) => `<tr><td><a data-ligne="${k}" title="Cocher ou décocher pour tout le monde">${H(t)}</a>${b.auto?.[k]?.length ? `<br><small class="flx-auto">coché tout seul : ${H(b.auto[k].slice(-3).join(", "))}</small>` : ""}</td>${l.map((a) => `<td class="flx-c"><input type="checkbox" data-q="${k}" data-pj="${a.id}" aria-label="${H(`${t} : ${a.name}`)}" ${b.coches[k]?.[a.id] ? "checked" : ""}></td>`).join("")}</tr>`).join("")}
       <tr><td>En plus, au choix du MJ</td>${l.map((a) => `<td class="flx-c"><input type="number" min="0" step="1" data-plus="${a.id}" aria-label="${H(`En plus : ${a.name}`)}" value="${Number(b.plus?.[a.id]) || 0}"></td>`).join("")}</tr>
       <tr class="flx-total"><td>Total</td>${l.map((a) => `<td class="flx-c"><b>${totalBilan(b, a.id)}</b></td>`).join("")}</tr></tbody></table></div>
       <div class="flx-actes"><button type="button" data-bilan="donner"><i class="fa-solid fa-gift"></i> Donner les EXP</button><button type="button" data-bilan="lire"><i class="fa-solid fa-comment"></i> Questions dans le chat</button><button type="button" data-bilan="vider"><i class="fa-solid fa-eraser"></i> Tout remettre à zéro</button></div>`;
@@ -488,7 +498,14 @@ Hooks.once("init", () => {
   game.settings.register(MOD, "bilan", { scope: "client", config: false, type: Object, default: {} });
   game.keybindings.register(MOD, "ouvrir", { name: "Ouvrir L'Expérience", editable: [{ key: "KeyX", modifiers: ["Alt"] }], onDown: () => { ouvrir(); return true; } });
 });
-Hooks.once("ready", () => { globalThis.FLExperience = { open: ouvrir, donner, finDeSession }; });
+Hooks.once("ready", () => { globalThis.FLExperience = { open: ouvrir, donner, finDeSession, cocher }; });
+// un combat se termine : les monstres à terre comptent pour les personnages qui y étaient
+Hooks.on("deleteCombat", (combat) => {
+  if (!game.users.activeGM?.isSelf) return;
+  const l = [...(combat.combatants ?? [])], monstres = l.filter((c) => c.actor?.type === "monster" && (c.defeated || Number(c.actor.system?.attribute?.strength?.value) <= 0));
+  const pj = l.filter((c) => c.actor?.type === "character").map((c) => c.actorId ?? c.actor.id);
+  if (monstres.length && pj.length) cocher("monstre", pj, [...new Set(monstres.map((c) => c.name ?? c.actor.name))].join(", ")).catch((e) => console.warn(`${MOD} | bilan`, e));
+});
 
 // Rafraîchit la fenêtre quand un personnage ou ses talents changent.
 const rafraichir = (doc) => { if (fenetre?.rendered && (doc?.id === fenetre.acteur || doc?.parent?.id === fenetre.acteur)) fenetre.render(); };

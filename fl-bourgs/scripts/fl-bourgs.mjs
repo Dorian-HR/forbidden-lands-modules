@@ -59,6 +59,7 @@ async function versMarchand(b) {
   const deja = F.lieuDepuis(sourceMarchand(b)); if (deja) { await suivreMarchand(b); return F.ouvrirLieu(deja); }
   const etals = { marche: true, ...etalsDe(b) }, etabs = Object.fromEntries(Object.entries(etals).filter(([, v]) => v));
   const marchands = habitantsDe(b.id).map((h) => ({ h, etab: METIERS.find(([re]) => re.test(h.metier))?.[1] })).filter((x) => x.etab && etabs[x.etab]).map(({ h, etab }) => ({ nom: h.nom, etab, attitude: "neutre" }));
+  for (const g of b.gens ?? []) if (g.etab && etabs[g.etab] && !marchands.some((m) => m.nom === g.nom)) marchands.push({ nom: g.nom, etab: g.etab, attitude: "neutre" });
   const txt = [...b.problemes.filter((p) => !p.resolu).map((p) => p.texte), ...b.particularites].join(" "), pct = (id) => F.facteurs?.find?.(([k]) => k === id)?.[2] ?? 0;
   const facteurs = [[/famine|disette|récolte|siège|pénurie/i, "penurie"], [/étrangers? .{0,25}(mal vu|chass|refus|méfi|interdit)|(déteste|rejet|méfi).{0,20}étrangers?/i, "etrangers"]].filter(([re]) => re.test(txt)).map(([, id]) => ({ id, pct: pct(id) }));
   const taille = ["Avant-poste", "Hameau", "Village", "Ville"][Math.min(3, b.taille.i)];
@@ -102,10 +103,13 @@ function bourgHTML(b, outils = false) {
     + (outils ? `<div class="flbg-buttons"><button type="button" class="flbg-small" data-act="plus-situation"><i class="fa-solid fa-plus"></i> Une situation</button><button type="button" class="flbg-small" data-act="plus-probleme"><i class="fa-solid fa-plus"></i> Un problème</button></div>` : "");
   const lieux = `<table class="flbg-lieux"><thead><tr><th>Lieu</th><th>Taille</th><th>État</th><th>Service</th><th>Rapport</th>${outils ? "<th></th>" : ""}</tr></thead><tbody>
     ${b.lieux.map((l) => `<tr class="${l.ferme ? "flbg-ferme" : ""}" data-k="lieu:${l.id}"><td>${esc(l.nom)}</td>${niveau("lieu_taille", l.taille)}${niveau("lieu_etat", l.etat)}${niveau("service", l.service)}${niveau("rentabilite", l.rentabilite)}${outils ? `<td class="flbg-outils"><a data-un="lieu:${l.id}" title="Relancer ce lieu"><i class="fa-solid fa-dice"></i></a><a data-fermer="${l.id}" title="${l.ferme ? "Rouvrir" : "Fermer"} ce lieu"><i class="fa-solid ${l.ferme ? "fa-door-open" : "fa-door-closed"}"></i></a><a data-oter="lieu:${l.id}" title="Retirer"><i class="fa-solid fa-xmark"></i></a></td>` : ""}</tr>`).join("")}</tbody></table>
+    ${b.autres ? `<p class="flbg-hint flbg-center">Et ${b.autres} autre${s_(b.autres)} lieu${b.autres > 1 ? "x" : ""} sans histoire particulière.</p>` : ""}
     ${outils ? `<div class="flbg-buttons"><button type="button" class="flbg-small" data-act="plus-lieu"><i class="fa-solid fa-plus"></i> Un lieu</button><button type="button" class="flbg-small" data-relancer="lieux"><i class="fa-solid fa-dice"></i> Relancer tous les lieux</button></div>` : ""}`;
   const ressources = ligne("ress", "Matières premières", res.length ? res.map((x) => `<div class="flbg-res"><b>${esc(M.titreRessource(d, x.cle))}</b> ${x.de ? `<span class="flbg-jet">D${x.de}</span>` : `<span class="flbg-malus">épuisée</span>`}${outils ? ` <label style="cursor:pointer"><input type="checkbox" data-exploiter="${x.cle}" ${x.exploitee ? "checked" : ""}> exploitée</label>` : x.exploitee ? "" : ` <span class="flbg-txt">non exploitée</span>`}</div>`).join("") : `<span class="flbg-txt">Aucune dans l'hexagone.</span>`, r("ressources"));
   const histoire = `${ligne("age", "Ancienneté", `<b>${b.age.ans} an${s_(b.age.ans)}</b> — ${esc(b.age.nom)}`, r("age"))}${ligne("hist", "Ce qui s'est passé", b.histoire.map((h, i) => `<div class="flbg-res flbg-affaire" data-k="h:${i}"><span>${esc(h)}</span>${outils ? `<span class="flbg-outils"><a data-un="histoire:${i}" title="Relancer"><i class="fa-solid fa-dice"></i></a></span>` : ""}</div>`).join(""), r("histoire"))}`;
-  const gensHTML = gens.length || outils ? section("Habitants connus", (gens.length ? gens.map((h) => ligne(`g:${h.id}`, esc(h.metier), `${outils ? `<a data-voir-habitant="${h.id}"><b>${esc(h.nom)}</b></a>` : `<b>${esc(h.nom)}</b>`} — ${esc(h.peuple.toLowerCase())}, ${esc(h.age.toLowerCase())}. <span class="flbg-txt">${esc(h.objectif)}</span>`)).join("") : `<p class="flbg-hint flbg-center">Personne pour l'instant.</p>`)
+  // venus de Villages et comptoirs : un clic ouvre leur fiche là-bas
+  const venus = (b.gens ?? []).map((g) => ligne(`v:${g.id}`, esc(g.role || g.metier), `${outils && globalThis.FLVillages?.fichePNJ ? `<a data-pnj-village="${esc(g.id)}" title="Ouvrir sa fiche"><b>${esc(g.nom)}</b></a>` : `<b>${esc(g.nom)}</b>`}${g.metier && g.metier !== g.role ? ` — ${esc(g.metier)}` : ""}`)).join("");
+  const gensHTML = gens.length || venus || outils ? section("Habitants connus", venus + (gens.length ? gens.map((h) => ligne(`g:${h.id}`, esc(h.metier), `${outils ? `<a data-voir-habitant="${h.id}"><b>${esc(h.nom)}</b></a>` : `<b>${esc(h.nom)}</b>`} — ${esc(h.peuple.toLowerCase())}, ${esc(h.age.toLowerCase())}. <span class="flbg-txt">${esc(h.objectif)}</span>`)).join("") : venus ? "" : `<p class="flbg-hint flbg-center">Personne pour l'instant.</p>`)
     + (outils ? `<div class="flbg-buttons"><button type="button" class="flbg-small" data-act="plus-habitant"><i class="fa-solid fa-user-plus"></i> Un habitant</button></div>` : "")) : "";
   const chrono = b.chronique.length ? section("Chronique", chroniqueHTML(b)) : "";
   return `<div class="flbg-fiche"><header class="flbg-tete">${tete}<p class="flbg-soustitre">${esc(b.taille.nom)} · ${b.population} habitant${s_(b.population)}</p></header>
@@ -293,12 +297,13 @@ class BourgsApp extends foundry.applications.api.ApplicationV2 {
   }
 
   async #clic(ev) {
-    const a = ev.target.closest("[data-tab],[data-act],[data-relancer],[data-relancer-h],[data-un],[data-oter],[data-resoudre],[data-fermer],[data-voir-habitant],[data-bourg],[data-habitant],[data-table]"); if (!a || !D()) return;
+    const a = ev.target.closest("[data-tab],[data-act],[data-relancer],[data-relancer-h],[data-un],[data-oter],[data-resoudre],[data-fermer],[data-voir-habitant],[data-pnj-village],[data-bourg],[data-habitant],[data-table]"); if (!a || !D()) return;
     const x = a.dataset, d = D(), b = bourgDe(this.bourg), h = ETAT.habitants.find((y) => y.id === this.habitant);
     const fini = (flash = null) => { this.flash = flash; garder(); return this.render(); };
     if (x.tab) { this.tab = x.tab; return this.render(); }
     if (x.bourg) { this.bourg = x.bourg; this.haut = true; return this.render(); }
     if (x.habitant || x.voirHabitant) { this.habitant = x.habitant ?? x.voirHabitant; this.tab = "habitants"; return this.render(); }
+    if (x.pnjVillage) return globalThis.FLVillages?.fichePNJ?.(x.pnjVillage);
     if (x.table) { this.table = x.table; this.essai = null; return this.render(); }
     if (x.relancer && b) { M.relancer(d, b, x.relancer); return fini(`l:${{ gouvernement: "gouv", particularites: "part", ressources: "ress", histoire: "hist" }[x.relancer] ?? x.relancer}`); }
     if (x.relancerH && h) { M.relancerHabitant(d, h, x.relancerH); return fini(); }
