@@ -32,8 +32,20 @@ function acteur(p, folder) {
   ATTR.forEach((k, i) => { system.attribute[k] = { value: p.attributs[i], max: p.attributs[i] }; });
   for (const [k, v] of Object.entries(p.competences ?? {})) system.skill[k] = { value: v };
   const unique = !/pillard|villageois/i.test(p.nom);
-  return { name: p.nom, type: "character", system, folder, flags: { [MOD]: { cree: true } },
+  return { name: p.nom, type: "character", system, folder, items: p.objets ?? [], flags: { [MOD]: { cree: true, armes: true } },
     prototypeToken: { name: p.nom, disposition: /gobelin/i.test(p.peuple) ? -1 : 0, actorLink: unique } };
+}
+
+/** Les fiches créées avant la 1.3.5 n'avaient leurs armes que dans les notes : on les ajoute une seule fois, sans toucher au reste. */
+async function armer() {
+  const vieux = game.actors.filter((a) => a.flags?.[MOD]?.cree && !a.flags[MOD].armes); if (!vieux.length) return;
+  const D = await donnees(); let n = 0;
+  for (const a of vieux) {
+    const o = D.acteurs.find((p) => p.nom === a.name)?.objets ?? [], manque = o.filter((x) => ![...a.items].some((i) => i.type === x.type));
+    if (manque.length) { await a.createEmbeddedDocuments("Item", manque); n++; }
+    await a.setFlag(MOD, "armes", true);
+  }
+  if (n) ui.notifications.info(`Cornechamps : ${n} PNJ ont maintenant leurs armes sur leur fiche.`);
 }
 
 async function installer({ ouvrir = true } = {}) {
@@ -95,5 +107,6 @@ Hooks.once("init", () => {
 });
 Hooks.once("ready", () => {
   globalThis.FLCornechamps = { installer };
+  if (game.users.activeGM?.isSelf) armer().catch((e) => console.warn(`${MOD} | armes des PNJ`, e));
   if (game.user.isGM && game.users.activeGM?.isSelf && game.settings.get(MOD, "installe") === 0) proposer();
 });

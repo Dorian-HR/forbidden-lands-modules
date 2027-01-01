@@ -170,7 +170,34 @@
     "crafting": 2,
     "melee": 1
    },
-   "note": "<p>La cinquantaine, large comme une porte, une barbe rousse grisonnante. Il a peur et le cache sous des jurons. Blessé par une lame gobeline empoisonnée : Force à 1 tant qu'il n'est pas soigné.</p><p><i>« Ils m'ont laissé partir. Ils riaient, guérisseur, ils riaient. »</i></p><p><i>« Les Fossés. S'il arrive quelque chose, emmène la petite aux Fossés. »</i></p><p><b>Équipement :</b> hache</p>"
+   "note": "<p>La cinquantaine, large comme une porte, une barbe rousse grisonnante. Il a peur et le cache sous des jurons. Blessé par une lame gobeline empoisonnée : Force à 1 tant qu'il n'est pas soigné.</p><p><i>« Ils m'ont laissé partir. Ils riaient, guérisseur, ils riaient. »</i></p><p><i>« Les Fossés. S'il arrive quelque chose, emmène la petite aux Fossés. »</i></p><p><b>Équipement :</b> hache</p>",
+   "objets": [
+    {
+     "name": "Hachette",
+     "type": "weapon",
+     "system": {
+      "category": "melee",
+      "grip": "1h",
+      "bonus": {
+       "value": 2,
+       "max": 2
+      },
+      "damage": 2,
+      "range": "arm",
+      "ammo": "other",
+      "features": {
+       "edged": true,
+       "pointed": false,
+       "blunt": false,
+       "parrying": false,
+       "hook": true,
+       "shield": false,
+       "slowReload": false,
+       "others": ""
+      }
+     }
+    }
+   ]
   },
   {
    "nom": "Mila",
@@ -235,7 +262,46 @@
     "melee": 2,
     "insight": 1
    },
-   "note": "<p>Grand comme une porte, une vieille cotte de cuir et une lance. Au village depuis deux ans, il méprise les étrangers. Secret : c'est un déserteur. Ivre, il a tué un officier ; son ami Jhaën a mis le feu au camp et l'a fait évader la veille de sa pendaison. Il lui doit la vie. Avec Jhaën, il croit les PJ ; sans lui, il ne les croit pas.</p><p><i>« Par les plumes du Corbeau, toi ! »</i></p><p><i>« Ici, personne ne sait. Pour eux, je suis juste Gorm. »</i></p><p><i>« Que le Rouillé te bouffe ! »</i></p><p><i>« Pars. Cette fois, c'est moi qui reste. »</i></p><p><b>Équipement :</b> lance, armure de cuir</p>"
+   "note": "<p>Grand comme une porte, une vieille cotte de cuir et une lance. Au village depuis deux ans, il méprise les étrangers. Secret : c'est un déserteur. Ivre, il a tué un officier ; son ami Jhaën a mis le feu au camp et l'a fait évader la veille de sa pendaison. Il lui doit la vie. Avec Jhaën, il croit les PJ ; sans lui, il ne les croit pas.</p><p><i>« Par les plumes du Corbeau, toi ! »</i></p><p><i>« Ici, personne ne sait. Pour eux, je suis juste Gorm. »</i></p><p><i>« Que le Rouillé te bouffe ! »</i></p><p><i>« Pars. Cette fois, c'est moi qui reste. »</i></p><p><b>Équipement :</b> lance, armure de cuir</p>",
+   "objets": [
+    {
+     "name": "Lance courte",
+     "type": "weapon",
+     "system": {
+      "category": "melee",
+      "grip": "1h",
+      "bonus": {
+       "value": 1,
+       "max": 1
+      },
+      "damage": 1,
+      "range": "near",
+      "ammo": "other",
+      "features": {
+       "edged": false,
+       "pointed": true,
+       "blunt": false,
+       "parrying": false,
+       "hook": false,
+       "shield": false,
+       "slowReload": false,
+       "others": ""
+      }
+     }
+    },
+    {
+     "name": "Armure en cuir",
+     "type": "armor",
+     "system": {
+      "bonus": {
+       "value": 2,
+       "max": 2
+      },
+      "part": "body",
+      "features": ""
+     }
+    }
+   ]
   },
   {
    "nom": "Ottar Barbe-Courte",
@@ -251,7 +317,34 @@
     "animal-handling": 2,
     "survival": 1
    },
-   "note": "<p>Cinquante ans, râleur, jamais sans son chapeau de feutre. Dix-sept moutons disparus en trois semaines.</p><p><i>« Tu sais lire les traces ? »</i></p><p><i>« Trouve-moi la bête, et tu dors au chaud et tu manges. »</i></p><p><b>Équipement :</b> bâton de berger</p>"
+   "note": "<p>Cinquante ans, râleur, jamais sans son chapeau de feutre. Dix-sept moutons disparus en trois semaines.</p><p><i>« Tu sais lire les traces ? »</i></p><p><i>« Trouve-moi la bête, et tu dors au chaud et tu manges. »</i></p><p><b>Équipement :</b> bâton de berger</p>",
+   "objets": [
+    {
+     "name": "Bâton",
+     "type": "weapon",
+     "system": {
+      "category": "melee",
+      "grip": "2h",
+      "bonus": {
+       "value": 1,
+       "max": 1
+      },
+      "damage": 1,
+      "range": "near",
+      "ammo": "other",
+      "features": {
+       "edged": false,
+       "pointed": false,
+       "blunt": true,
+       "parrying": true,
+       "hook": true,
+       "shield": false,
+       "slowReload": false,
+       "others": ""
+      }
+     }
+    }
+   ]
   },
   {
    "nom": "Astrid",
@@ -300,7 +393,46 @@
     "marksmanship": 2,
     "manipulation": 3
    },
-   "note": "<p>Petit, couturé de cicatrices, monté sur un énorme loup gris aux yeux jaunes. Un collier de dents humaines. Il rit tout le temps. Blessé, il siffle la retraite.</p><p><i>« Les grandes-oreilles ! Ça vaut cher, les grandes-oreilles… »</i></p><p><i>« Prenez les bêtes ! Brûlez le reste ! »</i></p><p><b>Équipement :</b> épée courte, armure de cuir, grand loup gris</p>"
+   "note": "<p>Petit, couturé de cicatrices, monté sur un énorme loup gris aux yeux jaunes. Un collier de dents humaines. Il rit tout le temps. Blessé, il siffle la retraite.</p><p><i>« Les grandes-oreilles ! Ça vaut cher, les grandes-oreilles… »</i></p><p><i>« Prenez les bêtes ! Brûlez le reste ! »</i></p><p><b>Équipement :</b> épée courte, armure de cuir, grand loup gris</p>",
+   "objets": [
+    {
+     "name": "Épée courte",
+     "type": "weapon",
+     "system": {
+      "category": "melee",
+      "grip": "1h",
+      "bonus": {
+       "value": 2,
+       "max": 2
+      },
+      "damage": 1,
+      "range": "arm",
+      "ammo": "other",
+      "features": {
+       "edged": true,
+       "pointed": true,
+       "blunt": false,
+       "parrying": true,
+       "hook": false,
+       "shield": false,
+       "slowReload": false,
+       "others": ""
+      }
+     }
+    },
+    {
+     "name": "Armure en cuir",
+     "type": "armor",
+     "system": {
+      "bonus": {
+       "value": 2,
+       "max": 2
+      },
+      "part": "body",
+      "features": ""
+     }
+    }
+   ]
   },
   {
    "nom": "Gobelin pillard",
@@ -320,7 +452,59 @@
     "insight": 2,
     "manipulation": 2
    },
-   "note": "<p>Des dizaines. Nocturne : l'obscurité n'a aucun effet sur eux. Ils fuient quand la moitié du groupe tombe. Leurs loups : profil du loup du Livre des Bêtes.</p><p><b>Équipement :</b> épée courte ou lance courte, fronde, arc court pour certains</p>"
+   "note": "<p>Des dizaines. Nocturne : l'obscurité n'a aucun effet sur eux. Ils fuient quand la moitié du groupe tombe. Leurs loups : profil du loup du Livre des Bêtes.</p><p><b>Équipement :</b> épée courte ou lance courte, fronde, arc court pour certains</p>",
+   "objets": [
+    {
+     "name": "Épée courte",
+     "type": "weapon",
+     "system": {
+      "category": "melee",
+      "grip": "1h",
+      "bonus": {
+       "value": 2,
+       "max": 2
+      },
+      "damage": 1,
+      "range": "arm",
+      "ammo": "other",
+      "features": {
+       "edged": true,
+       "pointed": true,
+       "blunt": false,
+       "parrying": true,
+       "hook": false,
+       "shield": false,
+       "slowReload": false,
+       "others": ""
+      }
+     }
+    },
+    {
+     "name": "Fronde",
+     "type": "weapon",
+     "system": {
+      "category": "ranged",
+      "grip": "1h",
+      "bonus": {
+       "value": 1,
+       "max": 1
+      },
+      "damage": 1,
+      "range": "short",
+      "ammo": "other",
+      "features": {
+       "edged": false,
+       "pointed": false,
+       "blunt": false,
+       "parrying": false,
+       "hook": false,
+       "shield": false,
+       "slowReload": false,
+       "others": ""
+      }
+     }
+    }
+   ]
   },
   {
    "nom": "Villageois",
@@ -335,7 +519,34 @@
    "competences": {
     "melee": 1
    },
-   "note": "<p>Profil générique pour les habitants qui défendent le village.</p><p><b>Équipement :</b> fourche ou gourdin</p>"
+   "note": "<p>Profil générique pour les habitants qui défendent le village.</p><p><b>Équipement :</b> fourche ou gourdin</p>",
+   "objets": [
+    {
+     "name": "Gourdin",
+     "type": "weapon",
+     "system": {
+      "category": "melee",
+      "grip": "1h",
+      "bonus": {
+       "value": 1,
+       "max": 1
+      },
+      "damage": 1,
+      "range": "arm",
+      "ammo": "other",
+      "features": {
+       "edged": false,
+       "pointed": false,
+       "blunt": true,
+       "parrying": false,
+       "hook": false,
+       "shield": false,
+       "slowReload": false,
+       "others": ""
+      }
+     }
+    }
+   ]
   }
  ],
  "scene": {

@@ -29,6 +29,12 @@ function objet(nom, T) {
   return { name: nom, type: st?.type ?? t?.itemType ?? "gear", system: sys };
 }
 
+/** Des griffes décrites dans l'adaptation (« comptent comme une arme (bonus +1, dégâts 1, tranchante) ») deviennent une arme de la fiche. */
+function griffes(p) {
+  const m = String(p.adaptation ?? "").match(/griffes comptent comme une arme \(bonus \+(\d), dégâts (\d)/i);
+  return m ? [{ name: "Griffes", type: "weapon", system: { category: "melee", grip: "1h", bonus: { value: Number(m[1]), max: Number(m[1]) }, damage: Number(m[2]), range: "arm", features: { edged: true } } }] : [];
+}
+
 /* ---------------- talents : objets « talent » du système */
 const TALENT_PEUPLE = [[/demi-elfe/i, "Énergie psychique"], [/\belfe/i, "Paix intérieure"], [/\bnain/i, "Dur à cuire"], [/halfelin/i, "Insaisissable"],
   [/\borque/i, "Inébranlable"], [/gobelin/i, "Nocturne"], [/lycan/i, "Instinct du prédateur"], [/\bhumain/i, "Adaptation"]];
@@ -100,7 +106,7 @@ export async function dataPNJ(p) {
   ATTR.forEach((k, i) => { system.attribute[k] = { value: p.attributs[i], max: p.attributs[i] }; });
   for (const [k, v] of Object.entries(p.competences ?? {})) system.skill[k] = { value: v };
   return {
-    name: p.nom, type: "character", system, items: [...talents(p), ...(p.equipement ?? []).map((n) => objet(n, T))],
+    name: p.nom, type: "character", system, items: [...talents(p), ...griffes(p), ...(p.equipement ?? []).map((n) => objet(n, T))],
     flags: { [MOD]: { pnj: p.id, groupe: p.groupe, version: VERSION_PNJ } },
     ...(portraitDe(p) ? { img: portraitDe(p) } : {}),
     prototypeToken: { name: p.nom, disposition: 0, actorLink: true, ...(jetonDe(p) ? { texture: { src: jetonDe(p) } } : {}) },

@@ -103,10 +103,26 @@ async function ouvrirFiche(nom) {
 const estimerDanger = (noms) => globalThis.FLDanger?.open?.({ adversaires: noms.map((n) => [n, ...(DATA?.creatures?.[n]?.noms ?? [])]) });
 
 let TARIFS = null;
-async function objet(nom) {
+/** Une arme unique (Gerzath, Luraya…) a ses chiffres dans les règles de sa scène : « bonus +3, dégâts 3, dé d'artefact d10 ». */
+function armeUnique(nom, s) {
+  const r = (s?.regles ?? []).find((x) => /bonus \+\d+, dégâts \d+/i.test(x)); if (!r || !`${s.titre} ${s.regles.join(" ")}`.includes(nom)) return null;
+  const [, b, d] = r.match(/bonus \+(\d+), dégâts (\d+)/i), arc = /\barc\b/i.test(r), de = r.match(/artefact d(\d+)/i)?.[1];
+  return { type: "weapon", system: { category: arc ? "ranged" : "melee", grip: arc || /deux mains/i.test(r) ? "2h" : "1h", bonus: { value: Number(b), max: Number(b) }, damage: Number(d), range: arc ? "long" : "arm",
+    ...(arc ? { ammo: "arrows" } : {}), ...(de ? { artifactBonus: `d${de}` } : {}),
+    features: { edged: /tranchant/i.test(r), pointed: /pointu/i.test(r), blunt: false, parrying: /parade/i.test(r), hook: false, shield: false, slowReload: false, others: "" } } };
+}
+async function objet(nom, s) {
   if (!TARIFS) { try { TARIFS = await import(foundry.utils.getRoute("modules/fl-marchand/scripts/tarifs.mjs")); } catch { TARIFS = {}; } }
-  const st = TARIFS.statsSysteme?.({ "Armure de cuir": "Armure en cuir" }[nom] ?? nom);
+  const n = nom.charAt(0).toUpperCase() + nom.slice(1); // « épée large » s'écrit « Épée large » dans les tarifs
+  const st = TARIFS.statsSysteme?.({ "Armure de cuir": "Armure en cuir", "Armure de plaques": "Armure de plate" }[n] ?? n) ?? armeUnique(nom, s);
   return { name: nom, type: st?.type ?? "gear", system: { ...(st?.system ?? {}) } };
+}
+/** Les attaques écrites dans la note d'une créature sans équipement : « Griffes : 6 dés », « Regard tueur : attaque de peur avec 8 dés ».
+ *  Le livre ne donne pas les dégâts de base des griffes : 1, signalé sur l'attaque, au MJ d'ajuster. */
+function attaquesDe(f) {
+  if (f.equipement.length) return [];
+  return [...String(f.note ?? "").matchAll(/([A-ZÉÈÀ][^.:(]{2,40}?)\s*: (attaque de peur avec )?(\d+) dés/g)].map(([, nom, peur, des]) => ({ name: nom.trim(), type: "monsterAttack",
+    system: { dice: Number(des), damage: peur ? 0 : 1, damageType: peur ? "fear" : "slash", range: peur ? "near" : "arm", usingStrength: false, description: peur ? "" : "<p>Dégâts de base non précisés par le livre : 1 par défaut, à ajuster.</p>" } }));
 }
 /** Crée (ou rouvre) la fiche d'un PNJ propre à une scène. */
 async function creerPNJ(s, i) {
@@ -119,7 +135,9 @@ async function creerPNJ(s, i) {
   for (const [c, v] of Object.entries(f.competences)) if (COMP[c]) system.skill[COMP[c]] = { value: v };
   const KIN = ["Paix intérieure", "Énergie psychique", "Adaptation"];
   const talents = f.talents.map((t) => { const m = t.match(/^(.*?)\s+(\d)$/), name = m?.[1] ?? t; return { name, type: "talent", system: { category: KIN.includes(name) ? "kin" : /^Voie/.test(name) ? "profession" : "general", rank: Number(m?.[2] ?? 1), description: "" } }; });
-  const a = await Actor.create({ name: f.nom, type: "character", system, folder, items: [...talents, ...await Promise.all(f.equipement.map(objet))], flags: { [MOD]: { fiche: cle } }, prototypeToken: { name: f.nom, disposition: -1 } });
+  const attaques = attaquesDe(f);
+  if (attaques.length) system.armor = { value: Number(f.note.match(/Protection (\d+)/)?.[1] ?? 0) };
+  const a = await Actor.create({ name: f.nom, type: attaques.length ? "monster" : "character", system, folder, items: [...attaques, ...talents, ...await Promise.all(f.equipement.map((n) => objet(n, s)))], flags: { [MOD]: { fiche: cle } }, prototypeToken: { name: f.nom, disposition: -1 } });
   ui.notifications.info(`Fiche « ${f.nom} » créée dans le dossier « ${DOSSIER} ».`);
   a?.sheet?.render(true);
 }

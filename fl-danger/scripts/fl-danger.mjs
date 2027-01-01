@@ -53,14 +53,38 @@ function groupe() {
 const allies = () => game.actors.filter(estGarde);
 
 /* ------------------------------------------------------------------ catalogue des adversaires */
-let CATALOGUE = null;
+let CATALOGUE = null, FICHES = [];
+/** Ce qui fausserait l'estimation sur cette fiche. [grave, texte] : grave = écartée ou très sous-estimée ; sinon, à savoir. */
+const CIVIL = "civil : ni Mêlée ni Tir, normal pour qui ne se bat pas";
+function defauts(a, p) {
+  const d = [], s = a.system ?? {}, l = (x) => x.map((y) => y.nom ?? y.name).join(", ");
+  if (p.F <= 0) d.push([true, "Force à 0 : la fiche est écartée"]);
+  else if (brise(p)) d.push([true, "un attribut est tombé à 0 : elle compte comme déjà brisée, donc écartée"]);
+  if (p.monstre) {
+    if (!p.attaques.length) d.push([true, "aucune attaque de monstre : la fiche est écartée"]);
+    const muettes = p.attaques.filter((x) => !x.des && !x.force), douces = p.attaques.filter((x) => (x.des || x.force) && !x.degats && !x.peur);
+    if (p.attaques.length && muettes.length === p.attaques.length) d.push([true, "aucune attaque n'a de dés : elle ne peut blesser personne"]);
+    else if (muettes.length) d.push([false, `sans dés, comptée comme un tour perdu : ${l(muettes)}`]);
+    if (douces.length) d.push([false, `dégâts à 0 : ${l(douces)}`]);
+  } else {
+    const armes = a.items.filter((i) => i.type === "weapon" && !i.system?.features?.shield);
+    if (!armes.length) d.push([p.melee > 0 || p.tir > 0, p.melee > 0 || p.tir > 0 ? "sait se battre mais n'a aucune arme : comptée à mains nues, dégâts 1" : CIVIL]);
+    else if (!(Number(armes.find((w) => w.name === p.arme.nom)?.system?.damage) > 0)) d.push([true, `« ${p.arme.nom} » n'a pas de dégâts : compté 1`]);
+    else if (!p.melee && !p.tir) d.push([false, CIVIL]);
+  }
+  if (!p.monstre && p.sans?.includes("E")) d.push([false, "pas d'Esprit : normal pour un mort-vivant ou un animal, sinon à remplir"]);
+  if (p.sans?.includes("A")) d.push([false, "pas d'Agilité : n'esquive pas"]);
+  return d;
+}
 async function catalogue(force = false) {
   if (CATALOGUE && !force) return CATALOGUE;
-  const vus = new Map();
+  const vus = new Map(); FICHES = [];
   const ajouter = (a, source, uuid) => {
     if (!["monster", "character"].includes(a.type) || estGarde(a) || a.hasPlayerOwner) return;
     if (a.type === "character" && a.system?.subtype?.type !== "npc" && source === "Monde") return; // dans le monde : seulement les vrais PNJ
-    const p = profil(a); if (!valide(p)) return;
+    const p = profil(a), cleF = norm(a.name);
+    if (!FICHES.some((f) => f.cle === cleF)) FICHES.push({ cle: cleF, uuid, nom: a.name, source, monstre: !!p.monstre, defauts: defauts(a, p) });
+    if (!valide(p)) return;
     const cle = norm(a.name); if (vus.has(cle)) return;
     vus.set(cle, { ...p, uuid, source, type: a.type === "monster" ? "monstre" : "humanoide" });
   };
@@ -126,7 +150,7 @@ function morphChildren(from, to) {
 }
 
 /* ------------------------------------------------------------------ fenêtre */
-const TABS = [["suggestions", "Suggestions"], ["tester", "Tester une rencontre"], ["groupe", "Le groupe"], ["aide", "Comment ça marche"]];
+const TABS = [["suggestions", "Suggestions"], ["tester", "Tester une rencontre"], ["groupe", "Le groupe"], ["fiches", "Les fiches"], ["aide", "Comment ça marche"]];
 const COULEUR = { facile: "fld-facile", tendu: "fld-tendu", dangereux: "fld-dangereux", mortel: "fld-mortel" };
 
 class DangerApp extends foundry.applications.api.ApplicationV2 {
@@ -164,7 +188,7 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
 
   async _renderHTML() {
     const nav = TABS.map(([id, l]) => `<a class="fld-tab${this.tab === id ? " active" : ""}" data-tab="${id}"><span>${l}</span></a>`).join("");
-    const body = await { suggestions: () => this.#suggestions(), tester: () => this.#tester(), groupe: () => this.#groupe(), aide: () => this.#aide() }[this.tab]();
+    const body = await { suggestions: () => this.#suggestions(), tester: () => this.#tester(), groupe: () => this.#groupe(), fiches: () => this.#fiches(), aide: () => this.#aide() }[this.tab]();
     return `<nav class="fld-nav">${nav}</nav><section class="fld-body">${body}</section>`;
   }
   _replaceHTML(html, content) {
@@ -197,6 +221,16 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
       <table class="fld-table"><thead><tr><th>Personnage</th><th>Attributs</th><th>Compétences</th><th>Meilleure arme</th><th>Défense</th><th>Protection</th></tr></thead>
       <tbody>${pj.map((a) => ligne(a, !this.exclus.has(a.id), "pj")).join("") || `<tr><td colspan="6" class="fld-hint">Aucun personnage joueur trouvé (membres de l'acteur « Groupe » ou personnages ayant un joueur).</td></tr>`}</tbody></table>
       ${al.length ? `<h3 class="fld-center">Gardes du corps (fl-marchand)</h3><table class="fld-table"><tbody>${al.map((a) => ligne(a, this.avec.has(a.id), "allie")).join("")}</tbody></table><p class="fld-hint fld-center">Cochez ceux qui combattent avec le groupe.</p>` : ""}</div>`;
+  }
+
+  /* ---------------- les fiches : ce qui fausse l'estimation */
+  async #fiches() {
+    await catalogue();
+    const civil = (f) => f.defauts.length === 1 && f.defauts[0][1] === CIVIL, q = norm(this.q), vues = FICHES.filter((f) => !q || f.cle.includes(q)), a = vues.filter((f) => f.defauts.some(([g]) => g)), b = vues.filter((f) => f.defauts.length && !a.includes(f) && !civil(f)), c = vues.filter(civil);
+    const table = (l) => `<table class="fld-table"><tbody>${l.sort((x, y) => x.nom.localeCompare(y.nom)).map((f) => `<tr data-k="f:${esc(f.uuid)}"><td><a data-fiche="${esc(f.uuid)}" title="Ouvrir la fiche"><b>${esc(f.nom)}</b></a></td><td>${f.defauts.map(([g, t]) => `<div${g ? ` class="fld-alert"` : ""}>${esc(t)}</div>`).join("")}</td><td class="fld-hint">${esc(f.source)}</td></tr>`).join("")}</tbody></table>`;
+    return `<div class="fld-scroll"><div class="fld-head"><h2>Les fiches</h2><p class="fld-sub">${FICHES.length} monstres et PNJ lus dans ce monde et vos compendiums : ${FICHES.filter((f) => !f.defauts.length || civil(f)).length} sans remarque. Cliquez sur un nom pour ouvrir sa fiche.</p>
+      <input type="search" class="fld-find" placeholder="Filtrer…" value="${esc(this.q)}" data-q><p class="fld-center"><a data-act="relire"><i class="fa-solid fa-rotate"></i> Relire</a> · <a data-act="copier"><i class="fa-solid fa-copy"></i> Copier le rapport</a></p></div>
+      ${a.length ? `<h3 class="fld-center">À vérifier (${a.length})</h3>${table(a)}` : `<p class="fld-center">Aucune fiche à vérifier.</p>`}${b.length ? `<h3 class="fld-center">À savoir (${b.length})</h3>${table(b)}` : ""}${c.length ? `<h3 class="fld-center">Civils (${c.length})</h3><p class="fld-hint fld-center">Ni Mêlée ni Tir : normal pour qui ne se bat pas.</p><p class="fld-center">${c.sort((x, y) => x.nom.localeCompare(y.nom)).map((f) => `<a data-fiche="${esc(f.uuid)}">${esc(f.nom)}</a>`).join(", ")}</p>` : ""}</div>`;
   }
 
   /* ---------------- tester */
@@ -263,13 +297,13 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
       <div class="fld-card"><h3>Ce que le module ne voit pas</h3><ul>
         <li>le terrain, la portée, l'embuscade, la fuite, la ruse ;</li>
         <li>les sorts, les talents, les capacités spéciales des monstres, les blessures critiques ;</li>
-        <li>une fiche de compendium mal remplie donne une estimation fausse.</li></ul>
+        <li>une fiche mal remplie donne une estimation fausse : l'onglet <a data-tab="fiches">Les fiches</a> les liste.</li></ul>
         <p>C'est un ordre de grandeur pour préparer, pas une vérité : à vous d'ajuster autour de la table.</p></div></div></div>`;
   }
 
   /* ---------------- actions */
   async #click(ev) {
-    const t = ev.target.closest("[data-tab],[data-act],[data-ajout],[data-del],[data-placer],[data-voulu],[data-filtre],[data-essayer],[data-poser]");
+    const t = ev.target.closest("[data-tab],[data-act],[data-ajout],[data-del],[data-placer],[data-voulu],[data-filtre],[data-essayer],[data-poser],[data-fiche]");
     if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.tab) { this.tab = d.tab; this.q = ""; return this.render(); }
@@ -281,6 +315,13 @@ class DangerApp extends foundry.applications.api.ApplicationV2 {
     if (d.poser) { const [uuid, n] = d.poser.split("|"); return placer(uuid, Number(n)); }
     if (d.essayer) { const [uuid, n, a] = d.essayer.split("|"); this.rencontre = [{ uuid, n: Number(n), actions: Number(a) }]; this.tab = "tester"; await this.render(); return this.#simuler(); }
     if (d.act === "simuler") return this.#simuler();
+    if (d.fiche) return (await fromUuid(d.fiche))?.sheet?.render(true);
+    if (d.act === "relire") { await catalogue(true); return this.render(); }
+    if (d.act === "copier") {
+      const txt = [`Le Danger : ${FICHES.length} fiches lues`, ...FICHES.filter((f) => f.defauts.some(([, t]) => t !== CIVIL)).map((f) => `${f.defauts.some(([g]) => g) ? "[À VÉRIFIER]" : "[à savoir]"} ${f.nom} (${f.source}) : ${f.defauts.map(([, t]) => t).join(" ; ")}`)].join("\n");
+      try { await (game.clipboard?.copyPlainText?.(txt) ?? navigator.clipboard.writeText(txt)); ui.notifications.info("Rapport copié."); } catch { ui.notifications.warn("Le rapport n'a pas pu être copié."); }
+      return;
+    }
     if (d.act === "suggerer") return this.#suggerer();
   }
   #change(ev) {
